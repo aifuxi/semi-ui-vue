@@ -22,7 +22,10 @@ export default defineConfig({
     },
   },
   head: [
-    ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
+    [
+      'link',
+      { rel: 'icon', href: 'https://lf9-static.semi.design/obj/semi-tos/images/favicon.ico' },
+    ],
     ['link', { rel: 'stylesheet', href: '/site/site.css' }],
     ['script', {}, themeBootScript],
   ],

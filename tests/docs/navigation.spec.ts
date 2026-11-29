@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('文档站使用基线的页眉字标、站点标题和浏览器图标', async ({ page, request }) => {
+test('文档站使用基线的页眉字标、站点标题和浏览器图标', async ({ page }) => {
   await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -9,10 +9,10 @@ test('文档站使用基线的页眉字标、站点标题和浏览器图标', as
     page.goto('/zh-CN/start/introduction'),
   ]);
   await expect(page).toHaveTitle('Introduction 介绍 - Semi Design');
-  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/favicon.ico');
-  const favicon = await request.get('/favicon.ico');
-  expect(favicon.ok()).toBe(true);
-  expect([...(await favicon.body()).subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    'href',
+    'https://lf9-static.semi.design/obj/semi-tos/images/favicon.ico',
+  );
 
   const homeLink = page.getByRole('banner').getByRole('link', { name: 'Semi Design 首页' });
   await expect(homeLink).toBeVisible();
