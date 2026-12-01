@@ -14,6 +14,20 @@ import {
   referenceSourceWasRequested,
 } from '../parity-harness';
 
+test('纵向 Form 保留消费方的字段布局和裁切设置', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({ scenarioId: 'form', theme: 'light', direction: 'ltr', locale: 'zh-CN' }),
+  );
+  const field = page.locator('[x-field-id="name"]');
+  await page.addStyleTag({ content: '.consumer-field { display: grid; }' });
+  await field.evaluate((element) => element.classList.add('consumer-field'));
+  await expect(field).toHaveCSS('display', 'grid');
+  await expect(field).toHaveCSS('overflow', 'visible');
+
+  await field.evaluate((element) => (element.style.overflow = 'hidden'));
+  await expect(field).toHaveCSS('overflow', 'hidden');
+});
+
 test('纵向 Form 字段保留控件四周的悬停和键盘焦点光晕', async ({ page }) => {
   await page.goto(
     createVueScenarioUrl({ scenarioId: 'form', theme: 'dark', direction: 'ltr', locale: 'zh-CN' }),
