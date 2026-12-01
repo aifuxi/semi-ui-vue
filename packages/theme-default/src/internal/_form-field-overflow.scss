@@ -1,0 +1,5 @@
+.semi-form-vertical .semi-form-field {
+  // 保留原有的块级格式化上下文，允许控件的悬停和焦点光晕越过字段边界。
+  display: flow-root;
+  overflow: visible;
+}

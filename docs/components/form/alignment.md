@@ -84,6 +84,7 @@
 ## Deviation
 
 - React render props/function children 统一映射为 Vue scoped slot；`render`/`component` 仅作兼容入口。React HOC 统一映射为 Vue wrapper/composable。这些是框架原生语义差异，不改变 FormState、FormApi、字段事件、DOM 或视觉结果。
+- 默认主题允许纵向字段内控件的悬停和焦点光晕越过字段边界，并保留字段原有的块级格式化上下文。全量 `index.css` 和 `form.css` 共用这条样式，浏览器回归覆盖字段内边距为零时可见的四边光晕。
 
 ## BUG-000069 空错误回归
 

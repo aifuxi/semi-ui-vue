@@ -6,12 +6,71 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
 } from '../parity-harness';
+
+test('纵向 Form 字段保留控件四周的悬停和键盘焦点光晕', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({ scenarioId: 'form', theme: 'dark', direction: 'ltr', locale: 'zh-CN' }),
+  );
+  const field = page.locator('[x-field-id="name"]');
+  const control = field.locator('.semi-input-wrapper');
+  const input = field.getByRole('textbox', { name: '名称' });
+  await expect(input).toBeVisible();
+  await field.evaluate((element) => (element.style.padding = '0'));
+  await page.addStyleTag({
+    content: `
+      [x-field-id="name"] .semi-input-wrapper:is(:hover, :focus-within) {
+        box-shadow: 0 0 0 4px rgb(255, 0, 255);
+      }
+    `,
+  });
+
+  for (const interaction of ['悬停', '键盘聚焦'] as const) {
+    await test.step(interaction, async () => {
+      if (interaction === '悬停') {
+        await input.hover();
+        await expect(input).not.toBeFocused();
+      } else {
+        await page.mouse.move(0, 0);
+        await page.keyboard.press('Tab');
+        await expect(input).toBeFocused();
+      }
+      await expect(control).toHaveCSS('box-shadow', 'rgb(255, 0, 255) 0px 0px 0px 4px');
+      const edges = await control.evaluate((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [
+          [x - 2, y + height / 2],
+          [x + width + 2, y + height / 2],
+          [x + width / 2, y - 2],
+          [x + width / 2, y + height + 2],
+        ] as const;
+      });
+      const screenshot = await page.screenshot({ animations: 'disabled', scale: 'css' });
+      const pixels = await page.evaluate(
+        async ({ source, points }) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${source}`;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = image.width;
+          canvas.height = image.height;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Screenshot Canvas 不可用');
+          context.drawImage(image, 0, 0);
+          return points.map(([x, y]) => Array.from(context.getImageData(x, y, 1, 1).data));
+        },
+        { source: screenshot.toString('base64'), points: edges },
+      );
+      expect(pixels).toEqual(Array.from({ length: 4 }, () => [255, 0, 255, 255]));
+    });
+  }
+});
 
 test('Form 参考场景来自本地 v2.105.2 并保留字段、标签、帮助文案与校验', async ({ page }) => {
   const requestedUrls: string[] = [];
