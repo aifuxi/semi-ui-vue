@@ -1,5 +1,11 @@
 # @aifuxi/semi-theme-default
 
+## 2.3.1
+
+### Patch Changes
+
+- [#88](https://github.com/aifuxi/semi-ui-vue/pull/88) [`ba76bf1`](https://github.com/aifuxi/semi-ui-vue/commit/ba76bf149b49a2a5c9af10f3127515a6a20e9291) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复纵向 Form 字段边界裁切控件的悬停和焦点光晕。
+
 ## 2.3.0
 
 ### Patch Changes
