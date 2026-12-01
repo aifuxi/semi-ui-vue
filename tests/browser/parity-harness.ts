@@ -354,7 +354,10 @@ export async function expectComparableTarget(
     vueTarget.screenshot({ animations: 'disabled' }),
   ]);
 
-  expect(vueStyle).toEqual(reactStyle);
+  if (target.computedStyleDifferences) {
+    expect(reactStyle).toMatchObject(target.computedStyleDifferences.react);
+  }
+  expect(vueStyle).toEqual({ ...reactStyle, ...target.computedStyleDifferences?.vue });
   await expectScreenshotPixelsToMatch(
     pair.react.page,
     vueScreenshot,

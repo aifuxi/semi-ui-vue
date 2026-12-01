@@ -21,6 +21,7 @@ function vendorImport(relativePath) {
   return `../../../vendor/semi-design/packages/${relativePath}`;
 }
 
+const formFieldOverflowImport = './internal/form-field-overflow';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
@@ -55,6 +56,7 @@ expectedImports.push(
   vendorImport('semi-icons/src/styles/icons.scss'),
   vendorImport('semi-foundation/button/iconButton.scss'),
   vendorImport('semi-foundation/input/textarea.scss'),
+  formFieldOverflowImport,
 );
 
 const entrySource = await readFile(themeSource('index.scss'), 'utf8');
@@ -692,6 +694,7 @@ const formDependencies = new Set([
   vendorImport('semi-foundation/grid/grid.scss'),
   vendorImport('semi-foundation/form/form.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
+  formFieldOverflowImport,
 ]);
 for (const entry of formFieldStyles) {
   const source = await readFile(themeSource(`${entry}.scss`), 'utf8');

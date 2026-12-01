@@ -1,0 +1,8 @@
+:where(.semi-form-vertical .semi-form-field) {
+  // 保留原有的块级格式化上下文，允许消费方通过字段类名自定义布局。
+  display: flow-root;
+}
+
+.semi-form-vertical .semi-form-field {
+  overflow: visible;
+}

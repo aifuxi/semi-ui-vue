@@ -636,6 +636,10 @@ export interface ScenarioTarget {
   readonly id: string;
   readonly selector: string;
   readonly computedStyleProperties: readonly string[];
+  readonly computedStyleDifferences?: {
+    readonly react: Readonly<Record<string, string>>;
+    readonly vue: Readonly<Record<string, string>>;
+  };
 }
 
 export interface ParityScenarioDefinition {
@@ -4457,9 +4461,14 @@ export const PARITY_SCENARIOS = [
           'boxSizing',
           'display',
           'marginBottom',
+          'overflow',
           'paddingBottom',
           'paddingTop',
         ],
+        computedStyleDifferences: {
+          react: { display: 'block', overflow: 'hidden' },
+          vue: { display: 'flow-root', overflow: 'visible' },
+        },
       },
       {
         id: 'form-label',

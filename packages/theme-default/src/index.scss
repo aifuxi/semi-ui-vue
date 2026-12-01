@@ -89,3 +89,5 @@
 // Upstream compiler appends these secondary entries after every primary component entry.
 @import '../../../vendor/semi-design/packages/semi-foundation/button/iconButton.scss';
 @import '../../../vendor/semi-design/packages/semi-foundation/input/textarea.scss';
+
+@import './internal/form-field-overflow';
