@@ -1,5 +1,18 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.2
+
+### Patch Changes
+
+- [#90](https://github.com/aifuxi/semi-ui-vue/pull/90) [`c07f86d`](https://github.com/aifuxi/semi-ui-vue/commit/c07f86d1cc5d3325a9dd0e995a58d83e8db313b1) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复默认 hover Dropdown 通过键盘或程序化聚焦打开时立即收起的问题。启用焦点监听时，菜单可在指针停在别处的情况下完成入场。
+
+- [#90](https://github.com/aifuxi/semi-ui-vue/pull/90) [`c07f86d`](https://github.com/aifuxi/semi-ui-vue/commit/c07f86d1cc5d3325a9dd0e995a58d83e8db313b1) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复默认 Tooltip 在触发器仅获得焦点时闪现的问题。启用焦点监听时，仅聚焦也可完成入场，失焦后按原有延迟关闭。
+- Updated dependencies []:
+  - @aifuxi/semi-icons-vue@2.3.2
+  - @aifuxi/semi-icons-lab-vue@2.3.2
+  - @aifuxi/semi-illustrations-vue@2.3.2
+  - @aifuxi/semi-theme-default@2.3.2
+
 ## 2.3.1
 
 ### Patch Changes
