@@ -67,7 +67,6 @@ for (const theme of ['light', 'dark'] as const)
         await page.goto(url.toString());
         await page.locator('[data-parity-target="typography-css-ellipsis"]').hover();
         await expect(page.locator(`.semi-${mode}-wrapper`)).toBeVisible();
-        await expect(page.locator(`.semi-${mode}-wrapper`)).toHaveCSS('transform', 'none');
         await expect(page.locator(`#typography-tip-container .semi-${mode}-wrapper`)).toHaveCount(
           1,
         );
@@ -76,7 +75,15 @@ for (const theme of ['light', 'dark'] as const)
         );
       }
       async function compare(state: string) {
-        const targets = pages.map((page) => page.locator(`.semi-${mode}-wrapper`));
+        // 离屏插入的浮层也可能暂时没有动画，先等待定位后的可见状态。
+        const targets = pages.map((page) => page.locator(`.semi-${mode}-wrapper-show`));
+        await Promise.all(
+          targets.map(async (target) => {
+            await expect(target).toBeVisible();
+            await expect(target).not.toHaveClass(/semi-tooltip-animation-/);
+            await expect(target).toHaveCSS('transform', 'none');
+          }),
+        );
         const [expected, actual] = await Promise.all(targets.map(measure));
         await info.attach(`${state}-styles`, {
           body: JSON.stringify({ expected, actual }),
@@ -123,11 +130,6 @@ for (const theme of ['light', 'dark'] as const)
         // 滚动使触发器离开指针，先等待旧浮层退出，再验证重新悬停后的状态。
         await expect(page.locator(`.semi-${mode}-wrapper`)).toHaveCount(0);
         await page.locator('[data-parity-target="typography-css-ellipsis"]').hover();
-        await expect(page.locator(`.semi-${mode}-wrapper`)).toBeVisible();
-        await expect(page.locator(`.semi-${mode}-wrapper`)).toHaveCSS('transform', 'none');
-        await expect(page.locator(`.semi-${mode}-wrapper`)).not.toHaveClass(
-          /semi-tooltip-animation-/,
-        );
       }
       await compare('document-scroll');
       for (const page of pages) {
