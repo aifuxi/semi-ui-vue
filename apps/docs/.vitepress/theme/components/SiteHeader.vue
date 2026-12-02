@@ -30,7 +30,7 @@ const themeLabel = computed(() => `切换到${isDark.value ? '亮色' : '暗色'
       <a :href="withBase('/zh-CN/start/introduction')">指南</a>
       <a :href="withBase('/zh-CN/components')">组件</a>
       <a class="header-external-link" href="https://semi.design/zh-CN/start/getting-started">
-        React 官方文档 <IconExternalOpen size="small" aria-hidden="true" />
+        Semi Design（React） <IconExternalOpen size="small" aria-hidden="true" />
       </a>
     </nav>
     <div class="header-actions">
