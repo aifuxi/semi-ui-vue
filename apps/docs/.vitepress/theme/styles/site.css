@@ -90,6 +90,13 @@ body[theme-mode='dark'] .site-header {
   color: var(--semi-color-primary);
 }
 
+.header-external-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 .header-actions {
   display: inline-flex;
   align-items: center;
