@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Button } from '@aifuxi/semi-ui-vue/button';
 import { Tooltip } from '@aifuxi/semi-ui-vue/tooltip';
 import {
+  IconExternalOpen,
   IconGithubLogo,
   IconLanguage,
   IconMenu,
@@ -28,6 +29,9 @@ const themeLabel = computed(() => `切换到${isDark.value ? '亮色' : '暗色'
     <nav class="header-links" aria-label="主导航">
       <a :href="withBase('/zh-CN/start/introduction')">指南</a>
       <a :href="withBase('/zh-CN/components')">组件</a>
+      <a class="header-external-link" href="https://semi.design/zh-CN/start/getting-started">
+        Semi 官方 React 版 <IconExternalOpen size="small" aria-hidden="true" />
+      </a>
     </nav>
     <div class="header-actions">
       <Tooltip position="bottom" :content="themeLabel" :z-index="9999">

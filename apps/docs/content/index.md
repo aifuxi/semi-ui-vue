@@ -43,7 +43,7 @@ Semi Design 的名称、Logo、图标、插画及本站引用的官方素材，�
 
 ## 官方资源
 
-- [Semi Design 官方文档](https://semi.design/zh-CN/start/introduction)
+- [Semi Design 官方 React 组件库](https://semi.design/zh-CN/start/getting-started)
 - [Semi Design GitHub](https://github.com/DouyinFE/semi-design)
 
 <ComponentOverview />
