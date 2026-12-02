@@ -16,6 +16,7 @@ import {
 } from 'vue';
 
 import { semiGlobal } from '../config-provider';
+import { isHoverTriggerActive } from '../tooltip/is-hover-trigger-active';
 import Tooltip from '../tooltip/Tooltip.vue';
 import type { TooltipExposed, TooltipProps } from '../tooltip';
 import { dropdownContextKey } from './dropdown-context';
@@ -298,12 +299,12 @@ const triggerEventSet = computed<
 });
 
 function handlePopupInserted(): void {
-  // Tooltip Foundation.show rechecks :hover after insertion, even when focus opened it.
+  // Dropdown 用 custom Tooltip 渲染菜单，在这里复查触发器的悬停与焦点。
   void nextTick(() => {
     if (
       runtimeTrigger.value === 'hover' &&
       runtimeVisible.value &&
-      !resolveCurrentTrigger()?.matches(':hover')
+      !isHoverTriggerActive(resolveCurrentTrigger(), resolveProp('disableFocusListener', false))
     )
       requestVisible(false);
   });

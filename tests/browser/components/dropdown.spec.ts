@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -97,6 +98,40 @@ test('Dropdown React/Vue DOM、键盘、焦点、computed style、几何与像�
   ]);
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Dropdown hover 菜单可用 Tab 打开，保持可见至焦点移出', async ({ page }) => {
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'dropdown',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('reviewDropdownHover', '');
+  await page.goto(url.toString());
+
+  const previous = page.getByRole('button', { name: '文件操作' });
+  const trigger = page.getByRole('button', { name: '键盘菜单' });
+  const popup = page.locator('#dropdown-interactive-vue');
+  await previous.hover();
+  await previous.focus();
+  await page.keyboard.press('Tab');
+  await expect(trigger).toBeFocused();
+  expect(await trigger.evaluate((element) => element.matches(':hover'))).toBe(false);
+  await expect(popup).toHaveClass(/semi-dropdown-wrapper-show/);
+  await expect(popup).toHaveCSS('animation-name', 'none');
+  await expect(popup.getByRole('menuitem', { name: 'Alpha' })).toBeVisible();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(previous).toBeFocused();
+  await expect(popup).toHaveCount(0);
+
+  await trigger.hover();
+  await expect(popup).toHaveClass(/semi-dropdown-wrapper-show/);
+  await previous.hover();
+  await expect(popup).toHaveCount(0);
 });
 
 for (const viewportName of ['desktop'] as const) {

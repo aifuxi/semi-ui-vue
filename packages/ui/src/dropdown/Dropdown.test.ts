@@ -212,7 +212,7 @@ describe('Dropdown', () => {
     outside.remove();
   });
 
-  it('hover 仅由焦点打开且指针不在触发器上时遵守上游插入后关闭规则', async () => {
+  it('hover 仅由焦点打开时保持菜单可见，失焦后通知关闭', async () => {
     pointerOverTrigger = false;
     const wrapper = mount(Dropdown, {
       props: { trigger: 'hover', motion: false },
@@ -220,12 +220,19 @@ describe('Dropdown', () => {
         default: () => h('button', '菜单'),
         content: () => h(DropdownMenu, null, () => h(DropdownItem, null, () => '操作')),
       },
+      attachTo: document.body,
     });
-    await wrapper.get('button').trigger('focus');
+    const trigger = wrapper.get('button').element;
+    trigger.focus();
+    await flushDropdown();
+    expect(wrapper.emitted('update:visible')).toEqual([[true]]);
+    expect(wrapper.emitted('visibleChange')).toEqual([[true]]);
+    expect(document.querySelector('.semi-dropdown-wrapper-show')).not.toBeNull();
+
+    trigger.blur();
     await flushDropdown();
     expect(wrapper.emitted('update:visible')).toEqual([[true], [false]]);
-    // The pinned Foundation cancels on portalInserted before positionUpdated.
-    expect(wrapper.emitted('visibleChange')).toEqual([[false]]);
+    expect(wrapper.emitted('visibleChange')).toEqual([[true], [false]]);
     expect(document.querySelector('.semi-dropdown-menu')).toBeNull();
     wrapper.unmount();
   });

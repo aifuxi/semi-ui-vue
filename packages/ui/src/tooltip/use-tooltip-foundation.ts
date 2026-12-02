@@ -17,6 +17,7 @@ import {
 
 import type { ConfigContextValue } from '../config-provider';
 
+import { isHoverTriggerActive } from './is-hover-trigger-active';
 import type { TooltipPosition, TooltipRuntimeProps, TooltipState } from './types';
 import { mirrorThemeScope } from '../_utils/theme-scope';
 
@@ -279,11 +280,13 @@ export function useTooltipFoundation(options: TooltipFoundationOptions) {
     getTriggerBounding: () => triggerElement.value?.getBoundingClientRect(),
     getTriggerDOM: () => {
       const trigger = triggerElement.value;
-      if (!trigger || options.runtimeProps.value.disableFocusListener) return trigger;
+      if (!trigger) return null;
       // 固定 Foundation 在 Portal 插入时只检查 :hover，仍有焦点也应允许完成入场。
       return {
         matches: (selector) =>
-          trigger.matches(selector) || (selector === ':hover' && trigger.matches(':focus-within')),
+          selector === ':hover'
+            ? isHoverTriggerActive(trigger, options.runtimeProps.value.disableFocusListener)
+            : trigger.matches(selector),
       };
     },
     getTriggerNode: () => triggerElement.value,
