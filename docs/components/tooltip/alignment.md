@@ -125,7 +125,7 @@ Tooltip 状态为 `ready`。显式 `clickTriggerToHide=true` 且 trigger 为 cli
 
 固定 `tooltip/index.tsx:927` 给子组件传递 `tabIndex`。Vue 装饰 VNode 时也必须使用组件声明的 camelCase prop，而非仅写原生 `tabindex` attribute；否则 Tag 的显式绑定会覆盖该 attribute，导致不可键盘聚焦。覆盖缺省、0、-1、2、显式 focus 打开，以及文档真实 Tab 焦点与焦点环。
 
-固定 Foundation `show` 在 `foundation.ts:348-356` 对 hover 触发器执行 `:hover` 检查；单纯键盘聚焦且指针移开时会关闭刚插入的弹层。文档测试保留这一上游行为，不把“聚焦后持续显示 hover 弹层”作为当前基线。显式 `trigger="focus"` 不走该检查，单测验证其聚焦打开。
+固定 Foundation 在 Portal 插入时仅用 `:hover` 复查 hover 触发器，导致仅聚焦时直接退场。Vue Adapter 在 `disableFocusListener=false` 时也接受触发器的 `:focus-within`，让入场完成，随后按原失焦延迟关闭。显式 `trigger="focus"` 继续使用 Foundation 的焦点触发路径。Chromium 回归覆盖指针在别处时程序化聚焦、入场完成、Tab 失焦及纯鼠标悬停；单测覆盖关闭焦点监听。
 
 ## 组件实例初始焦点
 

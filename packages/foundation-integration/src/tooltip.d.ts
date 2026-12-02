@@ -71,7 +71,7 @@ export interface TooltipAdapter<Props, State> extends DefaultAdapter<Props, Stat
   notifyEscKeydown(event: KeyboardEvent): void;
   getTriggerNode(): HTMLElement | null;
   setId(): void;
-  getTriggerDOM(): HTMLElement | null;
+  getTriggerDOM(): Pick<HTMLElement, 'matches'> | null;
   getAnimatingState(): boolean;
 }
 

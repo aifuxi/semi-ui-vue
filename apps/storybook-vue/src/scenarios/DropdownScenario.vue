@@ -5,6 +5,7 @@ import { Dropdown } from '@aifuxi/semi-ui-vue/dropdown';
 const ready = shallowRef(false);
 const status = shallowRef('等待操作');
 const portalHost = useTemplateRef<HTMLDivElement>('portalHost');
+const reviewHover = new URLSearchParams(window.location.search).has('reviewDropdownHover');
 
 onMounted(() => {
   ready.value = true;
@@ -50,9 +51,9 @@ function getPopupContainer(): HTMLElement {
           class="dropdown-scenario__interactive-wrapper"
           content-class-name="dropdown-interactive-menu"
           :get-popup-container="getPopupContainer"
-          :motion="false"
+          :motion="reviewHover"
           position="bottomRight"
-          trigger="click"
+          :trigger="reviewHover ? 'hover' : 'click'"
           wrapper-id="dropdown-interactive-vue"
         >
           <button class="dropdown-scenario__trigger" data-action="open-dropdown">键盘菜单</button>

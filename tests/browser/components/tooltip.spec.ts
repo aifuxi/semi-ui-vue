@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -101,6 +102,38 @@ test('Tooltip React/Vue 定位、hover、click、outside 与 disabled trigger �
 
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Tooltip 默认触发方式在仅聚焦时完成入场，失焦后关闭', async ({ page }) => {
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'tooltip',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('reviewTooltipMotion', '');
+  await page.goto(url.toString());
+
+  const trigger = page.getByRole('button', { name: 'Hover', exact: true });
+  const popup = page.locator('#tooltip-hover');
+  await page.getByRole('heading', { name: '触发行为' }).hover();
+  await trigger.focus();
+  expect(await trigger.evaluate((element) => element.matches(':hover'))).toBe(false);
+  await expect(popup).toHaveClass(/semi-tooltip-wrapper-show/);
+  await expect(popup).toHaveCSS('animation-name', 'none');
+  await expect(popup).toBeVisible();
+  await expect(trigger).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Click', exact: true })).toBeFocused();
+  await expect(popup).toHaveCount(0);
+
+  await trigger.hover();
+  await expect(popup).toHaveClass(/semi-tooltip-wrapper-show/);
+  await page.getByRole('heading', { name: '触发行为' }).hover();
+  await expect(popup).toHaveCount(0);
 });
 
 for (const viewportName of ['desktop'] as const) {
