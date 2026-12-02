@@ -1,5 +1,16 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.3
+
+### Patch Changes
+
+- [#97](https://github.com/aifuxi/semi-ui-vue/pull/97) [`179eefc`](https://github.com/aifuxi/semi-ui-vue/commit/179eefc023fc589f18e38943a9b08b2900269f89) Thanks [@aifuxi](https://github.com/aifuxi)! - 发布文档维护版本，配套更新表单使用指南、组件示例、站内搜索和图标目录。
+- Updated dependencies []:
+  - @aifuxi/semi-icons-vue@2.3.3
+  - @aifuxi/semi-icons-lab-vue@2.3.3
+  - @aifuxi/semi-illustrations-vue@2.3.3
+  - @aifuxi/semi-theme-default@2.3.3
+
 ## 2.3.2
 
 ### Patch Changes
