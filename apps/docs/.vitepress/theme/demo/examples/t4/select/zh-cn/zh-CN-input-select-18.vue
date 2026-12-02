@@ -6,12 +6,12 @@ import type { SelectOptionProps } from '@aifuxi/semi-ui-vue/select';
 function searchLabel(input: string, option: SelectOptionProps) {
   return String(option.label ?? '')
     .toUpperCase()
-    .includes(input.toUpperCase());
+    .startsWith(input.toUpperCase());
 }
 </script>
 <template>
   <div>
-    <Select :filter="searchLabel" :style="{ width: '180px' }" placeholder="try douyin">
+    <Select :filter="searchLabel" :style="{ width: '180px' }" placeholder="试试 hot 或 soon">
       <SelectOption value="douyin">douyin</SelectOption>
       <SelectOption value="ulikecam">HOTSOON</SelectOption>
       <SelectOption value="jianying">PIPIXIA</SelectOption>

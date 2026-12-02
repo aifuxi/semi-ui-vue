@@ -7,29 +7,20 @@ icon: 'doc-form'
 
 ## 表单(Form)
 
-- **按需重绘**，避免了不必要的全量渲染, 性能更高
-- 简单易用，**结构极简**，避免了不必要的层级嵌套
-- 完善的无障碍支持
-- 在 Form 外部可方便地获取 formState / fieldState
-  提供在外部对表单内部进行操作的方法：formApi / fieldApi
-- 支持将自定义组件封装成表单控件，你可以通过 Form 提供的扩展机制（withField HOC）快捷接入自己团队的组件
-- 支持 Form level / Field level 级别的赋值、校验（同步/异步）
+`Form` 管理字段值、错误、交互状态和提交。用 `Form.Input`、`Form.Select` 等字段时，外层使用 Semi 的 `<Form>`。字段通过它提供的 Vue 上下文按 `field` 注册，即使拆到子组件中，调用处也需要提供这个祖先 `Form`。
 
 ## 表单控件(Field)
 
-Semi 将所有自带的输入控件（文本输入框、下拉选择、复选框、单选框等）都使用 withField 封装了一次。
-接管了他们的数据流（value & onChange）
-使用的时候，需要从 Form 中导出（注意：从 Form 导出的控件才具有数据同步功能）
+用 `field` 指定数据路径，用 `label` 设置可见标签。表单之外的独立搜索框可以直接使用 `Input`。需要将自定义控件纳入 Form 管理时，使用 `withField`。
 
 #### 目前 Form 提供了如下表单控件
 
-- `Input`、`InputNumber`、`TextArea`、`Select`、`Checkbox`、`Radio`、`RadioGroup`、`Switch`、`DatePicker`、`TimePicker`、`Slider`、`InputGroup`、`TreeSelect`、`Cascader`、`Rating`、`AutoComplete`、`Upload`、`Label`、`ErrorMessage`、`Section`、`TagInput`
-  都挂载在 Form 下，使用时直接以 、声明即可
+- 带值的字段包括 `Form.Input`、`Form.TextArea`、`Form.Select`、`Form.Checkbox`、`Form.RadioGroup`、`Form.DatePicker` 等。
+- `Form.InputGroup`、`Form.Section` 用于组合字段，`Form.Label`、`Form.ErrorMessage` 用于自定义布局中的标签和提示。
 
 <DemoBlock id="zh-CN-input-form-1" title="目前 Form 提供了如下表单控件" kind="import" />
 
-Form 提供的 Field 级别组件，它的 value（或者 valueKey 指定的其他属性）、onChange（或 onKeyChangeFnName 指定的其他回调函数）
-属性都会被 Form 劫持，所以
+字段的初始值用 `init-values` 或 `init-value`。挂载后需要主动改变字段值时，用 `formApi.setValue(field, value)`。
 
 > **Vue 使用说明**：从 `@aifuxi/semi-ui-vue/form` 子路径引入组件，浏览器构建会自动按需加载默认主题。本页 Vue API 与示例以当前公开实现为准。文中功能版本与 API 表的版本列记录 Semi Design 上游历史。
 
@@ -41,9 +32,7 @@ Semi Form 同时支持多种写法
 
 #### 基本写法
 
-从 Form 中导出表单控件，给表单控件添加`field`属性，将其放置于 Form 内部即可
-还可以给每个表单控件设置`label`属性，不传入时默认与 field 相同
-`label`可以直接传入字符串，亦可以以 object 方式声明，配置 `extra`、`required`、`optional`等属性应对更复杂的场景
+示例中的「用户名」用字符串作为标签，「密码」用 `label.extra` 附加说明，「角色」用 `label.optional` 标为可选。省略 `label` 时，标签默认取自 `field`。
 
 <DemoBlock id="zh-CN-input-form-2" title="基本写法" kind="live" />
 
@@ -53,7 +42,7 @@ Semi Form 同时支持多种写法
 
 #### 通过 render 属性传入
 
-即 render props
+给 `:render` 传入函数。Form 会传入 `{ formState, formApi, values }`，函数返回表单的 Vue 节点。已有渲染函数时可以采用这种写法，模板里的作用域插槽能获得同一组参数。
 
 <DemoBlock id="zh-CN-input-form-3" title="通过 render 属性传入" kind="live" />
 
@@ -182,8 +171,7 @@ Slot 属性配置详见[Form.Slot](#form-slot)
 
 ### Modal 弹出层中的表单
 
-你可以将 Form 放置于 Modal 中，以弹窗形式承载
-在提交时，通过 formApi.validate()对 Field 进行集中校验
+点击「打开弹窗」后直接确认，可以看到必填错误留在各自的字段下方。填完四个字段后再次确认，弹窗关闭，外部展示校验通过的值。这段代码通过 `useForm()` 获取 API，用 `:form="api"` 连接弹窗内的 Form，再在确认回调中等待 `api.validate()`。
 
 <DemoBlock id="zh-CN-input-form-21" title="Modal 弹出层中的表单" kind="live" />
 
@@ -195,42 +183,49 @@ Slot 属性配置详见[Form.Slot](#form-slot)
 - 可以通过 trigger 为每个 Field 配置不同的校验触发时机，默认为 change（即onChange触发时，自动进行校验）。还支持 change、blur、mount、custom 或以上的组合。v2.42 后支持通过 FormProps 统一配置, 若都配置时，以 FieldProps 为准
 - 可以通过 stopValidateWithError 开关，决定使用 rules 校验时，当碰到第一个检验不通过的 rules 后，是否继续触发后续 rules 的校验。v2.42 后支持通过 FormProps 统一配置，若都配置时，以 FieldProps 为准
 
+将「用户名」改成 `xy` 后移开焦点，可以看到两条规则错误。「缩写」开启了 `stop-validate-with-error`，填入相同值时只显示首条失败规则。`rules` 中的 `required: true` 同时声明必填校验和必填标记。
+
 <DemoBlock id="zh-CN-input-form-22" title="配置初始值与校验规则" kind="live" />
+
+### 提交和错误反馈
+
+使用 `<Button html-type="submit">` 触发校验，在 `@submit` 中发起请求。校验失败时，字段自身就会显示错误。`@submit-fail` 可以用于聚焦第一个需要修正的控件。
+
+服务端拒绝可编辑的字段时，按接口约定映射到 `field`，例如通过 `formApi.setError('name', '该名称已被使用')` 在字段下方显示。保留用户输入，在相关值修改后清除这条服务端错误。无法定位到字段的操作失败可用 `Toast.error`，字段已有的提示只展示一次。
 
 ### 自定义校验(Form 级别)
 
-你可以给`Form`整体设置自定义校验函数。推荐使用 `validator`（`validateFields` 为旧写法，仍保持兼容）。submit 或调用 formApi.validate() 时会进行调用
+Form 级 `validator` 接收完整的字段值，适合处理跨字段约束。配置后，提交或调用 `formApi.validate()` 时都由它负责这次校验，字段级 `rules` 和 `validator` 会被跳过。`validateFields` 是兼容的旧名称。
 
 #### 同步校验
 
-校验通过时，你应该返回一个空字符串；
-校验失败时，你应该返回错误信息(Object，key 为 fieldName，value 为对应的错误信息）
+校验通过时可返回 `''` 或空对象。校验失败时返回与字段路径对应的错误对象。点击「提交」可观察 `familyName[0].before` 等嵌套路径如何从错误对象中取得自己的提示。将 `name` 填为 `mike` 后再次提交，名称错误会清除。
 
 <DemoBlock id="zh-CN-input-form-23" title="同步校验" kind="live" />
 
 #### 异步校验
 
-异步校验时，你应当返回一个 promise，在 promise.then()中 你需要 return 对应的错误信息
+异步校验返回解析为相同错误结构的 Promise。示例用两秒延迟模拟远程校验。填入 `name=mike`、`sex=female`，再次提交后对应错误清除。
 
 <DemoBlock id="zh-CN-input-form-24" title="异步校验" kind="live" />
 
 ### 自定义校验(Field 级别)
 
-你可以指定单个表单控件的自定义校验函数，推荐使用 `validator`（`validate` 为旧写法，仍保持兼容）。支持同步、异步校验（通过返回 promise）
+字段 `validator` 优先于该字段的 `rules`，可以返回错误字符串或 Promise。给两项分别输入不足 6 个字符并移开焦点，对比同步提示与两秒后返回的异步提示。`validate` 是兼容的旧名称。
 
 <DemoBlock id="zh-CN-input-form-25" title="自定义校验(Field 级别)" kind="live" />
 
 ### 手动触发指定 Field 校验
 
-当你希望手动触发某些特定 Field 的校验操作时，可以通过 formApi.validate 完成。不传入参数时，默认对全部 Field 进行校验，传入参数时，以参数指定为准
+用 `formApi.validate(['a', 'b.name'])` 校验指定的字段路径及其子字段。省略参数时校验整个表单。勾选需要校验的路径后点「校验所选字段」，观察对应字段显示错误。
+
+<DemoBlock id="zh-CN-input-form-27" title="校验指定字段" kind="live" />
 
 ### 静默校验
 
-当你需要获取校验结果但不想触发 UI 更新时（如不显示错误提示、不设置 touched 状态），可以通过 `formApi.validate({ silent: true })` 实现。这在根据校验结果决定是否发起后端请求等场景中非常有用。
+在空表单中分别点击「静默校验」和「普通校验」。两种方式都会返回校验结果。`formApi.validate({ silent: true })` 不写入字段的错误和交互状态，普通校验会在对应字段旁展示错误。
 
 <DemoBlock id="zh-CN-input-form-26" title="静默校验" kind="live" />
-
-<DemoBlock id="zh-CN-input-form-27" title="静默校验" kind="live" />
 
 ### 表单联动
 
