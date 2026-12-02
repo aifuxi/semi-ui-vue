@@ -2,72 +2,70 @@
 import * as labIcons from '@aifuxi/semi-icons-lab-vue';
 import * as stableIcons from '@aifuxi/semi-icons-vue';
 import { Input } from '@aifuxi/semi-ui-vue/input';
-import { Pagination } from '@aifuxi/semi-ui-vue/pagination';
-import { Select, type SelectModelValue } from '@aifuxi/semi-ui-vue/select';
+import { TabPane, Tabs } from '@aifuxi/semi-ui-vue/tabs';
 import { Toast } from '@aifuxi/semi-ui-vue/toast';
+import { Title } from '@aifuxi/semi-ui-vue/typography';
 import '@aifuxi/semi-theme-default/icon.css';
-import '@aifuxi/semi-theme-default/pagination.css';
-import '@aifuxi/semi-theme-default/select.css';
+import '@aifuxi/semi-theme-default/tabs.css';
 import '@aifuxi/semi-theme-default/toast.css';
-import { computed, onMounted, ref, useId, watch, type Component } from 'vue';
+import '@aifuxi/semi-theme-default/typography.css';
+import { computed, ref, type Component } from 'vue';
+import catalog from '../../../data/icon-catalog.json';
+import IconCatalogGroup from './IconCatalogGroup.vue';
 
 const stablePackage = '@aifuxi/semi-icons-vue';
 const labPackage = '@aifuxi/semi-icons-lab-vue';
-const pageSize = 48;
-const families = [
-  { label: '全部图标', value: 'all' },
-  { label: '面性', value: 'filled' },
-  { label: '线性', value: 'stroked' },
-  { label: 'AI', value: 'ai' },
-  { label: 'Lab 彩色', value: 'lab' },
-];
+const tabs = [
+  { key: 'fill', title: '面性图标' },
+  { key: 'stroked', title: '线性图标' },
+  { key: 'ai', title: 'AI 图标' },
+] as const;
 
-function listIcons(icons: typeof stableIcons | typeof labIcons, packageName: string) {
-  return Object.entries(icons)
-    .filter((entry): entry is [string, Component] => /^Icon[A-Z]/.test(entry[0]))
-    .map(([name, component]) => {
-      const ai = /^IconAI.*Level[123]$/.test(name) || name === 'IconAILoading';
-      return {
-        name,
-        component,
-        packageName,
-        family:
-          packageName === labPackage
-            ? 'lab'
-            : ai
-              ? 'ai'
-              : name.endsWith('Stroked')
-                ? 'stroked'
-                : 'filled',
-      };
-    });
+const query = ref('');
+const keyword = computed(() => query.value.trim().toLowerCase());
+
+function groupsOf(groups: Record<string, string[]>, icons: Record<string, unknown>) {
+  return Object.entries(groups).map(([title, names]) => ({
+    title,
+    icons: names.map((name) => ({ name, component: icons[name] as Component })),
+  }));
 }
 
-const icons = [...listIcons(stableIcons, stablePackage), ...listIcons(labIcons, labPackage)].sort(
-  (left, right) => left.name.localeCompare(right.name, 'en'),
+const groups = {
+  fill: groupsOf(catalog.fill, stableIcons),
+  stroked: groupsOf(catalog.stroked, stableIcons),
+  ai: groupsOf(catalog.ai, stableIcons),
+  lab: groupsOf(catalog.lab, labIcons),
+};
+
+function matchingGroups(family: keyof typeof groups) {
+  const term = keyword.value;
+  if (!term) return groups[family];
+  return groups[family]
+    .map((group) =>
+      group.title.toLowerCase().includes(term)
+        ? group
+        : { ...group, icons: group.icons.filter((icon) => icon.name.toLowerCase().includes(term)) },
+    )
+    .filter((group) => group.icons.length);
+}
+
+const tabCatalogs = computed(() =>
+  tabs.map((tab) => {
+    const matches = matchingGroups(tab.key);
+    return {
+      ...tab,
+      groups: matches,
+      count: matches.reduce((total, group) => total + group.icons.length, 0),
+    };
+  }),
 );
-
-const familyLabelId = useId();
-const query = ref('');
-const family = ref<SelectModelValue>('all');
-const page = ref(1);
-const mounted = ref(false);
-
-// AI 渐变图标的 SVG ID 在运行时生成，挂载后绘制可保持引用一致。
-onMounted(() => (mounted.value = true));
-watch([query, family], () => (page.value = 1));
-
-const matchingIcons = computed(() => {
-  const keyword = query.value.trim().toLowerCase();
-  return icons.filter(
-    (icon) =>
-      (family.value === 'all' || icon.family === family.value) &&
-      icon.name.toLowerCase().includes(keyword),
-  );
-});
-const visibleIcons = computed(() =>
-  matchingIcons.value.slice((page.value - 1) * pageSize, page.value * pageSize),
+const labGroups = computed(() => matchingGroups('lab'));
+const stableCount = tabs.reduce(
+  (total, tab) => total + groups[tab.key].reduce((sum, group) => sum + group.icons.length, 0),
+  0,
 );
+const labCount = groups.lab.reduce((total, group) => total + group.icons.length, 0);
 
 async function copyImport(name: string, packageName: string) {
   try {
@@ -80,113 +78,65 @@ async function copyImport(name: string, packageName: string) {
 </script>
 
 <template>
-  <section aria-label="图标目录">
-    <div class="icon-catalog-controls">
-      <Input v-model="query" aria-label="搜索图标名称" placeholder="搜索图标名称" show-clear>
-        <template #prefix><stableIcons.IconSearch aria-hidden="true" /></template>
-      </Input>
-      <span :id="familyLabelId">图标类别</span>
-      <Select v-model="family" :aria-labelledby="familyLabelId" :option-list="families" />
+  <section aria-label="图标目录" class="icon-catalog">
+    <div class="icon-catalog-packages">
+      <span
+        ><code>{{ stablePackage }}</code> · {{ stableCount }}</span
+      >
+      <span
+        ><code>{{ labPackage }}</code> · {{ labCount }}</span
+      >
     </div>
-    <p class="icon-catalog-result" role="status">
-      {{ matchingIcons.length ? `共 ${matchingIcons.length} 个图标` : '没有匹配的图标' }}
-    </p>
-    <ul v-if="visibleIcons.length" class="icon-catalog-grid">
-      <li v-for="icon in visibleIcons" :key="`${icon.packageName}/${icon.name}`">
-        <button
-          type="button"
-          class="icon-catalog-tile"
-          :aria-label="`复制 ${icon.name}${icon.family === 'lab' ? '（Lab）' : ''} 的导入语句`"
-          @click="copyImport(icon.name, icon.packageName)"
-        >
-          <span class="icon-catalog-preview">
-            <component
-              :is="icon.component"
-              v-if="mounted || icon.family !== 'ai'"
-              size="extra-large"
-              aria-hidden="true"
-            />
-          </span>
-          <span>{{ icon.name }}<small v-if="icon.family === 'lab'"> Lab</small></span>
-        </button>
-      </li>
-    </ul>
-    <Pagination
-      v-if="matchingIcons.length > pageSize"
-      v-model:current-page="page"
-      :page-size="pageSize"
-      :total="matchingIcons.length"
-      size="small"
-    />
+    <Input
+      v-model="query"
+      aria-label="搜索图标名称或分类"
+      placeholder="搜索图标名称或分类"
+      show-clear
+    >
+      <template #prefix><stableIcons.IconSearch aria-hidden="true" /></template>
+    </Input>
+    <Tabs class="icon-catalog-tabs" default-active-key="fill" keep-dom lazy-render>
+      <TabPane v-for="tab in tabCatalogs" :key="tab.key" :item-key="tab.key">
+        <template #tab>{{ tab.title }}{{ keyword ? ` (${tab.count})` : '' }}</template>
+        <IconCatalogGroup
+          v-for="group in tab.groups"
+          :key="group.title"
+          :title="group.title"
+          :icons="group.icons"
+          :draw-after-mount="tab.key === 'ai'"
+          @copy="copyImport($event, stablePackage)"
+        />
+        <p v-if="!tab.groups.length" role="status">此类别没有匹配的图标</p>
+      </TabPane>
+    </Tabs>
+    <section aria-label="彩色图标" class="icon-catalog-lab">
+      <Title :heading="2">彩色图标</Title>
+      <IconCatalogGroup
+        v-for="group in labGroups"
+        :key="group.title"
+        :title="group.title"
+        :icons="group.icons"
+        @copy="copyImport($event, labPackage)"
+      />
+      <p v-if="!labGroups.length" role="status">没有匹配的彩色图标</p>
+    </section>
   </section>
 </template>
 
 <style scoped>
-.icon-catalog-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 136px;
-  align-items: center;
-  gap: 8px;
-}
-
-.icon-catalog-result {
+.icon-catalog-packages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
   color: var(--semi-color-text-2);
 }
 
-.icon-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
-  gap: 8px;
-  padding: 0;
-  list-style: none;
+.icon-catalog-tabs {
+  margin-top: 24px;
 }
 
-.icon-catalog-tile {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 6px;
-  width: 100%;
-  height: 100%;
-  min-height: 76px;
-  padding: 8px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: var(--semi-border-radius-medium);
-  background: var(--semi-color-bg-0);
-  color: var(--semi-color-text-0);
-  font: inherit;
-  font-size: 12px;
-  text-align: center;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.icon-catalog-tile:hover {
-  background: var(--semi-color-fill-0);
-}
-
-.icon-catalog-tile:focus-visible {
-  outline: 2px solid var(--semi-color-focus-border);
-  outline-offset: 2px;
-}
-
-.icon-catalog-preview {
-  display: grid;
-  place-items: center;
-  min-height: 24px;
-}
-
-.icon-catalog-tile small {
-  color: var(--semi-color-text-2);
-}
-
-@media (max-width: 480px) {
-  .icon-catalog-controls {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .icon-catalog-controls > :first-child {
-    grid-column: 1 / -1;
-  }
+.icon-catalog-lab {
+  margin-top: 32px;
 }
 </style>

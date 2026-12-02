@@ -121,20 +121,16 @@ body[theme-mode='dark'] .site-header {
 }
 
 .site-header .search-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  width: 160px;
-  padding: 0 12px;
-  cursor: pointer;
-  font-family: inherit;
+  height: 40px;
+  padding: 0 13px;
+  border-radius: var(--semi-border-radius-full);
   color: var(--semi-color-text-2);
 }
 
 .search-trigger kbd {
-  margin-left: auto;
-  font-size: 12px;
+  margin-inline-start: 10px;
   font-family: inherit;
+  font-weight: 400;
 }
 
 .site-header .menu-action {
@@ -385,89 +381,6 @@ body[theme-mode='dark'] .site-header {
   }
 }
 
-/* 站内搜索 */
-.search-dialog {
-  width: min(640px, calc(100vw - 32px));
-  max-height: 75vh;
-  margin: 12vh auto auto;
-  padding: 0;
-  border: 1px solid var(--semi-color-border);
-  border-radius: 12px;
-  background: var(--semi-color-bg-0);
-  color: var(--semi-color-text-0);
-  box-shadow: var(--semi-shadow-elevated);
-}
-
-.search-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-}
-
-.search-box {
-  padding: 16px;
-}
-
-.search-input-row {
-  display: flex;
-  gap: 8px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--semi-color-border);
-}
-
-.search-input-row input {
-  flex: 1;
-  min-width: 0;
-  padding: 10px;
-  border: 1px solid var(--semi-color-primary);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-}
-
-.search-input-row button {
-  padding: 8px;
-  border: 0;
-  border-radius: 4px;
-  background: var(--semi-color-fill-0);
-  color: var(--semi-color-text-2);
-}
-
-.search-box ul {
-  max-height: 45vh;
-  padding: 0;
-  margin: 16px 0;
-  list-style: none;
-  overflow-y: auto;
-}
-
-.search-box li a {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  border-radius: 4px;
-}
-
-.search-result-heading {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.search-result-heading small {
-  font-size: 11px;
-  color: var(--semi-color-text-2);
-}
-
-.search-box li[aria-selected='true'] a {
-  background: var(--semi-color-primary-light-default);
-}
-
-.search-box li span,
-.search-help {
-  font-size: 12px;
-  color: var(--semi-color-text-2);
-}
-
 /* 首页：品牌入口与组件分类卡片 */
 .docs-home {
   max-width: 1200px;
@@ -637,10 +550,13 @@ body[theme-mode='dark'] .site-header {
   }
 
   .site-header .search-trigger {
-    width: 28px;
+    width: 32px;
+    height: 32px;
     padding: 0;
-    font-size: 0;
-    background: transparent;
+  }
+
+  .site-header .search-trigger .semi-button-content-left {
+    margin: 0;
   }
 
   .content-area {
@@ -736,11 +652,5 @@ body[theme-mode='dark'] .site-header {
   .docs-home-facts li + li {
     padding: 0;
     border-left: 0;
-  }
-
-  .search-dialog {
-    width: calc(100vw - 16px);
-    max-height: calc(100vh - 72px);
-    margin-top: 64px;
   }
 }

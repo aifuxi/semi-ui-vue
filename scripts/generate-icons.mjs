@@ -172,6 +172,36 @@ async function assertOrWrite(filePath, content) {
   await writeFile(filePath, content);
 }
 
+const aiCategories = ['One Color', 'Two Color', 'Multiple Color'];
+const catalog = { fill: {}, stroked: {}, ai: {}, lab: {} };
+
+async function collectCatalogGroups(config, sourceFiles) {
+  const metadataPath = path.join(config.source, '../svgs/meta.json');
+  const metadata = JSON.parse(await readFile(metadataPath, 'utf8'));
+  const available = new Set(sourceFiles.map((fileName) => fileName.replace(/\.tsx$/, '')));
+  const seen = new Set();
+  for (const { name, category } of metadata) {
+    const icon = `Icon${name
+      .split(/[-_]/u)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join('')}`;
+    if (!available.has(icon) || seen.has(icon)) {
+      throw new Error(`Invalid icon catalog entry in ${config.name}: ${icon}`);
+    }
+    seen.add(icon);
+
+    let groups = catalog.lab;
+    if (config.name === 'stable') {
+      groups = aiCategories.includes(category)
+        ? catalog.ai
+        : icon.endsWith('Stroked')
+          ? catalog.stroked
+          : catalog.fill;
+    }
+    (groups[category] ??= []).push(icon);
+  }
+}
+
 for (const config of packages) {
   const sourceFiles = (await readdir(config.source))
     .filter((fileName) => /^Icon.+\.tsx$/.test(fileName))
@@ -203,7 +233,24 @@ for (const config of packages) {
       .join('\n')}\n`,
   );
   await assertOrWrite(path.join(config.target, 'index.ts'), exportsSource);
+  await collectCatalogGroups(config, sourceFiles);
   process.stdout.write(
     `${config.name} icons ${checkOnly ? 'verified' : 'generated'}: ${sourceFiles.length}\n`,
   );
 }
+
+// 分类排序与上游 IconList 一致，分类内部保留基线元数据顺序。
+for (const family of ['fill', 'stroked', 'lab']) {
+  catalog[family] = Object.fromEntries(
+    Object.keys(catalog[family])
+      .sort()
+      .map((category) => [category, catalog[family][category]]),
+  );
+}
+catalog.ai = Object.fromEntries(
+  aiCategories.map((category) => [category, catalog.ai[category] ?? []]),
+);
+await assertOrWrite(
+  path.join(workspaceRoot, 'apps/docs/data/icon-catalog.json'),
+  await format(JSON.stringify(catalog), { parser: 'json', printWidth: 100 }),
+);

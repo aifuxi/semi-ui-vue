@@ -12,7 +12,7 @@ import IconCatalog from '../../../.vitepress/theme/components/IconCatalog.vue';
 
 ## 图标列表
 
-输入组件名或其中一部分，例如 `Home`，也可以按类别筛选。点击图标可复制对应包的导入语句。标有 Lab 的条目来自独立的 Lab 包。
+面性、线性和 AI 图标分三个标签页，彩色图标独立展示在下方。每个分类都可折叠，分类和图标顺序来自 Semi Design v2.105.2 的图标目录。输入图标名或分类名可以筛选，点击图标可复制对应包的导入语句。
 
 <IconCatalog />
 

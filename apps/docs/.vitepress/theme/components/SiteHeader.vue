@@ -65,16 +65,18 @@ const themeLabel = computed(() => `切换到${isDark.value ? '亮色' : '暗色'
           中文
         </Button>
       </Tooltip>
-      <button
-        class="search-trigger semi-input-wrapper semi-input-wrapper-default"
-        type="button"
+      <Button
+        class="search-trigger"
+        type="tertiary"
+        theme="light"
         aria-haspopup="dialog"
         aria-label="搜索"
         @click="$emit('search')"
       >
-        <IconSearch /><span class="search-trigger-label">搜索</span>
+        <template #icon><IconSearch aria-hidden="true" /></template>
+        <span class="search-trigger-label">搜索</span>
         <kbd>⌘ K</kbd>
-      </button>
+      </Button>
       <Button class="menu-action" theme="borderless" aria-label="打开导航" @click="$emit('menu')">
         <template #icon><IconMenu size="extra-large" class="header-icon" /></template>
       </Button>
