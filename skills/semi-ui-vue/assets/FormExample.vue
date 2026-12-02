@@ -12,7 +12,7 @@ const handleSubmit: (...args: FormEmits['submit']) => void = (values) => {
 
 async function focusName() {
   await nextTick();
-  document.getElementById(nameId)?.focus();
+  globalThis.document.getElementById(nameId)?.focus();
 }
 </script>
 
