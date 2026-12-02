@@ -137,12 +137,12 @@
   "zh-CN-basic-icon-1": {
     "kind": "import",
     "language": "js",
-    "source": "import Icon, { IconHome } from '@aifuxi/semi-icons-vue';\nimport { IconAvatar, IconCard } from '@aifuxi/semi-icons-lab-vue';"
+    "source": "import { IconHome } from '@aifuxi/semi-icons-vue';\nimport { IconAvatar, IconCard } from '@aifuxi/semi-icons-lab-vue';\nimport { Icon } from '@aifuxi/semi-ui-vue/icon';\nimport '@aifuxi/semi-theme-default/icon.css';"
   },
   "zh-CN-basic-icon-9": {
     "kind": "code",
     "language": "vue",
-    "source": "<script setup lang=\"ts\">\nimport { Icon } from '@aifuxi/semi-ui-vue/icon';\nimport StarIcon from './StarIcon.vue';\n</script>\n\n<template>\n  <Icon><StarIcon /></Icon>\n</template>"
+    "source": "<script setup lang=\"ts\">\nimport { Icon } from '@aifuxi/semi-ui-vue/icon';\nimport '@aifuxi/semi-theme-default/icon.css';\n</script>\n\n<template>\n  <Icon size=\"large\" aria-label=\"收藏\">\n    <svg viewBox=\"0 0 24 24\" width=\"1em\" height=\"1em\" aria-hidden=\"true\">\n      <path fill=\"currentColor\" d=\"m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8l-6.2 3.3L7 14.2 2 9.3l6.9-1z\" />\n    </svg>\n  </Icon>\n</template>"
   },
   "zh-CN-basic-layout-1": {
     "kind": "import",

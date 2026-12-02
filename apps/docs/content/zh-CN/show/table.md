@@ -18,15 +18,13 @@ icon: 'doc-table'
 
 ### 基本表格
 
-对于表格，最基本的两个参数为 `dataSource` 和 `columns`，前者为数据项，后者为每列的配置，二者皆为数组类型。
+在模板中将行数组传给 `:data-source`，将列配置传给 `:columns`。列的 `title` 显示在表头，`dataIndex` 从每行数据中读取相应字段。行标识默认取 `key`，也可通过 `row-key` 指定。
 
 <DemoBlock id="zh-CN-show-table-2" title="基本表格" kind="live" />
 
 ### 声明式列写法
 
-你也可以通过 `Table.Column` 子组件声明列；不要再用其他组件包裹 `Table.Column`，也不要与 `columns` 配置同时使用。
-
-2.  使用 `Table.Column` 时，请不要与 `columns` 配置同时使用；如果同时使用，仅配置写法生效。
+使用 `Table.Column` 时，将它作为 `<Table>` 的直接子组件，并省略 `columns` prop。此示例用 `v-for` 将同一组列配置展开为 `Table.Column`，行数据仍由 `:data-source` 提供。
 
 <DemoBlock id="zh-CN-show-table-3" title="声明式列写法" kind="live" />
 
@@ -56,18 +54,15 @@ icon: 'doc-table'
 
 ### 带分页组件的表格
 
-表格分页目前支持两种模式：受控和非受控模式。
-
-- 受控模式下，分页的状态完全由外部传入，依据为是否往 Table 传入了 `pagination.currentPage` 这个字段。一般情况下，受控模式适用于远程拉取数据并渲染。
-- 非受控模式下，Table 默认会将传入的 `dataSource` 长度作为 `total` 传给 Pagination 组件，当然你也可以传入一个 `total` 字段来覆盖 Table 组件的取值，不过我们并不推荐用户在非受控分页模式下传入这个字段。
+本地分页时，将完整行数组传给 Table，由组件管理页码并切出当前页，总数默认取数组长度。点击示例底部的页码可观察行数据变化。需要调用接口取下一页时，改用下面的受控模式。
 
 <DemoBlock id="zh-CN-show-table-6" title="带分页组件的表格" kind="live" />
 
 ### 拉取远程数据
 
-正常情况下，数据往往不是一次性获取的，我们会在点击页码、过滤器或者排序按钮时从接口重新获取数据，这种情况下请使用**受控模式**来处理分页。用户需往 Table 传入 `pagination.currentPage` 这个字段，此时分页组件的渲染完全依赖于传入的 `pagination` 对象。
+设置 `pagination.currentPage` 即进入受控模式。`data-source` 传当前页记录，`pagination.total` 传所有匹配记录的总数。点击页码后，由应用取回该页，再更新当前页的行数据。
 
-2.  受控模式下，Table 不会对 dataSource 分页，请给 dataSource 传入当前页数据
+示例用本地数据模拟请求。点击第 2 页时，`pagination.onChange` 接收新页码，表格进入 `loading`，随后显示该页的 5 行数据。接入真实接口时，在同一回调传入页码和每页条数，并将接口返回的总数传给 `pagination.total`。
 
 <DemoBlock id="zh-CN-show-table-7" title="拉取远程数据" kind="live" />
 

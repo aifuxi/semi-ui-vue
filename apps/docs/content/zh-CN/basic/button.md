@@ -8,6 +8,8 @@ icon: 'doc-button'
 
 > **Vue 使用说明**：从 `@aifuxi/semi-ui-vue/button` 子路径引入组件，浏览器构建会自动按需加载默认主题。本页 Vue API 与示例以当前公开实现为准。文中功能版本与 API 表的版本列记录 Semi Design 上游历史。
 
+用 `type` 选择语义色，用 `theme` 选择背景和边框样式。表单提交由 `html-type="submit"` 控制，普通操作的 `html-type` 默认为 `button`。
+
 ## 代码演示
 
 ### 如何引入
@@ -79,13 +81,13 @@ icon: 'doc-button'
 
 ### 块级按钮
 
-块级按钮具有预先定义好的宽度，它的宽度与按钮里面内容的宽度无关。
+给按钮设置 `block`，按钮会撑满父容器。将它放入较窄的容器时，按钮也会随之变窄。
 
 <DemoBlock id="zh-CN-basic-button-9" title="块级按钮" kind="live" />
 
 ### 图标按钮
 
-可定义按钮的图标。
+将图标放入 `#icon` 插槽。有文字的按钮默认在左侧显示图标，示例中的「展开选项」用 `icon-position="right"` 将图标移到右侧。只显示图标时，给按钮设置描述操作的 `aria-label`，例如「截屏」。
 
 <DemoBlock id="zh-CN-basic-button-10" title="图标按钮" kind="live" />
 
@@ -97,11 +99,13 @@ icon: 'doc-button'
 
 ### 禁用状态
 
+设置 `disabled` 后，按钮会呈现禁用样式并阻止操作。示例并列展示几种 `type` 和 `theme` 的禁用效果。
+
 <DemoBlock id="zh-CN-basic-button-12" title="禁用状态" kind="live" />
 
 ### 加载状态
 
-按钮支持加载状态，通过设置 loading 参数值为 true 即可，注意：disabled 状态优先级高于 loading 状态。
+点击「开启加载态」或「关闭加载态」，观察「保存」「删除」「撤销」按钮中的等待指示。业务代码可用 `:loading="pending"` 绑定请求状态，并在请求处理期间防止重复提交。按钮同时设为 `disabled` 时，禁用状态优先。
 
 <DemoBlock id="zh-CN-basic-button-13" title="加载状态" kind="live" />
 
@@ -129,7 +133,7 @@ icon: 'doc-button'
 
 ### 分裂按钮组合
 
-在`Button`和`Dropdown`结合的场景下，可以使用分裂按钮，分裂按钮添加了按钮之间的间隔，并改变了按钮的边框圆角
+主操作和更多选项可以放在同一个 `SplitButtonGroup` 里。下例展示三种主题。点击右侧箭头打开项目操作菜单，左侧按钮可绑定业务的默认操作。分组组件负责两部分的间距和连接处圆角。
 
 #### 基础使用
 

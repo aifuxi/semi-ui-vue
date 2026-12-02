@@ -4,5 +4,5 @@ import { IconHome } from '@aifuxi/semi-icons-vue';
 </script>
 
 <template>
-  <IconHome aria-label="back to homepage" />
+  <IconHome aria-label="首页" />
 </template>

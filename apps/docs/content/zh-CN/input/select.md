@@ -108,8 +108,7 @@ validateStatus: default / warning / error
 
 ### 开启搜索
 
-将 `filter` 置为 true，开启搜索能力。默认搜索策略将为 input 输入值与 option 的 label 值进行 include 对比
-默认情况下，多选选中后会自动清空搜索关键字。若你希望保留，可以通过 autoClearSearchValue 设为 false 关闭默认行为（v2.3 后提供）
+设置 `filter` 后，可在已加载选项中按标签做不区分大小写的包含匹配。在单选框输入「剪」，可找到「剪映」。多选默认在选中一项后清除搜索词。示例的多选框设了 `:auto-clear-search-value="false"`，输入 `semi` 后可以继续从筛出的候选项选择。
 
 <DemoBlock id="zh-CN-input-select-15" title="开启搜索" kind="live" />
 
@@ -124,19 +123,15 @@ validateStatus: default / warning / error
 
 ### 远程搜索
 
-带有远程搜索，防抖请求，加载状态的多选示例
-通过`filter`开启搜索能力
-将`remote`设置为 true 关闭对当前数据的筛选过滤
-通过动态更新`optionList`更新下拉菜单中的备选项
-使用受控的 value 属性
+组合 `filter` 和 `remote` 后，应用通过 `@search` 拿到查询词，并将响应中的选项写回 `option-list`。`remote` 会关闭组件对当前选项的本地过滤，`v-model` 保存选中项。
+
+输入任意关键词可观察防抖后的加载状态和「相近业务」候选项。示例用计时器模拟接口，用请求序号防止旧结果覆盖新结果。接入接口时，将 `loading` 绑定到当前请求的状态。
 
 <DemoBlock id="zh-CN-input-select-17" title="远程搜索" kind="live" />
 
 ### 自定义搜索逻辑
 
-可以将 `filter` 置为自定义函数，定制你想要的搜索策略
-如下例子，选项 label 值都是大写，默认的检索策略是字符串 include 对比，会区分大小写。
-通过传入自定义 `filter` 函数，检索时输入小写字母也能搜到相应内容。
+给 `:filter` 传入 `(input, option) => boolean` 可自定义本地匹配。示例只匹配标签的开头，且忽略大小写。输入 `hot` 会找到 `HOTSOON`。输入 `soon` 则没有匹配项，因为它只出现在标签末尾。
 
 <DemoBlock id="zh-CN-input-select-18" title="自定义搜索逻辑" kind="live" />
 

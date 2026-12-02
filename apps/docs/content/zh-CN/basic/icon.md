@@ -1,80 +1,83 @@
 ---
 title: 'Icon 图标'
-description: '语义化的矢量图形。'
+description: '查找、预览和使用稳定图标、AI 图标与 Lab 彩色图标。'
 type: 'basic'
 order: 26
 icon: 'doc-icons'
 ---
 
+<script setup lang="ts">
+import IconCatalog from '../../../.vitepress/theme/components/IconCatalog.vue';
+</script>
+
 ## 图标列表
 
-默认的图标集 `@aifuxi/semi-icons-vue` 包含面性、线性、AI 三套图标。面性图标、线性图标，以及 AI 图标中的单色图标默认不带颜色，可通过 css color 属性更改颜色。
-AI 图标中的双色，多色图标有默认颜色，可以通过 fill 更改颜色。
+输入组件名或其中一部分，例如 `Home`，也可以按类别筛选。点击图标可复制对应包的导入语句。标有 Lab 的条目来自独立的 Lab 包。
 
-AI 图标自 v2.86.0 提供。
+<IconCatalog />
 
-`@aifuxi/semi-icons-lab-vue` 为彩色图标集，需单独安装，不可改色, lab 图标集于 v2.48 后提供
+## 选择图标集
 
-> **Vue 使用说明**：从 `@aifuxi/semi-ui-vue/icon` 子路径引入组件，浏览器构建会自动按需加载默认主题。本页 Vue API 与示例以当前公开实现为准。
+| 类别          | 导入包                       | 颜色                                                                                          |
+| ------------- | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| 面性、线性    | `@aifuxi/semi-icons-vue`     | 继承 CSS `color`。线性图标通常以 `Stroked` 结尾。                                             |
+| AI 单色       | `@aifuxi/semi-icons-vue`     | 名称以 `Level1` 结尾，继承 CSS `color`。                                                      |
+| AI 双色、多色 | `@aifuxi/semi-icons-vue`     | 名称如 `IconAIWandLevel2`、`IconAIWandLevel3`，也包括 `IconAILoading`。可用 `fill` 覆盖配色。 |
+| Lab 彩色      | `@aifuxi/semi-icons-lab-vue` | 使用图标自带配色。按需安装，与组件库使用同版。                                                |
 
 ## 代码演示
 
 ### 如何引入
 
+预置图标可直接具名导入并在模板中使用。自行绘制 SVG 时，使用 `@aifuxi/semi-ui-vue/icon` 导出的 `Icon` 基座。直接使用预置图标包时，可以像示例一样引入 `@aifuxi/semi-theme-default/icon.css`，以获得尺寸、对齐和旋转动画样式。
+
 <DemoBlock id="zh-CN-basic-icon-1" title="如何引入" kind="import" />
 
 ### 基础使用
 
-从`@aifuxi/semi-icons-vue`包中引入图标
+在 `<script setup>` 中导入 `IconHome`，模板里即可写 `<IconHome />`。此示例使用默认 16 px 尺寸和当前文字颜色。
 
 <DemoBlock id="zh-CN-basic-icon-2" title="基础使用" kind="live" />
 
 ### 旋转
 
-从`@aifuxi/semi-icons-vue`包中引入图标，自带尺寸、旋转、spin功能
+下方三个图标依次演示 `size="small"`、`:rotate="180"` 和 `spin`。`rotate` 传入整数角度，`spin` 让图标持续旋转，适合表示处理中。
 
 <DemoBlock id="zh-CN-basic-icon-3" title="旋转" kind="live" />
 
 ### 尺寸
 
->
-
-可以改变`font-size`来更改图标大小
-
->
-
-Icon组件封装了size属性，可以更方便地定义图标尺寸，支持 `extra-small` (8x8)，`small` (12x12)， `default` (16x16)， `large` (20x20)， `extra-large` (24x24)，当size指定为`inherit`时，图标大小继承当前上下文字体大小
+每行是同一个图标，从左到右依次为 `extra-small`（8 px）、`small`（12 px）、`default`（16 px）、`large`（20 px）和 `extra-large`（24 px）。用 `size="inherit"` 可按上下文的 `font-size` 缩放，适合和正文一起排版。
 
 <DemoBlock id="zh-CN-basic-icon-4" title="尺寸" kind="live" />
 
 ### 颜色
 
-单色图标会自动继承外部容器 CSS 的 `color` 属性
-你还可以通过给 Icon 设置 style props 来修改图标的颜色。
+第一行的图标继承共同容器的 `color`，第二行给每个图标设置自己的 `style.color`。需要适配亮暗色时，可将 `color` 设为 `var(--semi-color-primary)` 等主题变量。
 
 <DemoBlock id="zh-CN-basic-icon-5" title="颜色" kind="live" />
 
 ### 双色图标
 
-双色图标可以通过 `fill` 属性设置颜色，支持 string 以及 string[]。
+第一个图标用 `:fill="[颜色一, 颜色二]"` 分别覆盖两处填充色，第二个用单个颜色字符串统一填充。
 
 <DemoBlock id="zh-CN-basic-icon-6" title="双色图标" kind="live" />
 
-### 多色按钮
+### 多色图标
 
-多色图标，当前的多色按钮可传入四个颜色。可以通过 `fill` 属性设置颜色，支持 string 以及 string[]。
+左侧保留默认渐变，中间传入四个主题色，右侧传入两个颜色供多个渐变色位循环使用。用 `fill` 传 CSS 颜色字符串或颜色数组。
 
-<DemoBlock id="zh-CN-basic-icon-7" title="多色按钮" kind="live" />
+<DemoBlock id="zh-CN-basic-icon-7" title="多色图标" kind="live" />
 
 ### 自定义图标
 
-可以使用自定义图标传入Icon组件。Icon组件支持 size、rotate、spin 等属性。
+将 SVG 或封装好的 Vue 图标组件放入 `Icon` 的默认插槽。示例复用同一份 SVG，右侧图标通过 `:rotate="180"` 旋转。用 `viewBox` 定义绘制坐标，SVG 的 `width` 和 `height` 用 `1em`，即可随 `Icon` 的 `size` 缩放。
 
 <DemoBlock id="zh-CN-basic-icon-8" title="自定义图标" kind="live" />
 
 ### 使用 SVG 自定义图标
 
-如果内置图标不足以满足业务需求，可以把自定义 SVG 封装为 Vue 组件，并通过 Icon 默认插槽传入。
+下面是一份可直接复制到 Vue 单文件组件的最小示例。自定义单色图标的路径可用 `fill="currentColor"` 或 `stroke="currentColor"` 跟随主题文字色。
 
 <DemoBlock id="zh-CN-basic-icon-9" title="使用 SVG 自定义图标" kind="code" />
 
@@ -123,8 +126,8 @@ Icon组件封装了size属性，可以更方便地定义图标尺寸，支持 `e
 
 ### ARIA
 
-- Icon 组件 role 为 img，它的 aria-label 默认为组件的文件名。例如 IconHome 的 aria-label 为 `home`，如果你有更好的语义化名字，可以通过 aria-label 传入。
+- 独立表达信息的图标有 `role="img"`。预置图标默认使用图标类型作为名称，例如 `IconHome` 默认是 `home`。可以传入说明图标含义的 `aria-label`。
 
 <DemoBlock id="zh-CN-basic-icon-10" title="ARIA" kind="live" />
 
-- Icon 内部的 svg 元素为装饰元素，默认设置了 aria-hidden 以不被屏幕阅读器阅读
+- 预置图标内部的 SVG 默认带 `aria-hidden`。图标随文字一起使用时，可给图标本身加 `aria-hidden="true"`。仅有图标的操作用 `Button` 或 `IconButton` 承载，由按钮通过 `aria-label` 提供操作名称。
