@@ -60,7 +60,7 @@ function handleClickVisibleChange(visible: boolean): void {
           content="Hover 提示"
           :trigger="reviewQuery.has('reviewTooltipFocus') ? 'focus' : 'hover'"
           :get-popup-container="getPopupContainer"
-          :motion="false"
+          :motion="reviewQuery.has('reviewTooltipMotion')"
           wrapper-id="tooltip-hover"
           @visible-change="(visible) => (lastChange = `hover:${String(visible)}`)"
         >

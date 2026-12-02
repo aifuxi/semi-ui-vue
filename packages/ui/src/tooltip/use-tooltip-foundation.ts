@@ -277,7 +277,15 @@ export function useTooltipFoundation(options: TooltipFoundationOptions) {
     getState: (key) => state[key as keyof TooltipState],
     getStates: () => state,
     getTriggerBounding: () => triggerElement.value?.getBoundingClientRect(),
-    getTriggerDOM: () => triggerElement.value,
+    getTriggerDOM: () => {
+      const trigger = triggerElement.value;
+      if (!trigger || options.runtimeProps.value.disableFocusListener) return trigger;
+      // 固定 Foundation 在 Portal 插入时只检查 :hover，仍有焦点也应允许完成入场。
+      return {
+        matches: (selector) =>
+          trigger.matches(selector) || (selector === ':hover' && trigger.matches(':focus-within')),
+      };
+    },
     getTriggerNode: () => triggerElement.value,
     getWrapperBounding: () => portalElement.value?.getBoundingClientRect(),
     insertPortal: (_content, style) => {

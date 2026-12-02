@@ -411,6 +411,31 @@ describe('Tooltip', () => {
     expect(document.body.querySelector('.semi-tooltip-wrapper-show')).not.toBeNull();
   });
 
+  it.each([false, true])('默认 hover 触发尊重 disableFocusListener=%s', async (disabled) => {
+    const wrapper = mount(Tooltip, {
+      props: { content: '聚焦提示', disableFocusListener: disabled, motion: false },
+      slots: { default: '<button>聚焦入口</button>' },
+      attachTo: document.body,
+    });
+
+    try {
+      const trigger = wrapper.get('button').element;
+      await nextTick();
+      trigger.focus();
+      await flushTooltip();
+      expect(document.activeElement).toBe(trigger);
+      expect(wrapper.emitted('visibleChange')).toEqual(disabled ? undefined : [[true]]);
+      expect(Boolean(document.querySelector('.semi-tooltip-wrapper-show'))).toBe(!disabled);
+
+      trigger.blur();
+      await flushTooltip();
+      expect(document.querySelector('[role="tooltip"]')).toBeNull();
+      expect(wrapper.emitted('visibleChange')).toEqual(disabled ? undefined : [[true], [false]]);
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it('focus 与 contextMenu trigger 保留延迟、阻止默认菜单和关闭行为', async () => {
     const focus = mount(Tooltip, {
       props: { content: 'Focus 内容', motion: false, trigger: 'focus' },
