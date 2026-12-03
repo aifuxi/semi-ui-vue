@@ -306,15 +306,22 @@ body[theme-mode='dark'] .site-header {
 }
 
 /* 右栏目录 */
-.category-anchor {
-  padding: 0 8px;
-  max-height: calc(100vh - 96px);
+.docs-page-outline {
+  display: none;
+  position: fixed;
+  z-index: 3;
+  inset-block-start: 80px;
+  inset-inline-end: 0;
+  inline-size: var(--docs-outline-width);
+  max-block-size: calc(100vh - 96px);
+  padding-inline: 8px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--semi-color-text-2) transparent;
 }
 
-.category-anchor ul {
+.docs-page-outline ul {
   position: relative;
   width: 100%;
   padding: 0;
@@ -322,7 +329,7 @@ body[theme-mode='dark'] .site-header {
   list-style: none;
 }
 
-.category-anchor ul::before {
+.docs-page-outline ul::before {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -333,11 +340,11 @@ body[theme-mode='dark'] .site-header {
   content: '';
 }
 
-.category-anchor li {
+.docs-page-outline li {
   margin: 0;
 }
 
-.category-anchor a {
+.docs-page-outline a {
   position: relative;
   display: block;
   padding: 5px 8px;
@@ -349,15 +356,15 @@ body[theme-mode='dark'] .site-header {
   white-space: nowrap;
 }
 
-.category-anchor .nested a {
+.docs-page-outline .nested a {
   padding-left: 16px;
 }
 
-.category-anchor a.active {
+.docs-page-outline a.active {
   color: var(--semi-color-text-0);
 }
 
-.category-anchor a.active::before {
+.docs-page-outline a.active::before {
   position: absolute;
   top: 50%;
   left: 0;
@@ -367,18 +374,6 @@ body[theme-mode='dark'] .site-header {
   background: var(--semi-color-primary);
   content: '';
   transform: translateY(-50%);
-}
-
-@media screen and (max-width: 1920px) and (min-width: 1681px) {
-  .category-anchor a {
-    min-width: 180px;
-  }
-}
-
-@media screen and (max-width: 1599px) and (min-width: 1400px) {
-  .category-anchor a {
-    width: 100px;
-  }
 }
 
 /* 首页：品牌入口与组件分类卡片 */
@@ -521,10 +516,20 @@ body[theme-mode='dark'] .site-header {
   color: var(--semi-color-text-2);
 }
 
-@media (min-width: 1400px) and (max-width: 1599px) {
-  .article-wrapper {
+@media (min-width: 1400px) {
+  .docs-layout {
+    --docs-outline-width: clamp(184px, 13vw, 224px);
+  }
+
+  .article-wrapper:not(.article-wrapper-home) {
     left: 0;
-    width: 88%;
+    width: auto;
+    /* 保留正文的基线左边距，右侧至少为目录留出 24px 间距。 */
+    margin-inline: calc(10% - 50px) max(calc(10% + 50px), calc(var(--docs-outline-width) + 24px));
+  }
+
+  .docs-page-outline {
+    display: block;
   }
 }
 

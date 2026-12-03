@@ -46,7 +46,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <nav v-if="links.length" class="pageAnchor category-anchor" aria-label="本页目录">
+  <nav v-if="links.length" class="docs-page-outline" aria-label="本页目录">
     <ul>
       <li v-for="link in links" :key="link.slug" :class="{ nested: link.level > 2 }">
         <a
