@@ -1,5 +1,11 @@
 # @aifuxi/semi-theme-default
 
+## 2.3.5
+
+### Patch Changes
+
+- [#103](https://github.com/aifuxi/semi-ui-vue/pull/103) [`d986c9f`](https://github.com/aifuxi/semi-ui-vue/commit/d986c9fd57f2a2dc0441c89ab75d22e68dbb7d35) Thanks [@aifuxi](https://github.com/aifuxi)! - 为 Collapse 和 Sidebar 的折叠标题添加清晰的键盘焦点轮廓，支持亮色、暗色和系统高对比度模式。
+
 ## 2.3.4
 
 No changes in this release.
