@@ -576,11 +576,8 @@ body[theme-mode=dark] .side-nav {
 
 .side-nav {
   width: 280px;
-  height: 100vh;
   position: fixed;
-  top: 0;
   left: 0;
-  margin-top: 60px;
   background: rgba(255, 255, 255, 0.55);
 }
 .side-nav .semi-navigation {
@@ -622,7 +619,6 @@ body[theme-mode=dark] .side-nav {
     transform: translateX(100%);
     left: auto;
     position: fixed;
-    top: 0;
     right: 0;
     border-left: 1px solid var(--semi-color-border);
     z-index: 100;

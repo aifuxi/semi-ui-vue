@@ -139,9 +139,9 @@ body[theme-mode='dark'] .site-header {
 
 /* 左右栏与正文：间距、宽度沿用基线 layout.scss 的定义，这里只补站点自己的默认值。 */
 .side-nav {
+  top: 60px;
   bottom: 0;
   z-index: 90;
-  height: calc(100vh - 60px);
 }
 
 .navigation-backdrop {

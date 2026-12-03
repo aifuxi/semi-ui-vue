@@ -1,5 +1,31 @@
 import { expect, test } from '@playwright/test';
 
+for (const { name, viewport } of [
+  { name: '桌面', viewport: { width: 1440, height: 900 } },
+  { name: '移动端', viewport: { width: 390, height: 844 } },
+]) {
+  test(`${name}文档侧栏滚到底时完整显示「其他」的两个条目`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/zh-CN/other/configprovider');
+
+    const menu = page.getByRole('button', { name: '打开导航', exact: true });
+    if (await menu.isVisible()) await menu.click();
+
+    const sidebar = page.getByRole('complementary', { name: '文档导航', exact: true });
+    const scrollArea = sidebar.locator('.semi-navigation-list-wrapper');
+    const config = sidebar.getByRole('link', { name: 'ConfigProvider 全局配置', exact: true });
+    const locale = sidebar.getByRole('link', { name: 'LocaleProvider 多语言', exact: true });
+
+    await expect(locale).not.toBeInViewport();
+    await scrollArea.hover();
+    await page.mouse.wheel(0, 10_000);
+    await expect(config).toBeInViewport({ ratio: 1 });
+    await expect(locale).toBeInViewport({ ratio: 1 });
+    await locale.click();
+    await expect(page).toHaveURL(/\/zh-CN\/other\/locale$/);
+  });
+}
+
 test('桌面本页目录完整显示图标页标题，并在高度不足时独立滚动', async ({ page }) => {
   await page.goto('/zh-CN/basic/icon');
 
