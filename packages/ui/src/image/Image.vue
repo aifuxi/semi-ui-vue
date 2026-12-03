@@ -7,8 +7,10 @@ import {
   markRaw,
   normalizeStyle,
   shallowReactive,
+  shallowRef,
   useAttrs,
   useSlots,
+  useTemplateRef,
   watch,
   type VNodeChild,
 } from 'vue';
@@ -26,6 +28,7 @@ defineSlots<ImageSlots>();
 const attrs = useAttrs();
 const slots = useSlots();
 const group = inject(imagePreviewContextKey, undefined);
+const image = useTemplateRef<HTMLImageElement>('image');
 
 const state = shallowReactive<ImageState>({
   loadStatus: 'loading',
@@ -78,13 +81,34 @@ const adapter: ImageFoundationAdapter<RuntimeProps, ImageState> = {
 };
 const foundation = markRaw(new ImageFoundation<RuntimeProps, ImageState>(adapter));
 
+const isLazyGroupImage = computed(() => Boolean(group?.lazyLoad.value));
+const sourceUrl = computed(() => props.src ?? '');
+const sourceSet = computed(() => {
+  const value = attrs['srcset'] ?? attrs['srcSet'];
+  return typeof value === 'string' ? value : undefined;
+});
+const source = computed(() => ({ src: sourceUrl.value, srcset: sourceSet.value }));
+const observedSource = shallowRef<typeof source.value>();
+// 已进入加载范围的旧地址不能授权后续地址直接发起请求。
+const imageSource = computed(() =>
+  !isLazyGroupImage.value || observedSource.value === source.value ? source.value : undefined,
+);
+
+watch(source, ({ src }) => {
+  state.src = src;
+  state.loadStatus = 'loading';
+});
 watch(
-  () => props.src,
-  (src) => {
-    if ((src ?? '') === state.src) return;
-    state.src = src ?? '';
-    state.loadStatus = 'loading';
+  [image, isLazyGroupImage, source],
+  ([element, lazy, currentSource], _, onCleanup) => {
+    observedSource.value = undefined;
+    if (!element || !lazy) return;
+    const stop = group?.observeImage?.(element, () => {
+      observedSource.value = currentSource;
+    });
+    if (stop) onCleanup(stop);
   },
+  { flush: 'post' },
 );
 watch(
   () => (typeof props.preview === 'object' ? props.preview.visible : undefined),
@@ -93,7 +117,6 @@ watch(
   },
 );
 
-const isLazyGroupImage = computed(() => Boolean(group?.lazyLoad.value));
 const canPreview = computed(
   () => state.loadStatus === 'success' && Boolean(props.preview) && !group?.isGroup,
 );
@@ -106,7 +129,11 @@ const previewBindings = computed<Record<string, unknown>>(() =>
 );
 const previewSource = computed(() => previewOptions.value.src ?? state.src);
 const imageAttrs = computed(() =>
-  Object.fromEntries(Object.entries(attrs).filter(([name]) => !['class', 'style'].includes(name))),
+  Object.fromEntries(
+    Object.entries(attrs).filter(
+      ([name]) => !['class', 'style', 'srcset', 'srcSet'].includes(name),
+    ),
+  ),
 );
 const outerStyle = computed(() => {
   const base = {
@@ -144,6 +171,7 @@ function handlePreviewVisibleChange(visible: boolean): void {
   >
     <img
       v-bind="imageAttrs"
+      ref="image"
       :alt="props.alt"
       :class="[
         'semi-image-img',
@@ -152,9 +180,10 @@ function handlePreviewVisibleChange(visible: boolean): void {
         props.imgCls,
       ]"
       :crossorigin="props.crossOrigin"
-      :data-src="state.src"
+      :data-src="isLazyGroupImage && imageSource ? undefined : sourceUrl"
       :height="props.height"
-      :src="isLazyGroupImage ? undefined : state.src"
+      :srcset="imageSource?.srcset"
+      :src="imageSource?.src"
       :style="props.imgStyle"
       :width="props.width"
       @error="foundation.handleError"

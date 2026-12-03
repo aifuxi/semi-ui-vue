@@ -46,6 +46,7 @@
 - `src` 接受 string/string[]；默认 `[]`。group 最终来源顺序为显式 src 后接默认 slot 中递归发现且 preview 未禁用的 Image；preview 对象的 src 覆盖缩略图 src。
 - `visible/defaultVisible`、`currentIndex/defaultCurrentIndex` 分别按原始 VNode prop 存在性决定受控；`v-model:visible` 与 `v-model:currentIndex` 作为 Vue 等价双向契约，仍保留 `visibleChange/change` 事件。
 - 默认：`lazyLoad=true`、`lazyLoadMargin="0px 100px 100px 0px"`、`closable=true`、`showTooltip=false`、`zoomStep=0.1`、`infinite=false`、`closeOnEsc=true`、`preLoad=true`、`preLoadGap=2`、`zIndex=1070`、`maskClosable=true`、`viewerVisibleDelay=10000`、`minZoom=0.1`、`maxZoom=5`。
+- 缩略图懒加载由分组共享的 IntersectionObserver 控制。每张 Image 在 `src` 或 `srcset` 变化时自行登记，进入加载范围后一起应用两个属性。懒加载分组在 SSR 时也延后设置这两个属性。
 - 点击 group Image：先 emit Image `click`，再设置/通知 group currentIndex，最后打开预览并通知 visible；受控模式只 emit 更新，不越权改变外部值。
 - prev/next：计算循环/边界目标，受控 group 先请求 index 更新；随后按 `change(index)` 再 `prev(index)` 或 `next(index)` 通知，并把 rotation 重置为 0、ratio 重置 adaptation。
 - close icon / Esc：先请求 visible=false，再通知 `close`；遮罩关闭只请求 visible=false，不额外发 close。`maskClosable=false`、拖动超过任一轴 5px、header/footer/左右按钮命中时均不关闭。

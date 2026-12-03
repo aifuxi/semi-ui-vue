@@ -40,7 +40,7 @@ icon: 'doc-image'
 
 ### 多图预览
 
-使用 ImagePreview 包裹 Image 即可实现多图片预览
+使用 ImagePreview 包裹 Image 即可实现多图片预览。启用 `lazyLoad` 时，缩略图的 `src` 和 `srcset` 会在进入加载范围后一起生效，动态更新也遵循此设置。
 
 <DemoBlock id="zh-CN-show-image-6" title="多图预览" kind="live" />
 
