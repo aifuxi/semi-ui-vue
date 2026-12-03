@@ -41,7 +41,7 @@ import { Avatar } from '@aifuxi/semi-ui-vue';
 </template>
 ```
 
-图片加载失败时默认回退到默认 slot；`onError` 返回 `false` 可保留图片并关闭默认 fallback。`imgAttr` 传递原生 img 属性。
+图片加载失败时默认回退到默认 slot；`onError` 返回 `false` 可保留图片并关闭默认 fallback。`imgAttr` 传递原生 img 属性，例如通过 `{ loading: 'lazy' }` 延后加载离屏头像。挂载后更新 `src` 也遵循此设置。
 
 ## Hover、点击和键盘
 
@@ -126,4 +126,4 @@ Slots：默认、`more`。
 
 ## 无障碍与 SSR
 
-Avatar 保留 `role="listitem"`，文字使用 `role="img"` 和 aria-label，Group 使用 `role="list"`。组件导入与 SSR render 不访问 DOM；字符宽度、图片预加载和 focus-visible 只在客户端生命周期内执行。
+Avatar 保留 `role="listitem"`，文字使用 `role="img"` 和 aria-label，Group 使用 `role="list"`。组件导入与 SSR render 不访问 DOM。字符宽度测量和 focus-visible 检测在客户端执行。

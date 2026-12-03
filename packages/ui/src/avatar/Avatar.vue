@@ -55,7 +55,6 @@ const state = reactive<AvatarState>({
   showHoverMask: false,
 });
 let mounted = false;
-let imageProbe: HTMLImageElement | null = null;
 let pendingImageErrorEvent: Event | undefined;
 
 function meaningfulNodes(nodes: VNode[] | undefined): VNode[] {
@@ -112,14 +111,19 @@ const hoverMaskNode = useRenderComputed<VNodeChild | undefined>(() => {
   return nodes.length ? nodes : props.hoverMask;
 });
 const imageAttrs = computed<Record<string, unknown>>(() => {
-  const configured = (props.imgAttr ?? {}) as Record<string, unknown>;
-  const basicAttrs: Record<string, unknown> = {
-    alt: finalAlt.value,
+  const { src, srcset, ...configured } = {
     src: props.src,
     srcset: props.srcSet,
+    ...props.imgAttr,
+  };
+  const basicAttrs: Record<string, unknown> = {
+    alt: finalAlt.value,
     onError: handleImageError,
     ...configured,
     class: clickable.value ? 'semi-avatar-no-focus-visible' : undefined,
+    // 先应用 loading、sizes 等属性，再把资源地址交给浏览器。
+    srcset,
+    src,
   };
   if (!clickable.value) return basicAttrs;
   return {
@@ -238,23 +242,16 @@ function measureText(): void {
   void nextTick(() => foundation.changeScale());
 }
 
-function probeSource(source: string | undefined): void {
-  if (!mounted || !source || typeof Image === 'undefined') return;
-  imageProbe = new Image(0, 0);
-  imageProbe.onload = () => {
-    if (imageProbe) state.isImgExist = true;
-  };
-  imageProbe.onerror = imageProbe.onabort = () => {
-    if (imageProbe) state.isImgExist = false;
-  };
-  imageProbe.src = source;
-}
-
 watch([() => props.gap, () => props.size], measureText);
 watch(
-  () => props.src,
-  (source, previous) => {
-    if (source !== previous) probeSource(source);
+  [
+    () => props.src,
+    () => imageAttrs.value.src,
+    () => imageAttrs.value.srcset,
+    () => imageAttrs.value.sizes,
+  ],
+  () => {
+    state.isImgExist = true;
   },
 );
 
@@ -265,12 +262,6 @@ onMounted(() => {
 onUpdated(measureText);
 onBeforeUnmount(() => {
   mounted = false;
-  if (imageProbe) {
-    imageProbe.onload = null;
-    imageProbe.onerror = null;
-    imageProbe.onabort = null;
-    imageProbe = null;
-  }
   foundation.destroy();
 });
 

@@ -3,8 +3,12 @@ import { shallowRef } from 'vue';
 import { Avatar, AvatarGroup } from '@aifuxi/semi-ui-vue/avatar';
 
 const status = shallowRef('等待操作');
+const query = new URLSearchParams(window.location.search);
 /** medium 为默认尺寸别名，专项 query 显式验证该公开取值。 */
-const reviewMedium = new URLSearchParams(window.location.search).get('reviewSize') === 'medium';
+const reviewMedium = query.get('reviewSize') === 'medium';
+const testLazyLoading = query.has('testLazyLoading');
+const nativeLazySource = '/avatar-lazy-native.svg';
+const sourcesReady = shallowRef(false);
 const avatarImage =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"%3E%3Crect width="96" height="96" rx="48" fill="%236B5CE7"/%3E%3Ccircle cx="48" cy="37" r="17" fill="white"/%3E%3Cpath d="M18 88c3-20 14-30 30-30s27 10 30 30" fill="white"/%3E%3C/svg%3E';
 </script>
@@ -80,4 +84,31 @@ const avatarImage =
     </section>
     <output class="avatar-scenario__status" aria-live="polite">{{ status }}</output>
   </div>
+  <template v-if="testLazyLoading">
+    <button type="button" @click="sourcesReady = true">设置头像地址</button>
+    <div style="margin-top: 8000px">
+      <img
+        data-testid="native-lazy-avatar"
+        :src="nativeLazySource"
+        loading="lazy"
+        width="48"
+        height="48"
+        alt="原生懒加载头像"
+      />
+      <Avatar
+        data-testid="initial-lazy-avatar"
+        src="/avatar-lazy-initial.svg"
+        :img-attr="{ loading: 'lazy' }"
+      />
+      <Avatar
+        data-testid="updated-lazy-avatar"
+        v-bind="sourcesReady ? { src: '/avatar-lazy-updated.svg' } : {}"
+        :img-attr="{ loading: 'lazy' }"
+      />
+      <Avatar
+        data-testid="updated-eager-avatar"
+        v-bind="sourcesReady ? { src: '/avatar-lazy-eager.svg' } : {}"
+      />
+    </div>
+  </template>
 </template>

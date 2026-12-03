@@ -159,6 +159,30 @@ describe('Avatar', () => {
     expect(clickableFocus).not.toHaveBeenCalled();
   });
 
+  it('图片失败后在地址或响应式候选更新时重试，并继续使用原生 error 回调', async () => {
+    const onError = vi.fn();
+    const wrapper = mount(Avatar, {
+      props: { src: '/missing.png', imgAttr: { loading: 'lazy' }, onError },
+      slots: { default: 'AS' },
+    });
+
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.get('.semi-avatar-label').text()).toBe('AS');
+    await wrapper.setProps({ alt: 'Alice' });
+    expect(wrapper.find('img').exists()).toBe(false);
+
+    await wrapper.setProps({ src: '/retry.png' });
+    expect(wrapper.get('img').attributes()).toMatchObject({ src: '/retry.png', loading: 'lazy' });
+    await wrapper.get('img').trigger('error');
+    await wrapper.setProps({ imgAttr: { loading: 'lazy', src: '/override.png' } });
+    expect(wrapper.get('img').attributes('src')).toBe('/override.png');
+    await wrapper.get('img').trigger('error');
+    await wrapper.setProps({ srcSet: '/retry@2x.png 2x' });
+    expect(wrapper.get('img').attributes('srcset')).toBe('/retry@2x.png 2x');
+    expect(onError).toHaveBeenCalledTimes(3);
+    expect(onError.mock.lastCall?.[0]).toBeInstanceOf(Event);
+  });
+
   it('可点击头像支持鼠标、Enter、Escape、focus-visible 与固定 alt 前缀', async () => {
     const click = vi.fn();
     const wrapper = mount(Avatar, {

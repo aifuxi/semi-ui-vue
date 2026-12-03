@@ -7,12 +7,58 @@ import {
 } from '../../../packages/test-infra/src';
 import {
   captureComputedStyle,
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
 } from '../parity-harness';
+
+test('Avatar 挂载后设置 src 时离屏图片仍按原生 loading 属性请求', async ({ page }) => {
+  const imageRequests: string[] = [];
+  await page.route('**/avatar-lazy-*.svg', (route) => {
+    imageRequests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="blue"/></svg>',
+    });
+  });
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'avatar',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('testLazyLoading', 'true');
+  await page.goto(url.toString());
+  const updated = page.getByTestId('updated-lazy-avatar').locator('img');
+  await expect(updated).toHaveCount(0);
+  await page.getByRole('button', { name: '设置头像地址' }).click();
+  await expect(updated).toHaveAttribute('loading', 'lazy');
+  await expect(updated).not.toBeInViewport();
+  await expect(page.getByTestId('updated-eager-avatar').locator('img')).toHaveJSProperty(
+    'naturalWidth',
+    48,
+  );
+  expect(imageRequests).toEqual(['/avatar-lazy-eager.svg']);
+
+  await updated.scrollIntoViewIfNeeded();
+  await expect(updated).toHaveJSProperty('naturalWidth', 48);
+  await expect(page.getByTestId('initial-lazy-avatar').locator('img')).toHaveJSProperty(
+    'naturalWidth',
+    48,
+  );
+  await expect(page.getByTestId('native-lazy-avatar')).toHaveJSProperty('naturalWidth', 48);
+  expect(imageRequests.sort()).toEqual([
+    '/avatar-lazy-eager.svg',
+    '/avatar-lazy-initial.svg',
+    '/avatar-lazy-native.svg',
+    '/avatar-lazy-updated.svg',
+  ]);
+});
 
 test('Avatar 参考场景来自本地 v2.105.2 并保留尺寸、图片、Group 与装饰 DOM', async ({ page }) => {
   const requestedUrls: string[] = [];
