@@ -45,7 +45,7 @@ function onNavigate(event: MouseEvent, path: string): void {
   <aside id="side-nav" class="side-nav" :class="{ show: open }" aria-label="文档导航">
     <Nav
       style="width: 100%; height: 100%; min-width: 240px; max-width: 280px"
-      body-style="height: 100%"
+      body-style="box-sizing: border-box; height: 100%"
       :selected-keys="selectedKeys"
       :open-keys="openKeys"
       :sub-nav-motion="subNavMotion"
