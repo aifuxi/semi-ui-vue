@@ -1,5 +1,15 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.5
+
+### Patch Changes
+
+- Updated dependencies [[`d986c9f`](https://github.com/aifuxi/semi-ui-vue/commit/d986c9fd57f2a2dc0441c89ab75d22e68dbb7d35)]:
+  - @aifuxi/semi-theme-default@2.3.5
+  - @aifuxi/semi-icons-vue@2.3.5
+  - @aifuxi/semi-icons-lab-vue@2.3.5
+  - @aifuxi/semi-illustrations-vue@2.3.5
+
 ## 2.3.4
 
 ### Patch Changes
