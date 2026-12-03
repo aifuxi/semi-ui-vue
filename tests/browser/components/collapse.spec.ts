@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -101,6 +102,37 @@ test('Collapse React/Vue 多开、手风琴、受控、图标热区、懒渲染�
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
 });
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`Collapse 标题在 Tab 聚焦时显示轮廓：${theme}`, async ({ page }) => {
+    await page.goto(
+      createVueScenarioUrl({ scenarioId: 'collapse', theme, direction: 'ltr', locale: 'zh-CN' }),
+    );
+    const header = page.getByRole('button', { name: /^质量门禁/ });
+    await expect(header).toBeVisible();
+
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Tab');
+    await expect(header).toBeFocused();
+    await expect(header).toHaveCSS('outline-style', 'solid');
+    await expect(header).toHaveCSS('outline-width', '2px');
+
+    await page.keyboard.press('Enter');
+    await expect(header).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Space');
+    await expect(header).toHaveAttribute('aria-expanded', 'false');
+
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(header).toHaveCSS('outline-style', 'solid');
+    await expect(header).toHaveCSS('outline-width', '2px');
+    await page.emulateMedia({ forcedColors: 'none' });
+
+    await page.keyboard.press('Tab');
+    await header.click();
+    await expect(header).toBeFocused();
+    await expect(header).toHaveCSS('outline-style', 'none');
+  });
+}
 
 for (const viewportName of ['desktop'] as const) {
   for (const theme of ['light', 'dark'] as const) {

@@ -1,0 +1,4 @@
+.semi-collapse-header:focus-visible {
+  outline: 2px solid var(--semi-color-focus-border);
+  outline-offset: -2px;
+}

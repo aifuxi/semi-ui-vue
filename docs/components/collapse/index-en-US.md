@@ -90,4 +90,4 @@ The default slot contains `CollapsePanel` components.
 | `reCalcKey`           | Re-measures content height when changed                       | `number \| string` | -        |
 | `className` / `style` | Panel root class and style                                    | Vue class/style    | -        |
 
-`motion-end` fires after the content height transition. The default slot is panel content. The component preserves the pinned baseline's `role="button"`, `tabindex="0"`, and ARIA attributes. Semi v2.102.0 itself has no Enter/Space toggle handler, so the Vue adapter does not add one.
+`motion-end` fires after the content height transition. The default slot is panel content. The header uses `role="button"` and `tabindex="0"` and displays an outline when reached with Tab. Enter or Space toggles enabled panels, and `aria-expanded` reflects the panel state.

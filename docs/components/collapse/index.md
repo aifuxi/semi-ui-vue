@@ -90,4 +90,4 @@ const activeKeys = ref<string[]>(['one']);
 | `reCalcKey`           | 变化时让内容重新测量高度                  | `number \| string` | -       |
 | `className` / `style` | Panel 根节点 class 与样式                 | Vue class/style    | -       |
 
-`motion-end` 在内容高度过渡结束后触发。默认 slot 是面板内容；组件保留固定基线的 `role="button"`、`tabindex="0"` 和 ARIA 属性。v2.102.0 本身没有 Enter/Space 切换处理，Vue 版本不额外改变这一行为。
+`motion-end` 在内容高度过渡结束后触发。默认 slot 是面板内容。标题使用 `role="button"` 和 `tabindex="0"`，用 Tab 聚焦时显示轮廓。按 Enter 或空格可切换可用面板，`aria-expanded` 随展开状态更新。

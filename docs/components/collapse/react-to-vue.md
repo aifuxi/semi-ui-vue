@@ -31,4 +31,4 @@ ReactNode 映射为 Vue `VNodeChild` prop 或 slot。字符串 `header` 继续�
 
 ## 键盘与 ARIA
 
-固定 v2.102.0 给 header 添加 `role="button"`、`tabIndex=0`、`aria-expanded`、`aria-disabled` 和 `aria-owns`，但没有 Enter/Space handler。Vue 复刻保留该行为，不额外引入与基线不同的键盘切换。若业务需要修复这一上游无障碍缺口，应在业务层明确评估，而不是把差异隐藏在迁移适配中。
+固定 v2.105.2 和 Vue 均支持用 Tab 聚焦标题，以 Enter 或空格切换可用面板。Vue 默认主题通过 `:focus-visible` 为标题显示焦点轮廓。标题保留 `role="button"`、`tabindex="0"`、`aria-expanded`、`aria-disabled` 和 `aria-owns`。
