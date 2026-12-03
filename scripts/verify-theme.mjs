@@ -21,6 +21,7 @@ function vendorImport(relativePath) {
   return `../../../vendor/semi-design/packages/${relativePath}`;
 }
 
+const collapseFocusImport = './internal/collapse-focus';
 const formFieldOverflowImport = './internal/form-field-overflow';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
@@ -56,6 +57,7 @@ expectedImports.push(
   vendorImport('semi-icons/src/styles/icons.scss'),
   vendorImport('semi-foundation/button/iconButton.scss'),
   vendorImport('semi-foundation/input/textarea.scss'),
+  collapseFocusImport,
   formFieldOverflowImport,
 );
 
@@ -989,6 +991,7 @@ const expectedCollapseImports = [
   vendorImport('semi-theme-default/scss/animation.scss'),
   vendorImport('semi-foundation/collapsible/collapsible.scss'),
   vendorImport('semi-foundation/collapse/collapse.scss'),
+  collapseFocusImport,
 ];
 const collapseEntrySource = await readFile(themeSource('collapse.scss'), 'utf8');
 const actualCollapseImports = [...collapseEntrySource.matchAll(/@import\s+['"]([^'"]+)['"];/g)].map(

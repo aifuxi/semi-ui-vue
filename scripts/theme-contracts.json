@@ -138,6 +138,7 @@
   "collapse.css": [
     ".semi-collapse-header-disabled",
     ".semi-collapse-header-iconLeft",
+    ".semi-collapse-header:focus-visible",
     ".semi-collapse-item",
     ".semi-collapsible-transition",
     ".semi-rtl .semi-collapse"
@@ -286,6 +287,7 @@
     ".semi-col-24",
     ".semi-collapse",
     ".semi-collapse-header",
+    ".semi-collapse-header:focus-visible",
     ".semi-collapse-item",
     ".semi-collapsible-transition",
     ".semi-colorPicker",
@@ -516,6 +518,7 @@
     ".semi-sidesheet-rtl"
   ],
   "sidebar.css": [
+    ".semi-collapse-header:focus-visible",
     ".semi-sidebar-collapse",
     ".semi-sidebar-container",
     ".semi-sidebar-file-menu-bar",

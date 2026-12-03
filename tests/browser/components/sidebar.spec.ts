@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -66,6 +67,25 @@ test('Sidebar React/Vue 基础 DOM、样式、几何与受控选项一致', asyn
   }
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Sidebar 代码分组标题在 Tab 聚焦时显示轮廓', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'sidebar',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  await expectSidebarReady(page);
+  const sidebar = page.getByTestId('sidebar-vue');
+  const header = sidebar.locator('.semi-collapse-header');
+  await sidebar.locator('.semi-sidebar-options-button').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(header).toBeFocused();
+  await expect(header).toHaveCSS('outline-style', 'solid');
+  await expect(header).toHaveCSS('outline-width', '2px');
 });
 
 for (const viewportName of ['desktop'] as const) {

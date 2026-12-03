@@ -52,7 +52,7 @@
 
 ## 主题、RTL、国际化与 SSR
 
-- `@aifuxi/semi-theme-default/collapse.css` 同时编译固定 Collapse 与 Collapsible SCSS；light/dark 由 `--semi-color-*` Token 驱动。
+- 默认主题全量和 Collapse 样式入口为标题的 `:focus-visible` 状态添加内描边，颜色使用 `--semi-color-focus-border`。Sidebar 通过主题依赖清单使用相同样式。
 - RTL 由 `.semi-rtl` / `.semi-portal-rtl` 驱动 direction 与 header-right padding 翻转；图标 position 的 DOM 顺序不被适配层擅自交换。
 - Collapse 没有 Locale 文案；zh-CN/en-US 场景内容由调用方提供，结构与事件保持一致。
 - 模块求值和 SSR render 不访问 DOM、window、ResizeObserver 或 crypto；服务端保持固定结构，hydration 后才创建 Collapsible observer，并无警告。
@@ -68,8 +68,7 @@
 ## Deviation
 
 - ReactNode 映射为 Vue `VNodeChild` 与命名 slot；`v-model:active-key` / `update:activeKey` 是 Vue 原生双向绑定补充，不改变固定 `change` 参数与受控状态时序。
-- 固定 React Adapter 为 header 提供 role/tabindex 但没有 Enter/Space 行为；Vue 保持该 v2.102.0 行为，不将其误报为已修复的无障碍能力。
-- 当前无 accepted visual/behavior deviation；任一未解释差异均阻止 `pending -> ready`。
+- 固定 v2.105.2 React Adapter 支持 Enter 和空格。固定主题隐藏了标题的浏览器焦点轮廓，Vue 默认主题补上键盘焦点轮廓。
 
 ## 验收状态
 
