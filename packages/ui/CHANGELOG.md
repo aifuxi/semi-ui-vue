@@ -1,5 +1,20 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.4
+
+### Patch Changes
+
+- [#99](https://github.com/aifuxi/semi-ui-vue/pull/99) [`713fa32`](https://github.com/aifuxi/semi-ui-vue/commit/713fa320b9576bd79ae461a1e259a1e2507bcc7b) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复 Avatar 挂载后更新 `src` 时绕过原生懒加载的问题。图片加载由实际渲染的 `img` 处理，并继续支持加载失败回退与更换地址后重试。
+
+- [#99](https://github.com/aifuxi/semi-ui-vue/pull/99) [`713fa32`](https://github.com/aifuxi/semi-ui-vue/commit/713fa320b9576bd79ae461a1e259a1e2507bcc7b) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复 ImagePreview 分组中 `srcset` 绕过懒加载，以及嵌套子组件独立更新图片地址时停在加载态的问题。
+
+- [#99](https://github.com/aifuxi/semi-ui-vue/pull/99) [`713fa32`](https://github.com/aifuxi/semi-ui-vue/commit/713fa320b9576bd79ae461a1e259a1e2507bcc7b) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复 Upload 缩略图失败后，同一文件的 URL 更新时列表和图片墙仍显示占位图标的问题。
+- Updated dependencies []:
+  - @aifuxi/semi-icons-vue@2.3.4
+  - @aifuxi/semi-icons-lab-vue@2.3.4
+  - @aifuxi/semi-illustrations-vue@2.3.4
+  - @aifuxi/semi-theme-default@2.3.4
+
 ## 2.3.3
 
 ### Patch Changes
