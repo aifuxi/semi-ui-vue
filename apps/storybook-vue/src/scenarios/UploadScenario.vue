@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@aifuxi/semi-ui-vue/button';
 import { Upload, type UploadFileItem } from '@aifuxi/semi-ui-vue/upload';
+import { shallowRef } from 'vue';
 import {
   readInputReviewProps,
   readUploadReviewFiles,
@@ -26,6 +27,27 @@ const pictureFiles: UploadFileItem[] = [
     url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="96" height="96"%3E%3Crect width="96" height="96" fill="%23608ff0"/%3E%3Cpath d="M18 68l18-20 13 13 12-16 18 23z" fill="white"/%3E%3C/svg%3E',
   },
 ];
+
+const testThumbnailRecovery = new URLSearchParams(window.location.search).has(
+  'testThumbnailRecovery',
+);
+const thumbnailFiles = shallowRef<UploadFileItem[]>([
+  {
+    uid: 'thumbnail',
+    name: '文件缩略图',
+    size: '1.0KB',
+    status: 'success',
+    preview: true,
+    url: '/upload-thumbnail-missing.svg',
+  },
+]);
+
+function replaceThumbnailUrl(): void {
+  thumbnailFiles.value = thumbnailFiles.value.map((file) => ({
+    ...file,
+    url: '/upload-thumbnail-recovered.svg',
+  }));
+}
 </script>
 
 <template>
@@ -49,4 +71,19 @@ const pictureFiles: UploadFileItem[] = [
       <span class="upload-scenario__plus">+</span>
     </Upload>
   </div>
+  <section v-if="testThumbnailRecovery">
+    <button type="button" @click="replaceThumbnailUrl">更换缩略图地址</button>
+    <Upload
+      action="/upload"
+      data-testid="thumbnail-list"
+      :file-list="thumbnailFiles"
+      list-type="list"
+    />
+    <Upload
+      action="/upload"
+      data-testid="thumbnail-picture"
+      :file-list="thumbnailFiles"
+      list-type="picture"
+    />
+  </section>
 </template>

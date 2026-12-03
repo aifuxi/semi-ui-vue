@@ -298,6 +298,29 @@ describe('Upload', () => {
     expect(wrapper.find('.semi-upload-file-card-fail').exists()).toBe(true);
   });
 
+  it.each(['list', 'picture'] as const)('同一文件更换 URL 后恢复 %s 缩略图', async (listType) => {
+    const file = {
+      ...successFile,
+      name: 'thumbnail.png',
+      preview: true,
+      url: '/broken-thumbnail.png',
+    };
+    const wrapper = mount(Upload, { props: { action: '/upload', fileList: [file], listType } });
+    const card = wrapper.get('[role="listitem"]').element;
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.find('img').exists()).toBe(false);
+
+    await wrapper.setProps({ fileList: [{ ...file, name: 'renamed.png' }] });
+    expect(wrapper.find('img').exists()).toBe(false);
+    await wrapper.setProps({ fileList: [{ ...file, url: '/working-thumbnail.png' }] });
+    expect(wrapper.get('[role="listitem"]').element).toBe(card);
+    expect(wrapper.get('img').attributes('src')).toBe('/working-thumbnail.png');
+
+    await wrapper.get('img').trigger('error');
+    expect(wrapper.find('img').exists()).toBe(false);
+    wrapper.unmount();
+  });
+
   it('受控 fileList/modelValue 只发更新并等待父级回传', async () => {
     const wrapper = mount(Upload, {
       props: { action: '/upload', fileList: [successFile], beforeRemove: () => true },

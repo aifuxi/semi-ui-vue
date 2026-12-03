@@ -91,7 +91,7 @@
 
 - React render props/ReactNode 映射为 Vue 函数 prop、具名/作用域 slot 与 `VNodeChild`；不暴露 React SyntheticEvent。
 - `Upload.FileCard` 在 Vue 以 `UploadFileCard` 命名导出，同时保留组合导出属性，避免要求模板通过静态属性取组件。
-- 当前无 accepted visual/behavior deviation；实现与浏览器对照完成后更新结论。
+- 同一文件项收到新 URL 时，Vue 在列表和图片墙中重新尝试加载缩略图。固定上游的 FileCard 保留旧地址的失败状态。
 
 ## 验收结论
 
