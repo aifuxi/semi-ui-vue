@@ -1,5 +1,36 @@
 import { expect, test } from '@playwright/test';
 
+test('桌面本页目录完整显示图标页标题，并在高度不足时独立滚动', async ({ page }) => {
+  await page.goto('/zh-CN/basic/icon');
+
+  const outline = page.getByRole('navigation', { name: '本页目录' });
+  const svgLink = outline.getByRole('link', { name: '使用 SVG 自定义图标', exact: true });
+  const lastLink = outline.getByRole('link', { name: 'ARIA', exact: true });
+
+  await expect(outline).toHaveCSS('overflow-y', 'auto');
+  await expect(lastLink).toBeInViewport();
+  await expect
+    .poll(() =>
+      outline.evaluate((element) => [
+        element.scrollHeight - element.clientHeight,
+        Math.round(element.getBoundingClientRect().width) - element.clientWidth,
+      ]),
+    )
+    .toEqual([0, 0]);
+
+  await page.setViewportSize({ width: 1440, height: 560 });
+  await expect(lastLink).not.toBeInViewport();
+  await expect
+    .poll(() => svgLink.evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBe(0);
+  await outline.hover();
+  await page.mouse.wheel(0, 400);
+  await expect(lastLink).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await lastLink.click();
+  await expect(page).toHaveURL(/#aria$/);
+});
+
 test('文档站使用基线的页眉字标、站点标题和浏览器图标', async ({ page }) => {
   await Promise.all([
     page.waitForResponse(
