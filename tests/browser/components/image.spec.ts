@@ -8,12 +8,70 @@ import {
 } from '../../../packages/test-infra/src';
 import {
   captureComputedStyle,
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
 } from '../parity-harness';
+
+async function openLazyUpdates(page: import('@playwright/test').Page): Promise<string[]> {
+  const requests: string[] = [];
+  await page.route('**/image-lazy-*.svg', (route) => {
+    requests.push(new URL(route.request().url()).pathname);
+    return route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="blue"/></svg>',
+    });
+  });
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'image',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('testLazyUpdates', 'true');
+  await page.goto(url.toString());
+  return requests;
+}
+
+test('ImagePreview 离屏图片更新 srcset 后，响应式候选仍等到滚动才请求', async ({ page }) => {
+  const requests = await openLazyUpdates(page);
+  const responsive = page.getByAltText('分组响应式图片');
+  await expect(responsive).not.toBeInViewport();
+  await page.getByRole('button', { name: '更换响应式图片' }).click();
+  await expect(page.getByAltText('即时加载图片')).toHaveJSProperty('naturalWidth', 48);
+  expect(requests).toContain('/image-lazy-eager.svg');
+  expect(requests).not.toContain('/image-lazy-responsive-updated.svg');
+  expect(requests).not.toContain('/image-lazy-fallback.svg');
+
+  await responsive.scrollIntoViewIfNeeded();
+  await expect(responsive).toHaveJSProperty('naturalWidth', 48);
+  await expect(responsive).toHaveJSProperty(
+    'currentSrc',
+    new URL('/image-lazy-responsive-updated.svg', page.url()).href,
+  );
+  expect(requests).not.toContain('/image-lazy-fallback.svg');
+});
+
+test('ImagePreview 内部子组件单独更换图片地址后会继续加载', async ({ page }) => {
+  await openLazyUpdates(page);
+  const nested = page.getByAltText('嵌套图片');
+  await expect(nested).toHaveJSProperty('naturalWidth', 48);
+  const response = page.waitForResponse('**/image-lazy-nested-updated.svg', { timeout: 5000 });
+  await page.getByRole('button', { name: '更换嵌套图片' }).click();
+  expect((await response).ok()).toBe(true);
+  await expect(nested).toHaveJSProperty(
+    'currentSrc',
+    new URL('/image-lazy-nested-updated.svg', page.url()).href,
+  );
+  await expect(
+    page.locator('.semi-image:has(img[alt="嵌套图片"]) .semi-image-overlay'),
+  ).toHaveCount(0);
+});
 
 async function waitForImageScenario(page: import('@playwright/test').Page): Promise<void> {
   await expect(page.locator('.image-scenario img.semi-image-img')).toHaveCount(3);

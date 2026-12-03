@@ -34,7 +34,7 @@ Avatar 支持默认色板的 15 种颜色和白色，包括：`amber`、 `blue`�
 
 ### 图片
 
-可以通过 `src` 设置图片格式的头像。
+可以通过 `src` 设置图片格式的头像。离屏头像可设置 `:img-attr="{ loading: 'lazy' }"`，挂载后更新 `src` 时也遵循原生懒加载。
 
 <DemoBlock id="zh-CN-show-avatar-5" title="图片" kind="live" />
 

@@ -35,7 +35,7 @@ The first example mirrors the first visible upstream documentation example and c
 </template>
 ```
 
-An image error falls back to the default slot. Return `false` from `onError` to keep the image and suppress the built-in fallback. Use `imgAttr` for native image attributes.
+An image error falls back to the default slot. Return `false` from `onError` to keep the image and suppress the built-in fallback. Set `imgAttr` to `{ loading: 'lazy' }` to defer loading offscreen avatars, including when `src` changes after mount.
 
 ## Hover, click, and keyboard
 
@@ -88,4 +88,4 @@ Group `size` and `shape` override direct Avatar children. Without `#more` or `re
 
 ## Accessibility and SSR
 
-Avatar keeps `role="listitem"`; text uses `role="img"` with an accessible label, and AvatarGroup uses `role="list"`. Imports and SSR rendering do not touch browser globals. Text measurement, image probing, and focus-visible detection start only on the client.
+Avatar keeps `role="listitem"`; text uses `role="img"` with an accessible label, and AvatarGroup uses `role="list"`. Imports and SSR rendering do not touch browser globals. Text measurement and focus-visible detection start only on the client.

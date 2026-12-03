@@ -7,6 +7,7 @@ export interface ImagePreviewContextValue {
   handleVisibleChange: (visible: boolean) => void;
   isGroup: true;
   lazyLoad: ComputedRef<boolean>;
+  observeImage?: (image: HTMLImageElement, load: () => void) => (() => void) | undefined;
   previewSrc: ComputedRef<string[]>;
   setCurrentIndex: (index: number) => void;
   setDownloadName: ComputedRef<ImagePreviewProps['setDownloadName']>;

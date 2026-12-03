@@ -33,7 +33,12 @@ describe('Image SSR', () => {
             h(
               ImagePreview,
               { defaultVisible: true, lazyLoad: true },
-              { default: () => [h(Image, { src: '/one.png' }), h(Image, { src: '/two.png' })] },
+              {
+                default: () => [
+                  h(Image, { src: '/one.png', srcset: '/one@2x.png 2x' }),
+                  h(Image, { src: '/two.png' }),
+                ],
+              },
             ),
         }),
       ),
@@ -42,6 +47,7 @@ describe('Image SSR', () => {
     expect(html).toMatch(/id="semi-image-preview-group-[^"]+"/);
     expect(html.match(/class="semi-image"/g)).toHaveLength(2);
     expect(html).toContain('data-src="/one.png"');
+    expect(html).not.toMatch(/\s(?:src|srcset)=/);
     expect(html).not.toContain('class="semi-portal');
   });
 });

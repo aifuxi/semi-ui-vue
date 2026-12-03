@@ -28,7 +28,7 @@
 | `shape`                              | `circle` | `circle \| square`                                                                  | 根 class、圆角、装饰边框                                   |
 | `color`                              | `grey`   | 固定 17 色联合类型                                                                  | 图片成功时隐藏色 class；失败后恢复                         |
 | `children`                           | 无       | 默认 slot；字符串进入自适应缩放路径，其它 VNode 原样渲染                            | 文本/图标/VNode、动态文本、`gap` 测量                      |
-| `src` / `srcSet` / `alt` / `imgAttr` | 无       | 同名 props；`imgAttr` 为原生 img attrs，组件 class 与事件按上游优先级合并           | 成功、error/abort、src 更新、alt、原生属性                 |
+| `src` / `srcSet` / `alt` / `imgAttr` | 无       | 同名 props；`imgAttr` 为原生 img attrs，组件 class 与事件按上游优先级合并           | 懒加载、失败回退、src 更新、alt、原生属性                  |
 | `onError`                            | 无       | `error(event)` emit；返回 `false` 的兼容回调 prop 可阻止默认 fallback               | 默认回退、阻止回退、事件顺序                               |
 | `onClick` / mouse enter/leave        | noop     | `click`、`mouseenter`、`mouseleave` emits；可点击由显式 click listener/兼容回调判定 | 鼠标、Enter、Escape、focus-visible、不可点击不入 tab 序列  |
 | `hoverMask`                          | 无       | 同名 VNodeChild prop或 `#hoverMask` slot，slot 优先                                 | enter 后挂载、leave 后卸载、wrapper/非 wrapper 事件落点    |
@@ -56,7 +56,7 @@ Group 读取子 VNode 时以“键是否存在 + 值不为显式 `false`”解�
 
 - 根头像为 `span.semi-avatar[role=listitem]`；文字内容是 `.semi-avatar-content > .semi-avatar-label[role=img][aria-label]`，图片内容为直接 `img`。
 - 可点击文字或图片把 `tabindex=0`、keydown、focus/blur 放在 label/img，而不是外层头像；Enter 先派发 click 再 `preventDefault/stopPropagation`，Escape 使当前目标失焦。
-- 图片 `error` 先通知用户；返回值不是 `false` 时设置失败并回退到 slot。`src` 更新在客户端预加载，新图成功恢复图片，失败/abort 保持 fallback；卸载后不得写状态。
+- 图片 `error` 先通知用户，回调返回 `false` 时保留图片，否则回退到默认 slot。图片地址或响应式候选更新时，由实际渲染的 `img` 加载新资源，并遵循 `imgAttr.loading`。
 - hover enter 先显示 mask，再在 Vue 更新周期后派发 `mouseenter`；leave 先清空 mask，再派发 `mouseleave`，以匹配 React `setState(..., callback)` 可观察顺序。
 - 文字首次挂载及字符串内容、`gap`、`size` 变化后读取头像和文字宽度；仅在客户端 `nextTick` 后测量。公式为 `min(1, (avatarWidth - 2 * gap) / textWidth)`，零宽或间距无效时保持 1。
 - 无装饰时自定义尺寸/style 和鼠标事件位于 `.semi-avatar`；存在 top/bottom/border 时返回 `.semi-avatar-wrapper`，尺寸/style/鼠标事件移到 wrapper，内部 Avatar 不重复响应。
@@ -73,7 +73,7 @@ Group 读取子 VNode 时以“键是否存在 + 值不为显式 `false`”解�
 ## 无障碍、SSR 与发布
 
 - 文字/图片 Avatar 提供图片语义和 alt；可点击时 aria-label 使用固定 `clickable Avatar: ` 前缀，Group 使用 `role=list`，头像使用 `role=listitem`。
-- SSR import/render 不读取 `window`、`document`、`Image` 或布局；客户端挂载后再测量、预加载和判断 `:focus-visible`。销毁时清理预加载回调和待执行测量。
+- SSR import/render 不读取 `window`、`document`、`Image` 或布局。客户端挂载后再测量文字和判断 `:focus-visible`。
 - 根与 `@aifuxi/semi-ui-vue/avatar` 子路径导出 Avatar、AvatarGroup 和全部公开类型；真实 tarball 验证 ESM、声明、根/`avatar.css`、tree-shaking、SSR-safe import、许可证与 SPDX SBOM。
 - Foundation 只从 `packages/foundation-integration` 私有边界进入，公开运行时和声明不得泄漏 `vendor/**`、React 或私有 workspace 路径。
 
@@ -83,13 +83,13 @@ Group 读取子 VNode 时以“键是否存在 + 值不为显式 `false`”解�
 - Accepted：`topSlot.text`/`bottomSlot.text`/`hoverMask` 传入的 VNode 在渲染前克隆（与 `RatingNodeRenderer` 一致）。Vue vnode 属于挂载它的树，而固定示例把同一份 slot 配置对象交给多个头像；React element 可复用，因此克隆后同一配置在每个实例上都继续渲染，不静默丢内容。
 - Accepted：React `renderMore` 映射为 `#more` scoped slot，同时保留同名函数 prop；输入仍是剩余数量与剩余 Avatar VNode。
 - Accepted：React SyntheticEvent 映射为 Vue 原生 `MouseEvent | KeyboardEvent | Event`；DOM、默认行为与回调顺序保持一致。
-
-除上述框架原生映射外，没有 accepted deviation 或未解释差异。
+- Accepted：动态图片地址由渲染后的 `img` 请求。固定 React 基线另用离屏 `Image` 预取，会提前请求使用 `loading="lazy"` 的离屏头像。
 
 ## 验收门禁
 
 - 单元/SSR：七尺寸与任意尺寸、两 shape、全色板、文字缩放、图片/srcSet/imgAttr/失败阻止/src 更新、hover、click/Enter/Escape/focus-visible、top/bottom slot、border/content motion、attrs/style、Group 克隆/maxCount/more/overlap、template/render-function 子 VNode、RTL、SSR/hydration。
 - Chromium：同 BrowserContext 校验本地 React 源码请求、无运行时错误、computed style、bounding rect、鼠标/键盘/图片失败/hover、desktop/mobile light/dark/RTL 与成对局部截图。
+- Chromium 记录离屏头像的网络请求，对照原生懒加载、初始和动态 `src`，同时验证未启用懒加载的动态头像仍立即请求。
 - 发布：完整 `pnpm check:full`，主题根/逐组件入口与真实 tarball 安装验证。
 
 ## 验收结论

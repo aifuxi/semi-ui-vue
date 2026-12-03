@@ -9,17 +9,14 @@ import {
   getCurrentInstance,
   isVNode,
   markRaw,
-  nextTick,
   onBeforeUnmount,
-  onMounted,
-  onUpdated,
   provide,
   shallowReactive,
   useAttrs,
   useId,
   useSlots,
+  useTemplateRef,
   watch,
-  type ComponentPublicInstance,
   type VNode,
   type VNodeChild,
 } from 'vue';
@@ -190,50 +187,57 @@ const explicitSources = computed(() =>
   Array.isArray(props.src) ? props.src : typeof props.src === 'string' ? [props.src] : [],
 );
 const finalSources = computed(() => [...explicitSources.value, ...parsed.value.sources]);
-const groupRoot = { value: null as HTMLDivElement | null };
+const groupRoot = useTemplateRef<HTMLDivElement>('groupRoot');
+const pendingImages = new Map<HTMLImageElement, () => void>();
 let previewObserver: IntersectionObserver | undefined;
 
-function setGroupRoot(element: Element | ComponentPublicInstance | null): void {
-  groupRoot.value = element instanceof HTMLDivElement ? element : null;
-}
-
-function disconnectObserver(): void {
-  previewObserver?.disconnect();
-  previewObserver = undefined;
-}
-
-function observeImages(): void {
-  disconnectObserver();
-  if (!props.lazyLoad || !groupRoot.value) return;
-  const images = groupRoot.value.querySelectorAll<HTMLImageElement>('.semi-image-img[data-src]');
+function observeImage(image: HTMLImageElement, load: () => void): (() => void) | undefined {
   if (typeof IntersectionObserver === 'undefined') {
-    images.forEach((image) => {
-      image.src = image.dataset['src'] ?? '';
-      image.removeAttribute('data-src');
-    });
+    load();
     return;
   }
-  previewObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const image = entry.target;
-        if (!(image instanceof HTMLImageElement) || !entry.isIntersecting) continue;
-        const source = image.dataset['src'];
-        if (source) image.src = source;
-        image.removeAttribute('data-src');
-        previewObserver?.unobserve(image);
-      }
-    },
-    { root: groupRoot.value, rootMargin: props.lazyLoadMargin },
-  );
-  images.forEach((image) => previewObserver?.observe(image));
+  pendingImages.set(image, load);
+  previewObserver?.observe(image);
+  return () => {
+    if (pendingImages.delete(image)) previewObserver?.unobserve(image);
+  };
 }
+
+watch(
+  [groupRoot, () => props.lazyLoad, () => props.lazyLoadMargin],
+  ([root, lazy, rootMargin], _, onCleanup) => {
+    if (!root || !lazy || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (previewObserver !== observer) return;
+        for (const entry of entries) {
+          const image = entry.target;
+          if (!entry.isIntersecting || !(image instanceof HTMLImageElement)) continue;
+          const load = pendingImages.get(image);
+          if (!load) continue;
+          pendingImages.delete(image);
+          observer.unobserve(image);
+          load();
+        }
+      },
+      { root, rootMargin },
+    );
+    previewObserver = observer;
+    for (const image of pendingImages.keys()) observer.observe(image);
+    onCleanup(() => {
+      observer.disconnect();
+      previewObserver = undefined;
+    });
+  },
+  { flush: 'post' },
+);
 
 provide(imagePreviewContextKey, {
   currentIndex: computed(() => state.currentIndex),
   handleVisibleChange: (visible) => foundation.handleVisibleChange(visible),
   isGroup: true,
   lazyLoad: computed(() => props.lazyLoad),
+  observeImage,
   previewSrc: finalSources,
   setCurrentIndex: (index) => foundation.handleCurrentIndexChange(index),
   setDownloadName: computed(() => props.setDownloadName),
@@ -254,18 +258,13 @@ watch(
   },
 );
 
-onMounted(() => void nextTick(observeImages));
-onUpdated(() => void nextTick(observeImages));
-onBeforeUnmount(() => {
-  disconnectObserver();
-  foundation.destroy();
-});
+onBeforeUnmount(() => foundation.destroy());
 </script>
 
 <template>
   <div
     :id="previewGroupId"
-    :ref="setGroupRoot"
+    ref="groupRoot"
     v-bind="attrs"
     :class="['semi-image-preview-group', props.class, props.className, attrs.class]"
     :style="[props.style, attrs.style]"

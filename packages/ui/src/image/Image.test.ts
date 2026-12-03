@@ -285,9 +285,10 @@ describe('ImagePreview', () => {
       });
     });
     vi.stubGlobal('IntersectionObserver', observer);
+    const candidate = shallowRef('/candidate.png 1x');
     const wrapper = mount(ImagePreview, {
       props: { lazyLoadMargin: '10px' },
-      slots: { default: () => h(Image, { src: PIXEL }) },
+      slots: { default: () => h(Image, { src: PIXEL, srcset: candidate.value }) },
     });
     await nextTick();
     await nextTick();
@@ -295,16 +296,60 @@ describe('ImagePreview', () => {
     expect(observer).toHaveBeenCalledOnce();
     expect(observe).toHaveBeenCalledWith(image);
     expect(image.getAttribute('src')).toBeNull();
-    callback?.(
-      [{ isIntersecting: true, target: image } as unknown as IntersectionObserverEntry],
-      {} as IntersectionObserver,
+    expect(image.getAttribute('srcset')).toBeNull();
+    const oldCallback = callback;
+    const bounds = image.getBoundingClientRect();
+    const intersection: IntersectionObserverEntry[] = [
+      {
+        target: image,
+        isIntersecting: true,
+        boundingClientRect: bounds,
+        intersectionRect: bounds,
+        intersectionRatio: 1,
+        rootBounds: null,
+        time: 0,
+      },
+    ];
+    const observerInstance = {} as IntersectionObserver;
+    await wrapper.setProps({ lazyLoadMargin: '20px' });
+    expect(observer).toHaveBeenCalledTimes(2);
+    expect(observer.mock.calls[1]?.[1]?.root).toBe(
+      wrapper.get('.semi-image-preview-group').element,
     );
+    expect(observer.mock.calls[1]?.[1]?.rootMargin).toBe('20px');
+    oldCallback?.(intersection, observerInstance);
+    await nextTick();
+    expect(image.getAttribute('src')).toBeNull();
+    callback?.(intersection, observerInstance);
+    await nextTick();
     expect(image.getAttribute('src')).toBe(PIXEL);
+    expect(image.getAttribute('srcset')).toBe(candidate.value);
     expect(image.hasAttribute('data-src')).toBe(false);
     expect(unobserve).toHaveBeenCalledWith(image);
+
+    candidate.value = '/next.png 1x';
+    await nextTick();
+    expect(image.getAttribute('srcset')).toBeNull();
+    expect(observer).toHaveBeenCalledTimes(2);
+    callback?.(intersection, observerInstance);
+    await nextTick();
+    expect(image.getAttribute('srcset')).toBe(candidate.value);
     wrapper.unmount();
-    expect(disconnect).toHaveBeenCalled();
+    expect(disconnect).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
+  });
+
+  it('没有 IntersectionObserver 时从原生 img 加载分组资源', async () => {
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const wrapper = mount(ImagePreview, {
+      slots: { default: () => h(Image, { src: PIXEL, srcset: '/candidate.png 1x' }) },
+    });
+    await nextTick();
+    expect(wrapper.get('img').attributes()).toMatchObject({
+      src: PIXEL,
+      srcset: '/candidate.png 1x',
+    });
+    wrapper.unmount();
   });
 
   it('首次可见时直接挂载到稳定自定义容器且不锁 body', async () => {

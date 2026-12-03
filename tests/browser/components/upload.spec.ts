@@ -6,12 +6,40 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
 } from '../parity-harness';
+
+test('Upload 列表和图片墙在同一文件更新 URL 后重新加载缩略图', async ({ page }) => {
+  await page.route('**/upload-thumbnail-missing.svg', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/upload-thumbnail-recovered.svg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="blue"/></svg>',
+    }),
+  );
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'upload',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('testThumbnailRecovery', 'true');
+  await page.goto(url.toString());
+  const list = page.getByTestId('thumbnail-list');
+  const picture = page.getByTestId('thumbnail-picture');
+  await expect(list.getByRole('img', { name: 'file', exact: true })).toBeVisible();
+  await expect(picture.getByRole('img', { name: 'file', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '更换缩略图地址' }).click();
+  await expect(list.getByAltText('文件缩略图')).toHaveJSProperty('naturalWidth', 48);
+  await expect(picture.getByAltText('文件缩略图')).toHaveJSProperty('naturalWidth', 48);
+});
 
 test('Upload 参考场景来自本地 v2.105.2 并保留普通与图片文件列表', async ({ page }) => {
   const requestedUrls: string[] = [];

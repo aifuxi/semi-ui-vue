@@ -11,7 +11,7 @@ import {
   IconFile,
   IconRefresh,
 } from '@aifuxi/semi-icons-vue';
-import { computed, markRaw, shallowReactive, type CSSProperties } from 'vue';
+import { computed, markRaw, shallowReactive, watch, type CSSProperties } from 'vue';
 
 import Button from '../button/Button.vue';
 import Progress from '../progress/Progress.vue';
@@ -46,6 +46,12 @@ interface FileCardState {
   fallbackPreview: boolean;
 }
 const state = shallowReactive<FileCardState>({ fallbackPreview: false });
+watch(
+  () => props.url,
+  () => {
+    state.fallbackPreview = false;
+  },
+);
 const renderProps = computed<UploadFileCardProps>(() => ({
   ...(props as unknown as UploadFileCardProps),
   disabled: props.disabled ?? false,

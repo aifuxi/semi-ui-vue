@@ -157,6 +157,8 @@ accept 使用后缀可以避免因为浏览器或者操作系统的不同导致 
 设置 `listType = 'picture'`，用户可以上传图片并在列表中显示缩略图
 如果通过 defaultFileList 或 fileList 设置已上传的文件列表时，会自动读取对象数组中的 url 属性用于展示图片
 
+缩略图加载失败后，可以更新同一文件项的 `url` 来重新加载，文件的 `uid` 可继续沿用。
+
 <DemoBlock id="zh-CN-input-upload-24" title="图片墙" kind="live" />
 
 设置 `showPicInfo`，可以查看图片基础信息
