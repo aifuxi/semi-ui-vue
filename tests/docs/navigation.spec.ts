@@ -13,7 +13,7 @@ test('桌面本页目录完整显示图标页标题，并在高度不足时独�
     .poll(() =>
       outline.evaluate((element) => [
         element.scrollHeight - element.clientHeight,
-        element.offsetWidth - element.clientWidth,
+        Math.round(element.getBoundingClientRect().width) - element.clientWidth,
       ]),
     )
     .toEqual([0, 0]);
