@@ -1,18 +1,26 @@
 /* global document, location -- 此入口只在真实浏览器消费页面运行。 */
 import { createApp, h, nextTick, onUpdated, ref } from 'vue';
 import {
+  AutoComplete,
   Button,
+  Cascader,
   CodeHighlight,
+  DatePicker,
   Input,
+  InputNumber,
   Modal,
   Nav,
   Select,
   Table,
   Tag,
+  TagInput,
   TextArea,
+  TimePicker,
   Toast,
   Tooltip,
+  TreeSelect,
   Typography,
+  Upload,
 } from '@aifuxi/semi-ui-vue';
 import { JsonViewer } from '@aifuxi/semi-ui-vue/json-viewer';
 import { Form } from '@aifuxi/semi-ui-vue/form';
@@ -36,6 +44,97 @@ const packedError = ref('');
 
 // 专项页面复用同一真实 tarball 服务，以 query 选择受控的测试输入。
 const dropdownQuery = new URLSearchParams(location.search);
+
+const PackedClearControls = {
+  setup() {
+    const changes = ref(0);
+    const clears = ref(0);
+    const submits = ref(0);
+    const fixtures = {
+      input: [Input, { modelValue: '待清空' }],
+      zero: [Input, { modelValue: 0 }],
+      textarea: [TextArea, { modelValue: '待清空' }],
+      number: [InputNumber, { modelValue: 42 }],
+      autocomplete: [AutoComplete, { modelValue: '待清空', data: ['待清空'] }],
+      tags: [TagInput, { modelValue: ['待清空'] }],
+      select: [Select, { modelValue: 'value', optionList: [{ label: '待清空', value: 'value' }] }],
+      tree: [
+        TreeSelect,
+        { modelValue: 'value', treeData: [{ label: '待清空', key: 'value', value: 'value' }] },
+      ],
+      cascader: [
+        Cascader,
+        { modelValue: ['value'], treeData: [{ label: '待清空', value: 'value' }] },
+      ],
+      date: [DatePicker, { modelValue: new Date(2026, 0, 1) }],
+      range: [
+        DatePicker,
+        { type: 'dateRange', modelValue: [new Date(2026, 0, 1), new Date(2026, 0, 2)] },
+      ],
+      time: [TimePicker, { modelValue: '12:00:00' }],
+      upload: [
+        Upload,
+        { action: '/unused', modelValue: [{ uid: 'file', name: '待清空.txt', status: 'success' }] },
+      ],
+      picture: [
+        Upload,
+        {
+          action: '/unused',
+          listType: 'picture',
+          modelValue: [{ uid: 'image', name: '测试图片.png', status: 'success' }],
+        },
+      ],
+    };
+    const mode = dropdownQuery.get('clear-control');
+    const [component, { modelValue, ...options }] = fixtures[mode] ?? fixtures.input;
+    const value = ref(modelValue);
+    return () =>
+      h(
+        'form',
+        {
+          style: { padding: '32px', width: '420px' },
+          onSubmit: (event) => {
+            event.preventDefault();
+            submits.value++;
+          },
+        },
+        [
+          h('button', { type: 'button' }, '开始'),
+          h('div', { 'data-testid': 'clear-field' }, [
+            h(
+              component,
+              {
+                ...options,
+                modelValue: value.value,
+                showClear: true,
+                disabled: dropdownQuery.has('disabled'),
+                ...(mode === 'input' || mode === 'textarea'
+                  ? { readonly: dropdownQuery.has('readonly') }
+                  : {}),
+                ...(mode === 'tags' && dropdownQuery.has('add-on-blur') ? { addOnBlur: true } : {}),
+                ...(mode === 'upload' && dropdownQuery.has('cancel-clear')
+                  ? { beforeClear: () => false }
+                  : {}),
+                'onUpdate:modelValue': (next) => {
+                  value.value = next;
+                  changes.value++;
+                },
+                onClear: () => clears.value++,
+              },
+              mode === 'upload' ? { default: () => '选择文件' } : undefined,
+            ),
+          ]),
+          h('button', { type: 'submit' }, '搜索'),
+          h('output', { 'data-testid': 'clear-value' }, JSON.stringify(value.value ?? null)),
+          h(
+            'output',
+            { 'data-testid': 'clear-events' },
+            `${changes.value}/${clears.value}/${submits.value}`,
+          ),
+        ],
+      );
+  },
+};
 /** 角色选择专项保留公开 v-model 与默认动效，提交只读取模型。 */
 const selectRole = ref('READER');
 /** 模拟业务提交快照，避免只检查选项视觉状态。 */
@@ -1549,6 +1648,7 @@ const overlayContainerRender = dropdownQuery.has('overlay-container')
 
 /** 交互专项通过查询参数选择场景，共用真实包服务。 */
 const interactionRender =
+  (dropdownQuery.has('clear-control') ? () => h(PackedClearControls) : undefined) ??
   (dropdownQuery.has('modal-autofocus') ? renderPackedModalAutofocus : undefined) ??
   (dropdownQuery.has('textarea-autosize') ? () => h(PackedTextAreaAutosize) : undefined) ??
   (dropdownQuery.has('textarea-controlled-autosize')

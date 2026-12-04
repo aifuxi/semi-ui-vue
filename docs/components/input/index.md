@@ -2,6 +2,8 @@
 
 Input、InputGroup 与 TextArea 对齐 Semi Design v2.102.0，保留 `.semi-input*` DOM/class、状态、主题 Token、键盘、ARIA、IME 与 TextArea resize/行号契约。
 
+启用 `showClear` 且有值时，可从输入框按 `Tab` 聚焦清空按钮，再按 `Enter` 或空格清空并返回输入框。
+
 ## 基础使用
 
 固定中文文档的首个可见示例在 Vue 中写为：

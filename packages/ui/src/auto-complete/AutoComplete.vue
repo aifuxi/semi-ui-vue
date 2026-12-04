@@ -13,6 +13,7 @@ import {
   type VNodeChild,
 } from 'vue';
 
+import { useFocusWithin } from '../_utils/use-focus-within';
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
 import Tooltip from '../tooltip/Tooltip.vue';
 import AutoCompleteNodeRenderer from './AutoCompleteNodeRenderer';
@@ -42,6 +43,7 @@ const triggerElement = useTemplateRef<HTMLDivElement>('triggerElement');
 const inputElement = useTemplateRef<HTMLInputElement>('inputElement');
 const listElement = useTemplateRef<HTMLDivElement>('listElement');
 const focused = shallowRef(false);
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 const hovered = shallowRef(false);
 const composing = shallowRef(false);
 const listId = `semi-autocomplete-${useId().replaceAll(':', '')}`;
@@ -132,7 +134,7 @@ const showClearButton = computed(
     runtimeProps.value.showClear &&
     !runtimeProps.value.disabled &&
     String(displayValue.value).length > 0 &&
-    (focused.value || hovered.value),
+    (focused.value || hovered.value || focusWithin.value),
 );
 const outerClasses = computed(() => [
   attrs.class,
@@ -197,7 +199,6 @@ function keydown(event: KeyboardEvent): void {
   state.keyboardEventSet.onKeyDown?.(event);
 }
 function toggle(event: MouseEvent): void {
-  if ((event.target as HTMLElement | null)?.closest('.semi-input-clearbtn')) return;
   foundation.handleInputClick(event);
 }
 function clear(event: MouseEvent): void {
@@ -329,6 +330,8 @@ defineExpose<AutoCompleteExposed>({ close, focus, open, search });
       @click="toggle"
       @mouseenter="hovered = true"
       @mouseleave="hovered = false"
+      @focusin="handleFocusIn"
+      @focusout="handleFocusOut"
       @keydown="keydown"
     >
       <slot
@@ -387,13 +390,22 @@ defineExpose<AutoCompleteExposed>({ close, focus, open, search });
           @compositionstart="composing = true"
           @compositionend="compositionEnded"
         />
-        <div v-if="showClearButton" class="semi-input-clearbtn" @mousedown="clear">
+        <button
+          v-if="showClearButton"
+          type="button"
+          class="semi-input-clearbtn semi-clear-button"
+          aria-label="Clear input"
+          @mousedown.prevent
+          @keydown.enter.stop
+          @keydown.space.stop
+          @click="clear"
+        >
           <slot name="clearIcon"
             ><AutoCompleteNodeRenderer
               v-if="runtimeProps.clearIcon"
               :content="runtimeProps.clearIcon" /><IconClear v-else
           /></slot>
-        </div>
+        </button>
         <div
           v-if="$slots.suffix || runtimeProps.suffix"
           class="semi-input-suffix semi-input-suffix-icon"

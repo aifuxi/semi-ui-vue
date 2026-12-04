@@ -27,6 +27,7 @@ import {
   type VNodeChild,
 } from 'vue';
 
+import { useFocusWithin } from '../_utils/use-focus-within';
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
 import { Spin } from '../spin';
 import Tooltip from '../tooltip/Tooltip.vue';
@@ -381,12 +382,13 @@ const triggerClasses = computed(() => [
   slots.prefix || slots.insetLabel ? 'semi-select-with-prefix' : undefined,
   slots.suffix ? 'semi-select-with-suffix' : undefined,
 ]);
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 const showClear = computed(
   () =>
     runtimeProps.value.showClear &&
     !runtimeProps.value.disabled &&
     (selectedItems.value.length > 0 || state.inputValue) &&
-    (state.isHovering || state.isOpen),
+    (state.isHovering || state.isOpen || focusWithin.value),
 );
 const listStyle = computed<CSSProperties>(() => ({
   maxHeight:
@@ -783,6 +785,8 @@ defineExpose<SelectExposed>({
       @mouseleave="foundation.handleMouseLeave"
       @focus="foundation.handleTriggerFocus"
       @blur="foundation.handleTriggerBlur"
+      @focusin="handleFocusIn"
+      @focusout="handleFocusOut"
       @keydown="state.keyboardEventSet.keydown?.($event)"
     >
       <slot
@@ -963,9 +967,18 @@ defineExpose<SelectExposed>({
           </div>
         </div>
         <div v-if="$slots.suffix" class="semi-select-suffix"><slot name="suffix" /></div>
-        <div v-if="showClear" class="semi-select-clear" @click="clear">
+        <button
+          v-if="showClear"
+          type="button"
+          class="semi-select-clear semi-clear-button"
+          aria-label="Clear Select value"
+          @mousedown.prevent
+          @keydown.enter.stop
+          @keydown.space.stop
+          @click="clear"
+        >
           <slot name="clearIcon"><IconClear /></slot>
-        </div>
+        </button>
         <div v-else-if="runtimeProps.showArrow" class="semi-select-arrow">
           <slot name="arrowIcon"><IconChevronDown aria-label="" /></slot>
         </div>

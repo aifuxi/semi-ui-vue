@@ -364,7 +364,7 @@ describe('Cascader', () => {
     expect(document.body.querySelectorAll('.semi-cascader-option-flatten')).toHaveLength(count);
   });
 
-  it('clears with Enter and removes its document listener on unmount', async () => {
+  it('clears via the clear button and removes its document listener on unmount', async () => {
     const add = vi.spyOn(document, 'addEventListener');
     const remove = vi.spyOn(document, 'removeEventListener');
     const wrapper = mount(Cascader, {
@@ -373,7 +373,7 @@ describe('Cascader', () => {
     });
     await open(wrapper);
     await wrapper.get('.semi-cascader').trigger('mouseenter');
-    await wrapper.get('.semi-cascader-clearbtn').trigger('keypress', { key: 'Enter' });
+    await wrapper.get('.semi-cascader-clearbtn').trigger('click');
     expect(wrapper.emitted('clear')).toHaveLength(1);
     expect(wrapper.emitted('change')?.at(-1)?.[0]).toEqual([]);
     const handler = add.mock.calls.find(([name]) => name === 'mousedown')?.[1];

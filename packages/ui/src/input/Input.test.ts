@@ -120,7 +120,7 @@ describe('Input', () => {
     });
     expect(wrapper.find('.semi-input-clearbtn').exists()).toBe(false);
     await wrapper.trigger('mouseenter');
-    await wrapper.get('.semi-input-clearbtn').trigger('mousedown');
+    await wrapper.get('.semi-input-clearbtn').trigger('click');
     expect(wrapper.get('input').element.value).toBe('');
     expect(order).toEqual(['change', 'clear']);
   });

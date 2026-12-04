@@ -61,6 +61,8 @@ const tags = ref(['Semi', 'Vue']);
 
 事件包括 `change`、`add`、`remove`、`inputChange`、`exceed`、`inputExceed`、`focus`、`blur` 和 `keyDown`。公开实例提供 `focus()`、`blur()`。
 
+启用 `showClear` 后，可从输入框按 `Tab` 到清空按钮。按 `Enter` 或空格会清空标签和当前草稿。启用 `addOnBlur` 时，焦点移到清空按钮会保留草稿，离开组件才按失焦规则添加标签。
+
 ## React → Vue 迁移
 
 | React                                | Vue                                                      |

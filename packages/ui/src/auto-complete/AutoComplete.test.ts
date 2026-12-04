@@ -103,7 +103,7 @@ describe('AutoComplete', () => {
       expect.arrayContaining(['semi-input-wrapper-large', 'semi-input-wrapper-warning']),
     );
     await wrapper.get('input').trigger('focus');
-    await wrapper.get('.semi-input-clearbtn').trigger('mousedown');
+    await wrapper.get('.semi-input-clearbtn').trigger('click');
     expect(onClear).toHaveBeenCalledOnce();
     expect(wrapper.get('input').element.value).toBe('');
     await wrapper.setProps({ defaultOpen: true, loading: true, motion: false });

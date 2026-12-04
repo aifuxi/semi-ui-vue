@@ -11,7 +11,15 @@ import {
   IconFile,
   IconRefresh,
 } from '@aifuxi/semi-icons-vue';
-import { computed, markRaw, shallowReactive, watch, type CSSProperties } from 'vue';
+import {
+  computed,
+  markRaw,
+  onBeforeUnmount,
+  shallowReactive,
+  useTemplateRef,
+  watch,
+  type CSSProperties,
+} from 'vue';
 
 import Button from '../button/Button.vue';
 import Progress from '../progress/Progress.vue';
@@ -23,6 +31,7 @@ import type { UploadFileCardProps, UploadLocale, UploadRenderFileItemProps } fro
 
 defineOptions({ name: 'UploadFileCard', inheritAttrs: false });
 const props = defineProps<UploadFileCardProps>();
+const pictureRemove = useTemplateRef<HTMLButtonElement>('pictureRemove');
 
 const locale = computed<UploadLocale>(
   () =>
@@ -142,6 +151,12 @@ function stopAndRun(event: MouseEvent, handler: () => void): void {
   handler();
 }
 
+onBeforeUnmount(() => {
+  if (pictureRemove.value?.matches(':focus')) {
+    pictureRemove.value.closest<HTMLElement>('.semi-upload')?.focus({ preventScroll: true });
+  }
+});
+
 function handleImageError(event: Event): void {
   foundation.handleImageError(event);
 }
@@ -251,15 +266,17 @@ function handleImageError(event: Event): void {
         })
       "
     />
-    <div
+    <button
       v-else-if="!props.disabled"
-      role="button"
-      tabindex="0"
-      class="semi-upload-picture-file-card-close"
+      ref="pictureRemove"
+      type="button"
+      class="semi-upload-picture-file-card-close semi-clear-button"
+      :aria-label="`Remove ${props.name ?? ''}`.trim()"
+      @mousedown.prevent
       @click="stopAndRun($event, props.onRemove)"
     >
       <IconClear class="semi-upload-picture-file-card-icon-close" />
-    </div>
+    </button>
 
     <Tooltip
       v-if="resolvedValidateMessage"
