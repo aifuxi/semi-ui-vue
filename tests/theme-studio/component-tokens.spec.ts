@@ -21,17 +21,20 @@ async function editAttribute(page: Page, label: string, value: string): Promise<
   await page.getByRole('button', { name: '应用变量', exact: true }).click();
 }
 
-/** 为导出验收设置公开语义色，同时覆盖分类检索和变量选择。 */
-async function editPrimary(page: Page, value: string): Promise<void> {
+/** 为导出验收编辑全局变量，覆盖实际分类检索和变量选择。 */
+async function editGlobalToken(
+  page: Page,
+  category: string,
+  name: string,
+  value: string,
+): Promise<void> {
   await page.getByRole('button', { name: '全局样式定制', exact: true }).click();
   await page
     .getByRole('navigation', { name: '设计变量分类', exact: true })
-    .getByRole('button', { name: /^色盘/ })
+    .getByRole('button', { name: new RegExp(`^${category}`) })
     .click();
-  await page
-    .getByRole('textbox', { name: '搜索设计变量', exact: true })
-    .fill('--semi-color-primary');
-  await page.getByRole('button', { name: '--semi-color-primary', exact: true }).click();
+  await page.getByRole('textbox', { name: '搜索设计变量', exact: true }).fill(name);
+  await page.getByRole('button', { name, exact: true }).click();
   await page.getByRole('textbox', { name: 'CSS 变量值', exact: true }).fill(value);
   await page.getByRole('button', { name: '应用变量', exact: true }).click();
 }
@@ -232,12 +235,14 @@ test('Tooltip 默认浮层的字号和背景消费私有适配变量', async ({ 
 
 /** 将下载 CSS 放入没有工作台 DOM 的页面，证明主题交付边界可独立消费。 */
 test('导出 CSS 在独立容器中支持双模式与组件绑定且不污染外层', async ({ page, context }) => {
-  await editPrimary(page, '#e8590c');
+  await editGlobalToken(page, '色盘', '--semi-color-primary', '#e8590c');
+  await editGlobalToken(page, '间距', '--studio-spacing-base-tight', '16px');
   await page.getByRole('button', { name: '组件样式定制', exact: true }).click();
   await selectComponent(page, 'Button 按钮');
   await editAttribute(page, '默认按钮高度', '44px');
   await page.getByRole('switch', { name: '全局深色模式', exact: true }).check();
-  await editPrimary(page, '#00a696');
+  await editGlobalToken(page, '色盘', '--semi-color-primary', '#00a696');
+  await editGlobalToken(page, '间距', '--studio-spacing-base-tight', '20px');
   await page.getByRole('button', { name: '组件样式定制', exact: true }).click();
   await selectComponent(page, 'Button 按钮');
   await editAttribute(page, '默认按钮高度', '52px');
@@ -275,16 +280,29 @@ test('导出 CSS 在独立容器中支持双模式与组件绑定且不污染外
     await consumer.setContent(`<!doctype html><html lang="zh-CN"><head><style>${baseCss}</style><style>${exported}</style></head><body>
       <!-- 消费者只使用导出约定的 class 和模式属性，外侧按钮保持默认主题。 -->
       <label>主题模式<select aria-label="主题模式" onchange="document.getElementById('consumer').setAttribute('theme-mode', this.value)"><option value="light">浅色</option><option value="dark">深色</option></select></label>
-      <section id="consumer" class="theme-studio-theme" theme-mode="light"><button id="themed" class="semi-button semi-button-primary">应用主题</button></section>
+      <section id="consumer" class="theme-studio-theme" theme-mode="light">
+        <button id="themed" class="semi-button semi-button-primary">应用主题</button>
+        <div class="semi-button-group" role="group">
+          <button class="semi-button semi-button-size-small semi-button-borderless"><span class="semi-button-content">编辑</span></button>
+          <button class="semi-button semi-button-size-small semi-button-borderless"><span class="semi-button-content">删除</span></button>
+        </div>
+      </section>
       <button id="default" class="semi-button semi-button-primary">默认主题</button>
     </body></html>`);
     await expect(consumer.locator('#themed')).toHaveCSS('background-color', 'rgb(232, 89, 12)');
     await expect(consumer.locator('#themed')).toHaveCSS('height', '44px');
+    await expect(consumer.locator('#themed')).toHaveCSS('padding-inline', '16px');
+    const grouped = consumer.getByRole('group').getByRole('button', { name: '编辑', exact: true });
+    await expect(grouped).toHaveCSS('padding-inline', '0px');
+    await expect(grouped.locator('.semi-button-content')).toHaveCSS('padding-inline', '12px');
     await expect(consumer.locator('#default')).toHaveCSS('background-color', defaultPrimary);
     await expect(consumer.locator('#default')).toHaveCSS('height', '32px');
     await consumer.getByRole('combobox', { name: '主题模式', exact: true }).selectOption('dark');
     await expect(consumer.locator('#themed')).toHaveCSS('background-color', 'rgb(0, 166, 150)');
     await expect(consumer.locator('#themed')).toHaveCSS('height', '52px');
+    await expect(consumer.locator('#themed')).toHaveCSS('padding-inline', '20px');
+    await expect(grouped).toHaveCSS('padding-inline', '0px');
+    await expect(grouped.locator('.semi-button-content')).toHaveCSS('padding-inline', '12px');
     await expect(consumer.locator('#default')).toHaveCSS('background-color', defaultPrimary);
     await expect(consumer.locator('[data-semi-theme]')).toHaveCount(0);
     await consumer.getByRole('combobox', { name: '主题模式', exact: true }).selectOption('light');
