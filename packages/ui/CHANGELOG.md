@@ -1,5 +1,16 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.6
+
+### Patch Changes
+
+- [#106](https://github.com/aifuxi/semi-ui-vue/pull/106) [`4d76a50`](https://github.com/aifuxi/semi-ui-vue/commit/4d76a50562707e2372f679a7d0757e11d4b250ca) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复 Input、TextArea、InputNumber、AutoComplete、TagInput、Select、TreeSelect、Cascader、DatePicker 和 TimePicker 的键盘清空交互。Tab 可聚焦清空按钮，Enter 和空格复用鼠标的清空逻辑，并在清空后恢复焦点。Upload 的清空列表和移除图片操作也支持键盘。
+- Updated dependencies [[`4d76a50`](https://github.com/aifuxi/semi-ui-vue/commit/4d76a50562707e2372f679a7d0757e11d4b250ca)]:
+  - @aifuxi/semi-theme-default@2.3.6
+  - @aifuxi/semi-icons-vue@2.3.6
+  - @aifuxi/semi-icons-lab-vue@2.3.6
+  - @aifuxi/semi-illustrations-vue@2.3.6
+
 ## 2.3.5
 
 ### Patch Changes
