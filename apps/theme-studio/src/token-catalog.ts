@@ -198,7 +198,11 @@ const spacingValues: [string, number, TokenBinding[]][] = [
     'base-tight',
     12,
     [
-      { selector: '.semi-button', property: 'padding-inline' },
+      // 按钮组已在内容层设置横向内边距。
+      {
+        selector: '.semi-button:where(:not(.semi-button-group > .semi-button))',
+        property: 'padding-inline',
+      },
       { selector: '.semi-tooltip-wrapper', property: 'padding-inline' },
     ],
   ],
