@@ -47,7 +47,6 @@ interface UseTagInputFoundationOptions {
 interface TagInputFoundationController {
   clickOutsideCallBack(): void;
   handleClearBtn(event: MouseEvent): void;
-  handleClearEnterPress(event: KeyboardEvent): void;
   handleClick(event?: MouseEvent): void;
   handleClickPrefixOrSuffix(event: MouseEvent): void;
   handleInputBlur(event: FocusEvent): void;

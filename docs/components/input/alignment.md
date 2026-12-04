@@ -34,7 +34,7 @@ InputGroup 必须装饰直接子 VNode，模板无法准确表达 `React.Childre
 | `addonBefore/After`                      | 同名 prop 或同名 slot                                                    | 空字符串；保留 prepend/append DOM 与 `x-semi-prop`                       |
 | `prefix/suffix`、`insetLabel`            | 同名 prop 或同名 slot                                                    | prefix 优先于 insetLabel；点击不丢失输入焦点                             |
 | `mode` / `type`                          | 同名 prop                                                                | mode=password 时由 eyeClosed 在 password/text 间切换                     |
-| `showClear` / `hideSuffix` / `clearIcon` | 同名 prop，clearIcon 可用 slot                                           | false；有值且 hover/focus 时显示；mousedown 清除并阻止冒泡               |
+| `showClear` / `hideSuffix` / `clearIcon` | 同名 prop，clearIcon 可用 slot                                           | false；有值且 hover/focus 时显示；点击、Enter 和空格清除并阻止冒泡       |
 | `size` / `validateStatus`                | 同名 prop                                                                | default；warning/error class，error 强制 `aria-invalid=true`             |
 | `readonly` / `disabled` / `borderless`   | 同名 prop                                                                | false；保留原生 readOnly/disabled 与 wrapper 状态 class                  |
 | `getValueLength`、`maxLength/minLength`  | 同名 prop                                                                | 自定义长度时由 Foundation 截断并换算原生 minLength                       |

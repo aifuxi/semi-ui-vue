@@ -38,6 +38,7 @@ import { Tag, TagGroup } from '../tag';
 import { TagInput, type TagInputExposed } from '../tag-input';
 import { Tree, type TreeExposed } from '../tree';
 import { useRenderComputed } from '../_utils';
+import { useFocusWithin } from '../_utils/use-focus-within';
 import TreeSelectNodeRenderer from './TreeSelectNodeRenderer';
 import type {
   TreeNodeData,
@@ -461,12 +462,13 @@ const visibleTreeData = computed<TreeNodeData[]>(() => {
 const hasValue = computed(() => displayKeys.value.length > 0);
 const filterable = computed(() => Boolean(props.filterTreeNode));
 const triggerSearch = computed(() => filterable.value && props.searchPosition === 'trigger');
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 const showClearButton = computed(
   () =>
     props.showClear &&
     (hasValue.value || (triggerSearch.value && Boolean(state.inputValue))) &&
     !props.disabled &&
-    (state.isOpen || state.isHovering),
+    (state.isOpen || state.isHovering || focusWithin.value),
 );
 const triggerClasses = computed(() => [
   'semi-tree-select',
@@ -690,9 +692,10 @@ function handleClear(event: MouseEvent | KeyboardEvent): void {
   event.stopPropagation?.();
   foundation.handleClear(event);
 }
-function handleClearKeypress(event: KeyboardEvent): void {
-  event.stopPropagation();
-  foundation.handleClearEnterPress(event);
+function handleClearButtonClick(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  handleClear(event);
+  if (restoreFocus) triggerRef.value?.focus({ preventScroll: props.preventScroll });
 }
 function search(value: string): void {
   if (!state.isOpen) foundation.open();
@@ -907,6 +910,8 @@ onBeforeUnmount(() => foundation.destroy());
       @keypress="handleTriggerKeypress"
       @mouseenter="showClear ? foundation.toggleHoverState(true) : undefined"
       @mouseleave="showClear ? foundation.toggleHoverState(false) : undefined"
+      @focusin="handleFocusIn"
+      @focusout="handleFocusOut"
     >
       <div
         v-if="prefixContent != null || insetLabelContent != null"
@@ -1000,17 +1005,19 @@ onBeforeUnmount(() => foundation.destroy());
       <div v-if="suffixContent != null" class="semi-tree-select-suffix" x-semi-prop="suffix">
         <TreeSelectNodeRenderer :content="suffixContent" />
       </div>
-      <div
+      <button
         v-if="showClearButton"
-        role="button"
-        tabindex="0"
+        type="button"
         aria-label="Clear TreeSelect value"
-        class="semi-tree-select-clearbtn"
-        @click="handleClear"
-        @keypress="handleClearKeypress"
+        class="semi-tree-select-clearbtn semi-clear-button"
+        @mousedown.prevent
+        @keydown.enter.stop
+        @keydown.space.stop
+        @keypress.enter.stop
+        @click="handleClearButtonClick"
       >
         <TreeSelectNodeRenderer :content="clearContent" />
-      </div>
+      </button>
       <div v-else-if="arrowContent != null" class="semi-tree-select-arrow" x-semi-prop="arrowIcon">
         <TreeSelectNodeRenderer :content="arrowContent" />
       </div>

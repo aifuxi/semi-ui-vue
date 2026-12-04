@@ -42,6 +42,7 @@ const date = ref<Date>();
 ## 可访问性、Portal 与 SSR
 
 - 触发器保留 `role="combobox"`、展开状态和 ARIA 透传；月份使用 grid/gridcell 语义。
+- 日期范围有值且启用 `showClear` 时，可从结束日期按 `Tab` 聚焦清空按钮，再按 `Enter` 或空格清空范围并返回结束日期输入框。
 - 自定义容器应在首次挂载前稳定存在；Popover 负责 capture scroll 重定位和卸载清理。
 - 包支持 SSR-safe import；服务端预渲染格式化触发器，不创建 Portal 或浏览器监听器。
 - dark、移动端、RTL 以及 zh-CN/en-US 对照均使用固定 Chromium 环境。

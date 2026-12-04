@@ -501,6 +501,12 @@ function clearValue(event?: unknown): void {
   }
 }
 
+function handleRangeClear(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  clearValue(event);
+  if (restoreFocus) rangeEndComponent.value?.focus();
+}
+
 function handleSingleChange(value: string, event: Event): void {
   foundation.handleInputChange(value, event);
 }
@@ -733,20 +739,20 @@ watch(
               @keydown="handleRangeEndKeydown"
             />
           </div>
-          <div
+          <button
             v-if="runtimeProps.showClear && (rangeText[0] || rangeText[1]) && !inputDisabled"
-            role="button"
-            tabindex="0"
+            type="button"
             aria-label="Clear range input value"
-            class="semi-datepicker-range-input-clearbtn"
-            @mousedown.stop="clearValue"
+            class="semi-datepicker-range-input-clearbtn semi-clear-button"
+            @mousedown.prevent.stop
+            @click.stop="handleRangeClear"
           >
             <slot name="clearIcon"
               ><DatePickerNodeRenderer
                 v-if="props.clearIcon"
                 :content="props.clearIcon" /><IconClear v-else
             /></slot>
-          </div>
+          </button>
           <div class="semi-datepicker-range-input-suffix">
             <IconCalendarClock v-if="type.includes('Time')" aria-hidden="true" /><IconCalendar
               v-else

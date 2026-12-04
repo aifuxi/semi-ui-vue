@@ -36,6 +36,7 @@ import { Popover } from '../popover';
 import { Tag } from '../tag';
 import { TagInput, type TagInputExposed } from '../tag-input';
 import { useRenderComputed } from '../_utils';
+import { useFocusWithin } from '../_utils/use-focus-within';
 import CascaderNodeRenderer from './CascaderNodeRenderer';
 import CascaderPanel from './CascaderPanel.vue';
 import type {
@@ -525,12 +526,13 @@ const triggerClasses = computed(() => [
   prefixContent.value || insetLabelContent.value ? 'semi-cascader-with-prefix' : undefined,
   suffixContent.value ? 'semi-cascader-with-suffix' : undefined,
 ]);
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 const showClearButton = computed(
   () =>
     props.showClear &&
     (Boolean(state.inputValue) || hasValue.value) &&
     !props.disabled &&
-    (state.isOpen || state.isHovering),
+    (state.isOpen || state.isHovering || focusWithin.value),
 );
 const singleDisplay = useRenderComputed<VNodeChild>(() => {
   const key = [...state.selectedKeys][0];
@@ -635,9 +637,10 @@ function handleClear(event?: MouseEvent | KeyboardEvent): void {
   event?.stopPropagation?.();
   foundation.handleClear();
 }
-function handleClearKeypress(event: KeyboardEvent): void {
-  event.stopPropagation();
-  foundation.handleClearEnterPress(event);
+function handleClearButtonClick(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  handleClear(event);
+  if (restoreFocus) triggerRef.value?.focus({ preventScroll: props.preventScroll });
 }
 function handlePopoverVisibleChange(visible: boolean): void {
   if (visible === state.isOpen) return;
@@ -798,6 +801,8 @@ onBeforeUnmount(() => foundation.destroy());
       @keypress="handleTriggerKeypress"
       @mouseenter="showClear ? foundation.toggleHoverState(true) : undefined"
       @mouseleave="showClear ? foundation.toggleHoverState(false) : undefined"
+      @focusin="handleFocusIn"
+      @focusout="handleFocusOut"
     >
       <div
         v-if="prefixContent != null || insetLabelContent != null"
@@ -906,17 +911,19 @@ onBeforeUnmount(() => foundation.destroy());
       <div v-if="suffixContent != null" class="semi-cascader-suffix" x-semi-prop="suffix">
         <CascaderNodeRenderer :content="suffixContent" />
       </div>
-      <div
+      <button
         v-if="showClearButton"
-        role="button"
-        tabindex="0"
+        type="button"
         aria-label="Clear Cascader value"
-        class="semi-cascader-clearbtn"
-        @click="handleClear"
-        @keypress="handleClearKeypress"
+        class="semi-cascader-clearbtn semi-clear-button"
+        @mousedown.prevent
+        @keydown.enter.stop
+        @keydown.space.stop
+        @keypress.enter.stop
+        @click="handleClearButtonClick"
       >
         <CascaderNodeRenderer :content="clearContent" />
-      </div>
+      </button>
       <div v-else-if="arrowContent != null" class="semi-cascader-arrow" x-semi-prop="arrowIcon">
         <CascaderNodeRenderer :content="arrowContent" />
       </div>

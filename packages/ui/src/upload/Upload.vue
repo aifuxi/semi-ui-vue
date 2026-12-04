@@ -103,6 +103,8 @@ const slots = useSlots();
 const instance = getCurrentInstance();
 const injectedConfig = inject(configContextKey, undefined);
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef');
+const uploadTrigger = useTemplateRef<HTMLDivElement>('uploadTrigger');
+const clearListButton = useTemplateRef<HTMLButtonElement>('clearListButton');
 const replaceInputRef = useTemplateRef<HTMLInputElement>('replaceInputRef');
 const cropperRef = useTemplateRef<CropperMethods>('cropperRef');
 
@@ -384,6 +386,9 @@ const showPictureAdd = computed(() =>
   props.limit === undefined ? true : props.limit > visibleFileList.value.length,
 );
 const showListTitle = computed(() => props.limit !== 1 && visibleFileList.value.length > 0);
+watch(showListTitle, (visible) => {
+  if (!visible && clearListButton.value?.matches(':focus')) uploadTrigger.value?.focus();
+});
 const pictureAddClasses = computed(() => [
   'semi-upload-add',
   'semi-upload-picture-add',
@@ -690,6 +695,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
 <template>
   <div
     v-bind="rootAttrs"
+    tabindex="-1"
     :class="rootClasses"
     :style="rootStyle"
     :x-prompt-pos="props.promptPosition"
@@ -721,6 +727,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
     <template v-if="props.listType !== 'picture'">
       <div
         v-if="props.draggable"
+        ref="uploadTrigger"
         role="button"
         tabindex="0"
         :aria-disabled="props.disabled"
@@ -770,6 +777,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
       </div>
       <div
         v-else
+        ref="uploadTrigger"
         role="button"
         tabindex="0"
         :aria-disabled="props.disabled"
@@ -864,15 +872,16 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
             />
             <template v-else>{{ locale.selectedFiles }}</template>
           </span>
-          <span
+          <button
             v-if="showClear && !props.disabled"
-            role="button"
-            tabindex="0"
-            class="semi-upload-file-list-title-clear"
+            ref="clearListButton"
+            type="button"
+            class="semi-upload-file-list-title-clear semi-clear-button"
+            @mousedown.prevent
             @click="clear"
           >
             {{ locale.clear }}
-          </span>
+          </button>
         </template>
       </div>
       <div class="semi-upload-file-list-main" role="list" aria-label="file list">

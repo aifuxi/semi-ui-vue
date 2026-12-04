@@ -224,7 +224,7 @@ describe('TreeSelect', () => {
     expect(document.body.querySelectorAll('.semi-tree-option')).toHaveLength(4);
   });
 
-  it('clears value with keyboard and preserves disabled tags', async () => {
+  it('clears multiple values via the clear button', async () => {
     const wrapper = mount(TreeSelect, {
       attachTo: document.body,
       props: {
@@ -239,7 +239,7 @@ describe('TreeSelect', () => {
     await open(wrapper);
     await wrapper.get('.semi-tree-select').trigger('mouseenter');
     const clear = wrapper.get('.semi-tree-select-clearbtn');
-    await clear.trigger('keypress', { key: 'Enter' });
+    await clear.trigger('click');
     expect(wrapper.emitted('clear')).toHaveLength(1);
     expect(wrapper.emitted('change')?.at(-1)?.[0]).toEqual([]);
   });

@@ -88,7 +88,7 @@ describe('TimePicker', () => {
 
     order.length = 0;
     await wrapper.get('input').trigger('focus');
-    await wrapper.get('.semi-input-clearbtn').trigger('mousedown');
+    await wrapper.get('.semi-input-clearbtn').trigger('click');
     expect(wrapper.get('input').element.value).toBe('');
     expect(wrapper.emitted('change')?.at(-1)?.[0]).toBeUndefined();
     expect(wrapper.emitted('change')?.at(-1)?.[1]).toBe('');

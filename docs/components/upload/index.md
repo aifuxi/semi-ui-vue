@@ -56,3 +56,5 @@ const upload = useTemplateRef<UploadExposed>('upload');
 - 暴露方法：`insert(files, index?)`、`upload()`、`openFileDialog()`、`clear()`、`remove(file)`。
 
 `showClear`、`showRetry`、`showUploadList`、`showTooltip` 的默认值均为 `true`；显式传入 `false` 不会被缺省值覆盖。完整证据见 [alignment.md](./alignment.md)，React 迁移见 [react-to-vue.md](./react-to-vue.md)。
+
+默认的清空列表和图片移除按钮可用 `Tab` 聚焦，并用 `Enter` 或空格激活。`beforeClear` 和 `beforeRemove` 仍可取消对应操作。

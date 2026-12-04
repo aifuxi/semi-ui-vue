@@ -18,6 +18,7 @@ import {
   type VNodeChild,
 } from 'vue';
 
+import { useFocusWithin } from '../_utils/use-focus-within';
 import InputNodeRenderer from './InputNodeRenderer';
 import type { InputEmits, InputExposed, InputProps, InputSlots, InputValue } from './types';
 
@@ -124,7 +125,15 @@ const prefixContent = computed(() => slotContent('prefix', props.prefix));
 const suffixContent = computed(() => slotContent('suffix', props.suffix));
 const labelContent = computed(() => prefixContent.value || insetLabelContent.value);
 const clearIconContent = computed(() => slotContent('clearIcon', props.clearIcon));
-const allowClear = computed(() => foundation.isAllowClear());
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
+const allowClear = computed(
+  () =>
+    state.value != null &&
+    state.value !== '' &&
+    props.showClear &&
+    (!(props.disabled || props.readonly) || props.showClearIgnoreDisabled) &&
+    (state.isFocus || state.isHovering || focusWithin.value),
+);
 const suffixIsIcon = computed(() => isIconContent(suffixContent.value));
 const inputValue = computed(() =>
   state.value === null || state.value === undefined ? '' : state.value,
@@ -249,6 +258,12 @@ function blur(): void {
   input.value?.blur();
 }
 
+function handleClear(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  foundation.handleClear(event);
+  if (restoreFocus) focus();
+}
+
 function select(): void {
   input.value?.select();
 }
@@ -305,6 +320,8 @@ defineExpose<InputExposed>({
     :style="wrapperStyle"
     @mouseenter="state.isHovering = true"
     @mouseleave="state.isHovering = false"
+    @focusin="handleFocusIn"
+    @focusout="handleFocusOut"
     @click="foundation.handleClick"
   >
     <div
@@ -369,11 +386,18 @@ defineExpose<InputExposed>({
       @compositionend="handleCompositionEnd"
       @compositionupdate="foundation.handleCompositionUpdate"
     />
-    <div v-if="allowClear" :class="`${prefixCls}-clearbtn`" @mousedown="foundation.handleClear">
+    <button
+      v-if="allowClear"
+      type="button"
+      :class="[`${prefixCls}-clearbtn`, 'semi-clear-button']"
+      aria-label="Clear input"
+      @mousedown.prevent
+      @click="handleClear"
+    >
       <slot name="clearIcon"
         ><InputNodeRenderer v-if="clearIconContent" :content="props.clearIcon" /><IconClear v-else
       /></slot>
-    </div>
+    </button>
     <div
       v-if="suffixContent"
       :class="[

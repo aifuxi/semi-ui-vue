@@ -14,6 +14,7 @@ import {
   type VNodeChild,
 } from 'vue';
 
+import { useFocusWithin } from '../_utils/use-focus-within';
 import Input from '../input/Input.vue';
 import type { InputExposed } from '../input/types';
 import TagInputNodeRenderer from './TagInputNodeRenderer';
@@ -45,6 +46,7 @@ const slots = useSlots();
 const instance = getCurrentInstance();
 const root = useTemplateRef<HTMLDivElement>('root');
 const inputComponent = useTemplateRef<InputExposed>('inputComponent');
+const clearButton = useTemplateRef<HTMLButtonElement>('clearButton');
 const inputMirror = useTemplateRef<HTMLSpanElement>('inputMirror');
 const dragIndex = shallowRef<number | null>(null);
 
@@ -67,6 +69,7 @@ const controlledValue = computed(() =>
 const controlledInput = computed(() => hasRawProp('inputValue'));
 const controlledInputValue = computed(() => props.inputValue);
 const input = computed(() => inputComponent.value?.input ?? null);
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 
 const { foundation, state } = useTagInputFoundation({
   controlled,
@@ -93,6 +96,13 @@ const { foundation, state } = useTagInputFoundation({
   props: props as TagInputProps,
   root,
 });
+
+const allowClear = computed(
+  () =>
+    !props.disabled &&
+    Boolean(state.inputValue || state.tagsArray.length) &&
+    (state.hovering || focusWithin.value),
+);
 
 function slotContent(name: keyof Omit<TagInputSlots, 'tag'>, propValue: VNodeChild): VNodeChild {
   return slots[name]?.() ?? propValue;
@@ -206,6 +216,22 @@ function blur(): void {
   foundation.clickOutsideCallBack();
 }
 
+function handleClear(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  foundation.handleClearBtn(event);
+  if (restoreFocus) input.value?.focus({ preventScroll: props.preventScroll });
+}
+
+function handleInputBlur(event: FocusEvent): void {
+  // 在输入框与清空按钮之间移动焦点时，保留尚未添加的标签草稿。
+  if (!clearButton.value || event.relatedTarget !== clearButton.value)
+    foundation.handleInputBlur(event);
+}
+
+function handleClearBlur(event: FocusEvent): void {
+  if (event.relatedTarget !== input.value) foundation.handleInputBlur(event);
+}
+
 watch(
   () => [state.inputValue, state.tagsArray.length, props.size, props.placeholder],
   () => void nextTick(updateInputWidth),
@@ -227,6 +253,8 @@ defineExpose<TagInputExposed>({ blur, focus });
     @click="foundation.handleClick($event)"
     @mouseenter="foundation.handleInputMouseEnter()"
     @mouseleave="foundation.handleInputMouseLeave()"
+    @focusin="handleFocusIn"
+    @focusout="handleFocusOut"
   >
     <div
       v-if="labelContent"
@@ -324,7 +352,7 @@ defineExpose<TagInputExposed>({ blur, focus });
         :size="props.size"
         :style="inputWrapperStyle"
         :value="state.inputValue"
-        @blur="(event) => foundation.handleInputBlur(event)"
+        @blur="handleInputBlur"
         @change="handleInputChange"
         @composition-end="(event) => foundation.handleInputCompositionEnd(event)"
         @composition-start="(event) => foundation.handleInputCompositionStart(event)"
@@ -333,25 +361,26 @@ defineExpose<TagInputExposed>({ blur, focus });
       />
     </div>
 
-    <div
+    <button
       v-if="props.showClear"
+      ref="clearButton"
+      type="button"
       :class="[
         'semi-tagInput-clearBtn',
-        !state.hovering || (!state.inputValue && state.tagsArray.length === 0) || props.disabled
-          ? 'semi-tagInput-clearBtn-invisible'
-          : undefined,
+        'semi-clear-button',
+        !allowClear ? 'semi-tagInput-clearBtn-invisible' : undefined,
       ]"
       aria-label="Clear TagInput value"
-      role="button"
-      tabindex="0"
-      @click="(event) => foundation.handleClearBtn(event)"
-      @keydown="(event) => foundation.handleClearEnterPress(event)"
+      :disabled="!allowClear"
+      @blur="handleClearBlur"
+      @mousedown.prevent
+      @click="handleClear"
     >
       <slot name="clearIcon">
         <TagInputNodeRenderer v-if="clearIconContent" :content="clearIconContent" />
         <IconClear v-else />
       </slot>
-    </div>
+    </button>
 
     <div
       v-if="suffixContent"

@@ -15,6 +15,7 @@ import {
   type CSSProperties,
 } from 'vue';
 
+import { useFocusWithin } from '../_utils/use-focus-within';
 import type { TextAreaEmits, TextAreaExposed, TextAreaProps, TextAreaResizeData } from './types';
 
 defineOptions({ name: 'TextArea', inheritAttrs: false });
@@ -155,7 +156,15 @@ const currentCount = computed(() =>
   value.value ? (props.getValueLength ? props.getValueLength(value.value) : value.value.length) : 0,
 );
 const showCount = computed(() => props.showCounter || props.maxCount !== undefined);
-const allowClear = computed(() => foundation.isAllowClear());
+const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
+const allowClear = computed(
+  () =>
+    Boolean(state.value) &&
+    props.showClear &&
+    !props.disabled &&
+    !props.readonly &&
+    (state.isFocus || state.isHover || focusWithin.value),
+);
 const lines = computed(() => value.value.split('\n'));
 const lineHeight = computed(() => {
   const element = textarea.value;
@@ -247,6 +256,12 @@ function focus(): void {
 
 function blur(): void {
   textarea.value?.blur();
+}
+
+function handleClear(event: MouseEvent): void {
+  const restoreFocus = (event.currentTarget as HTMLElement).matches(':focus');
+  foundation.handleClear(event);
+  if (restoreFocus) focus();
 }
 
 function select(): void {
@@ -405,6 +420,8 @@ defineExpose<TextAreaExposed>({
     :style="attrs.style"
     @mouseenter="foundation.handleMouseEnter"
     @mouseleave="foundation.handleMouseLeave"
+    @focusin="handleFocusIn"
+    @focusout="handleFocusOut"
     @click="foundation.handleClick"
   >
     <div
@@ -492,13 +509,21 @@ defineExpose<TextAreaExposed>({
       @compositionend="handleCompositionEnd"
       @compositionupdate="foundation.handleCompositionUpdate"
     />
-    <div
+    <button
       v-if="props.showClear"
-      :class="[`${prefixCls}-clearbtn`, !allowClear ? `${prefixCls}-clearbtn-hidden` : undefined]"
-      @click="foundation.handleClear"
+      type="button"
+      :class="[
+        `${prefixCls}-clearbtn`,
+        'semi-clear-button',
+        !allowClear ? `${prefixCls}-clearbtn-hidden` : undefined,
+      ]"
+      aria-label="Clear input"
+      :disabled="!allowClear"
+      @mousedown.prevent
+      @click="handleClear"
     >
       <IconClear />
-    </div>
+    </button>
     <div
       v-if="showCount"
       :class="[

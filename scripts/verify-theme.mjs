@@ -23,6 +23,7 @@ function vendorImport(relativePath) {
 
 const collapseFocusImport = './internal/collapse-focus';
 const formFieldOverflowImport = './internal/form-field-overflow';
+const clearButtonImport = './internal/clear-button';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
@@ -59,6 +60,7 @@ expectedImports.push(
   vendorImport('semi-foundation/input/textarea.scss'),
   collapseFocusImport,
   formFieldOverflowImport,
+  clearButtonImport,
 );
 
 const entrySource = await readFile(themeSource('index.scss'), 'utf8');
@@ -107,9 +109,10 @@ const expectedBaseImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
   vendorImport('semi-theme-default/scss/animation.scss'),
+  clearButtonImport,
 ];
 if (JSON.stringify(baseImports) !== JSON.stringify(expectedBaseImports)) {
-  throw new Error('基础主题入口必须只编译一次 tokens、global 与 animation');
+  throw new Error('基础主题入口必须只编译一次 tokens、global、animation 与清空控件样式');
 }
 
 const expectedAnchorImports = [
