@@ -152,11 +152,14 @@ for (const closeAction of ['escape', 'select'] as const) {
       content: '.semi-tooltip-animation-hide { animation-duration: 10s !important; }',
     });
     const trigger = page.locator('[data-parity-target="select-basic"]');
-    await trigger.click();
+    await trigger.press('ArrowDown');
     const listId = await trigger.getAttribute('aria-controls');
     expect(listId).toBeTruthy();
     const list = page.locator(`[id="${listId}"]`);
-    const option = list.getByRole('option', { name: 'tick 轻颜相机', exact: true });
+    await expect(
+      list.getByRole('option', { name: '抖音', exact: true, selected: true }),
+    ).toBeVisible();
+    const option = list.getByRole('option', { name: '轻颜相机', exact: true, selected: false });
     const box = await option.boundingBox();
     expect(box).not.toBeNull();
     const point = { x: box!.x + box!.width / 2, y: box!.y + box!.height / 2 };

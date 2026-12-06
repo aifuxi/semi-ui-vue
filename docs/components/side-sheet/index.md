@@ -82,6 +82,8 @@ const visible = ref(true);
 
 ## 原生关闭按钮尺寸
 
+关闭按钮的读屏名称使用当前语言的 `locale.Modal.close`，简体中文默认为「关闭」。自定义 `closeIcon` 时仍使用该按钮名称。
+
 `closeButtonSize` 是 Vue 扩展属性，类型为 `ButtonSize`（`'small' | 'default' | 'large'`），默认 `'small'`，默认主题下分别为 24、32、40px 方形按钮。按钮档位与弹层 `size`、图形尺寸独立；现有 `closeIcon` prop/slot 继续控制图形，默认图形为 16px。
 
 ```vue

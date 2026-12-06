@@ -25,6 +25,7 @@ import {
 
 import { Button } from '../button';
 import { semiGlobal } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Resizable } from '../resizable';
 import { useRenderComputed } from '../_utils';
 import SidebarNodeRenderer from './SidebarNodeRenderer';
@@ -36,6 +37,7 @@ import type {
 } from './types';
 
 defineOptions({ name: 'SidebarContainer', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<SidebarContainerProps>();
 const emit = defineEmits<SidebarContainerEmits>();
 defineSlots<SidebarContainerSlots>();
@@ -245,10 +247,10 @@ defineExpose<SidebarContainerExposed>({ getContainerElement: () => container.val
           theme="borderless"
           type="tertiary"
           size="small"
-          aria-label="close"
+          :aria-label="actionLabels.sidebarClose"
           @click="handleClose"
         >
-          <template #icon><IconClose /></template>
+          <template #icon><IconClose aria-hidden="true" /></template>
         </Button>
       </div>
       <div class="semi-sidebar-container-content"><slot /></div>
@@ -273,10 +275,10 @@ defineExpose<SidebarContainerExposed>({ getContainerElement: () => container.val
         theme="borderless"
         type="tertiary"
         size="small"
-        aria-label="close"
+        :aria-label="actionLabels.sidebarClose"
         @click="handleClose"
       >
-        <template #icon><IconClose /></template>
+        <template #icon><IconClose aria-hidden="true" /></template>
       </Button>
     </div>
     <div class="semi-sidebar-container-content"><slot /></div>

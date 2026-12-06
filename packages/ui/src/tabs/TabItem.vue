@@ -3,10 +3,12 @@ import { IconClose } from '@aifuxi/semi-icons-vue';
 import { computed, useAttrs, useSlots } from 'vue';
 
 import { useRenderComputed } from '../_utils';
+import { useActionLabels } from '../locale/use-action-labels';
 import TabsNodeRenderer from './TabsNodeRenderer';
 import type { TabItemEmits, TabItemProps, TabItemSlots } from './types';
 
 defineOptions({ name: 'TabItem', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = withDefaults(defineProps<TabItemProps>(), {
   closable: false,
   disabled: false,
@@ -76,7 +78,7 @@ function handleClose(event: MouseEvent): void {
     <TabsNodeRenderer :content="tabContent" />
     <IconClose
       v-if="closable"
-      aria-label="Close"
+      :aria-label="actionLabels.close"
       class="semi-tabs-tab-icon-close"
       role="button"
       @click="handleClose"

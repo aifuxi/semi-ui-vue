@@ -26,6 +26,7 @@ import {
 
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
 import { Input, type InputExposed } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Popover } from '../popover';
 import { useRenderComputed } from '../_utils';
 import DatePickerNodeRenderer from './DatePickerNodeRenderer';
@@ -121,6 +122,7 @@ const DEFAULT_EN_US_LOCALE: Readonly<DatePickerLocale> = Object.freeze({
 });
 
 defineOptions({ name: 'DatePicker', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<DatePickerProps>();
 const emit = defineEmits<DatePickerEmits>();
 defineSlots<DatePickerSlots>();
@@ -742,7 +744,7 @@ watch(
           <button
             v-if="runtimeProps.showClear && (rangeText[0] || rangeText[1]) && !inputDisabled"
             type="button"
-            aria-label="Clear range input value"
+            :aria-label="actionLabels.clear"
             class="semi-datepicker-range-input-clearbtn semi-clear-button"
             @mousedown.prevent.stop
             @click.stop="handleRangeClear"

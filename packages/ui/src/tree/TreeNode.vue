@@ -7,6 +7,7 @@ import {
   isVNode,
   onBeforeUnmount,
   shallowRef,
+  useId,
   type VNodeChild,
 } from 'vue';
 import { IconFile, IconFolder, IconFolderOpen, IconTreeTriangleDown } from '@aifuxi/semi-icons-vue';
@@ -95,6 +96,7 @@ const props = withDefaults(defineProps<InternalTreeNodeProps>(), {
   treeDisabled: false,
 });
 const rootRef = shallowRef<HTMLElement | null>(null);
+const labelId = useId();
 const lastSelectAt = shallowRef(0);
 
 function setRootRef(element: unknown): void {
@@ -361,6 +363,7 @@ onBeforeUnmount(() => {
     :aria-checked="checked"
     :aria-disabled="disabled"
     :aria-expanded="expanded"
+    :aria-labelledby="labelId"
     :aria-level="level + 1"
     :aria-posinset="Number(String(nodePayload.pos ?? '').split('-')[level + 1] ?? 0) + 1"
     :aria-selected="selected"
@@ -409,7 +412,9 @@ onBeforeUnmount(() => {
         />
       </div>
       <TreeNodeRenderer :content="itemIcon" />
-      <span class="semi-tree-option-label-text"><TreeNodeRenderer :content="realLabel" /></span>
+      <span :id="labelId" class="semi-tree-option-label-text">
+        <TreeNodeRenderer :content="realLabel" />
+      </span>
     </span>
   </li>
 </template>

@@ -32,6 +32,7 @@ import {
 
 import { configContextKey, type ConfigContextValue } from '../config-provider';
 import { Input, type InputExposed } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Popover } from '../popover';
 import { Tag } from '../tag';
 import { TagInput, type TagInputExposed } from '../tag-input';
@@ -55,6 +56,7 @@ import type {
 type NormalizedPanelNode = Exclude<VNodeChild, boolean | void>;
 
 defineOptions({ name: 'Cascader', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = withDefaults(defineProps<CascaderProps>(), {
   ariaLabel: 'Cascader',
   autoAdjustOverflow: true,
@@ -914,7 +916,7 @@ onBeforeUnmount(() => foundation.destroy());
       <button
         v-if="showClearButton"
         type="button"
-        aria-label="Clear Cascader value"
+        :aria-label="actionLabels.clear"
         class="semi-cascader-clearbtn semi-clear-button"
         @mousedown.prevent
         @keydown.enter.stop

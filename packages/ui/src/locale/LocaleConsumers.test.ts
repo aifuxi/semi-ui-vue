@@ -1,15 +1,59 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { h, nextTick, shallowRef } from 'vue';
+import { ConfigProvider, type SemiLocale } from '../config-provider';
+import { Form } from '../form';
 import { Pagination } from '../pagination';
+import { SideSheet } from '../side-sheet';
 import { Table } from '../table';
 import { LocaleProvider } from './index';
 import enGB from './source/en_GB';
 import jaJP from './source/ja_JP';
+import zhCN from './source/zh_CN';
+import zhTW from './source/zh_TW';
 
 const pagination = () => h(Pagination, { total: 100, showTotal: true, showSizeChanger: true });
 
 describe('Locale 文档消费者', () => {
+  it('表单密码与侧栏关闭名称随语言切换，并接受 ConfigProvider 覆盖', async () => {
+    const language = shallowRef<Readonly<SemiLocale>>(zhCN);
+    const configLocale = { ...enGB, Input: { showPassword: 'Reveal password' } };
+    const wrapper = mount(
+      () =>
+        h(LocaleProvider, { locale: language.value }, () => [
+          h(Form, null, () => h(Form.Input, { field: 'password', mode: 'password' })),
+          h(SideSheet, { visible: true, motion: false, mask: false }, () => '历史记录'),
+          h(ConfigProvider, { locale: configLocale }, () =>
+            h(Form, null, () => h(Form.Input, { field: 'password', mode: 'password' })),
+          ),
+        ]),
+      { attachTo: document.body },
+    );
+    try {
+      const [password, overridden] = wrapper.findAll('.semi-input-modebtn');
+      const close = document.querySelector('.semi-sidesheet-close');
+      expect(close?.getAttribute('aria-label')).toBe('关闭');
+      expect(password?.attributes('aria-label')).toBe('显示密码');
+      await password?.trigger('keypress', { key: 'Enter' });
+      expect(password?.attributes('aria-label')).toBe('隐藏密码');
+
+      language.value = zhTW;
+      await nextTick();
+      expect(close?.getAttribute('aria-label')).toBe('關閉');
+      expect(password?.attributes('aria-label')).toBe('隱藏密碼');
+
+      language.value = enGB;
+      await nextTick();
+      expect(close?.getAttribute('aria-label')).toBe('Close');
+      expect(password?.attributes('aria-label')).toBe('Hide password');
+      expect(overridden?.attributes('aria-label')).toBe('Reveal password');
+      await overridden?.trigger('click');
+      expect(overridden?.attributes('aria-label')).toBe('Hide password');
+    } finally {
+      wrapper.unmount();
+    }
+  });
+
   it('Pagination 响应 LocaleProvider 切换并隔离嵌套 Provider', async () => {
     const language = shallowRef(enGB);
     const wrapper = mount(() =>

@@ -99,6 +99,7 @@ export interface JsonViewerExposed {
 
 export interface JsonViewerLocale {
   search: string;
+  closeSearch?: string;
   replace: string;
   replaceAll: string;
 }

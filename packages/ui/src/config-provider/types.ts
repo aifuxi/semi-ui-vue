@@ -45,6 +45,7 @@ export interface SemiLocale {
   Typography?: TypographyLocale;
   Pagination?: PaginationLocale;
   Image?: ImageLocale;
+  Input?: { showPassword?: string; hidePassword?: string };
   List?: ListLocale;
   Modal?: ModalLocale;
   Navigation?: NavigationLocale;

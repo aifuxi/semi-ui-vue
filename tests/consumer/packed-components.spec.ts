@@ -53,7 +53,7 @@ test('真实 tarball 支持组件交互、Prism 高亮与 JsonViewer Worker 搜�
       await page.getByRole('textbox', { name: '替换', exact: true }).fill('Packed worker');
       await page.getByRole('button', { name: '替换', exact: true }).click();
       await expect(page.locator('.lines-content')).toContainText('Packed worker');
-      await page.getByRole('button', { name: 'Close search', exact: true }).click();
+      await page.getByRole('button', { name: '关闭查找', exact: true }).click();
       await expect(page.getByRole('textbox', { name: '查找', exact: true })).toHaveCount(0);
       expect(workerUrls.length).toBeGreaterThan(0);
       expect(workerUrls.every((url) => url.startsWith('blob:' + origin + '/'))).toBe(true);

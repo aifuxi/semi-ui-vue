@@ -21,12 +21,14 @@ import {
 
 import Button from '../button/Button.vue';
 import { configContextKey, type ConfigDirection } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 
 import ToastIconRenderer from './ToastIconRenderer';
 import ToastNodeRenderer from './ToastNodeRenderer';
 import type { ToastEntry, ToastId, ToastType } from './types';
 
 defineOptions({ name: 'ToastNotice' });
+const actionLabels = useActionLabels();
 const props = defineProps<{
   animationClass?: string | undefined;
   entry: ToastEntry;
@@ -147,8 +149,14 @@ onBeforeUnmount(() => foundation.destroy());
           <ToastNodeRenderer :content="props.entry.content" />
         </span>
         <div v-if="props.entry.showClose" class="semi-toast-close-button">
-          <Button size="small" theme="borderless" type="tertiary" @click="close">
-            <template #icon><IconClose x-semi-prop="icon" /></template>
+          <Button
+            :aria-label="actionLabels.close"
+            size="small"
+            theme="borderless"
+            type="tertiary"
+            @click="close"
+          >
+            <template #icon><IconClose aria-hidden="true" x-semi-prop="icon" /></template>
           </Button>
         </div>
       </div>
@@ -177,8 +185,14 @@ onBeforeUnmount(() => foundation.destroy());
         <ToastNodeRenderer :content="props.entry.content" />
       </span>
       <div v-if="props.entry.showClose" class="semi-toast-close-button">
-        <Button size="small" theme="borderless" type="tertiary" @click="close">
-          <template #icon><IconClose x-semi-prop="icon" /></template>
+        <Button
+          :aria-label="actionLabels.close"
+          size="small"
+          theme="borderless"
+          type="tertiary"
+          @click="close"
+        >
+          <template #icon><IconClose aria-hidden="true" x-semi-prop="icon" /></template>
         </Button>
       </div>
     </div>

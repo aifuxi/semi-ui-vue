@@ -35,6 +35,8 @@ const value = ref('semi.design');
 
 ## 密码、附加项与插槽
 
+`Input` 和 `Form.Input` 的密码显隐按钮会随语言和当前状态读作「显示密码」或「隐藏密码」。支持简体中文、繁体中文和英文。其他语言默认使用英文，可通过 `ConfigProvider` 或 `LocaleProvider` 的 `locale.Input.showPassword` 和 `locale.Input.hidePassword` 提供译文。
+
 ```vue
 <Input mode="password" default-value="123456" />
 <Input addon-before="http://" addon-after=".com" default-value="semi" />

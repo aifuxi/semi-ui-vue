@@ -51,6 +51,7 @@ function mousedown(event: MouseEvent): void {
     role="menuitem"
     tabindex="-1"
     :aria-disabled="disabled"
+    :aria-current="realShowTick && active ? 'true' : undefined"
     :class="[
       'semi-dropdown-item',
       disabled ? 'semi-dropdown-item-disabled' : undefined,
@@ -68,7 +69,11 @@ function mousedown(event: MouseEvent): void {
     @contextmenu="mouseEvent('contextmenu', $event)"
     @keydown="emit('keydown', $event)"
   >
-    <IconTick v-if="realShowTick" :style="active ? undefined : { color: 'transparent' }" />
+    <IconTick
+      v-if="realShowTick"
+      aria-hidden="true"
+      :style="active ? undefined : { color: 'transparent' }"
+    />
     <div v-if="$slots.icon || icon" class="semi-dropdown-item-icon">
       <slot name="icon"><DropdownNodeRenderer :content="icon" /></slot>
     </div>

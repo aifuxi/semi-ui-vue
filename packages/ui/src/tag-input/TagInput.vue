@@ -17,6 +17,7 @@ import {
 import { useFocusWithin } from '../_utils/use-focus-within';
 import Input from '../input/Input.vue';
 import type { InputExposed } from '../input/types';
+import { useActionLabels } from '../locale/use-action-labels';
 import TagInputNodeRenderer from './TagInputNodeRenderer';
 import TagInputRestPopover from './TagInputRestPopover.vue';
 import TagInputTag from './TagInputTag.vue';
@@ -24,6 +25,7 @@ import type { TagInputEmits, TagInputExposed, TagInputProps, TagInputSlots } fro
 import { useTagInputFoundation } from './use-tag-input-foundation';
 
 defineOptions({ name: 'TagInput', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = withDefaults(defineProps<TagInputProps>(), {
   addOnBlur: false,
   allowDuplicates: true,
@@ -370,7 +372,7 @@ defineExpose<TagInputExposed>({ blur, focus });
         'semi-clear-button',
         !allowClear ? 'semi-tagInput-clearBtn-invisible' : undefined,
       ]"
-      aria-label="Clear TagInput value"
+      :aria-label="actionLabels.clear"
       :disabled="!allowClear"
       @blur="handleClearBlur"
       @mousedown.prevent

@@ -4,6 +4,7 @@ import { IconClose } from '@aifuxi/semi-icons-vue';
 
 import { Button } from '../button';
 import type { ButtonSize } from '../button';
+import { useActionLabels } from '../locale/use-action-labels';
 import SideSheetNodeRenderer from './SideSheetNodeRenderer';
 import type { SideSheetCancelEvent, SideSheetPlacement, SideSheetSize } from './types';
 
@@ -36,6 +37,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const actionLabels = useActionLabels();
 const emit = defineEmits<{
   animationEnd: [event: AnimationEvent];
   close: [event: SideSheetCancelEvent];
@@ -112,11 +114,12 @@ function handleMaskClick(event: MouseEvent): void {
             type="tertiary"
             theme="borderless"
             :size="props.closeButtonSize"
+            :aria-label="actionLabels.close"
             @click="emit('close', $event)"
           >
             <template #icon>
               <SideSheetNodeRenderer v-if="hasCustomCloseIcon" :content="props.closeIcon" />
-              <IconClose v-else />
+              <IconClose v-else aria-hidden="true" />
             </template>
           </Button>
         </div>

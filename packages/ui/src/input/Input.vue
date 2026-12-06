@@ -19,6 +19,7 @@ import {
 } from 'vue';
 
 import { useFocusWithin } from '../_utils/use-focus-within';
+import { useActionLabels } from '../locale/use-action-labels';
 import InputNodeRenderer from './InputNodeRenderer';
 import type { InputEmits, InputExposed, InputProps, InputSlots, InputValue } from './types';
 
@@ -43,6 +44,7 @@ const props = withDefaults(defineProps<InputProps>(), {
 });
 const emit = defineEmits<InputEmits>();
 defineSlots<InputSlots>();
+const actionLabels = useActionLabels();
 
 interface InputState {
   value: InputValue | undefined;
@@ -390,7 +392,7 @@ defineExpose<InputExposed>({
       v-if="allowClear"
       type="button"
       :class="[`${prefixCls}-clearbtn`, 'semi-clear-button']"
-      aria-label="Clear input"
+      :aria-label="actionLabels.clear"
       @mousedown.prevent
       @click="handleClear"
     >
@@ -416,15 +418,15 @@ defineExpose<InputExposed>({
       v-if="props.mode === 'password' && !props.disabled"
       role="button"
       tabindex="0"
-      :aria-label="state.eyeClosed ? 'Show password' : 'Hidden password'"
+      :aria-label="state.eyeClosed ? actionLabels.showPassword : actionLabels.hidePassword"
       :class="`${prefixCls}-modebtn`"
       @click="foundation.handleClickEye"
       @mousedown="foundation.handleMouseDown"
       @mouseup="foundation.handleMouseUp"
       @keypress="foundation.handleModeEnterPress"
     >
-      <IconEyeClosedSolid v-if="state.eyeClosed" />
-      <IconEyeOpened v-else />
+      <IconEyeClosedSolid v-if="state.eyeClosed" aria-hidden="true" />
+      <IconEyeOpened v-else aria-hidden="true" />
     </div>
     <div
       v-if="addonAfterContent"

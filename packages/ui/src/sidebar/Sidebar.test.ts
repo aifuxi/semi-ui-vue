@@ -50,7 +50,7 @@ describe('Sidebar', () => {
         });
         expect(wrapper.find('.semi-resizable-resizable').exists()).toBe(value !== false);
         expect(wrapper.find('.semi-sidebar-animation-content_show').exists()).toBe(value !== false);
-        const close = wrapper.find('button[aria-label="close"]');
+        const close = wrapper.find('button[aria-label="关闭"]');
         expect(close.exists()).toBe(value !== false);
         if (close.exists()) {
           await close.trigger('click');

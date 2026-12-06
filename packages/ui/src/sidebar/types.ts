@@ -9,6 +9,7 @@ export type SidebarMode = 'main' | 'code' | 'file' | (string & {});
 export type SidebarActiveKey = string | string[];
 
 export interface SidebarLocale {
+  close?: string;
   mcpConfigure?: string;
   annotationTitle?: string;
   searchPlaceholder?: string;

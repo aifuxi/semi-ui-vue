@@ -247,7 +247,7 @@ describe('TagInput', () => {
     await nextTick();
     expect(document.activeElement).toBe(wrapper.get('input').element);
     await wrapper.trigger('mouseenter');
-    await wrapper.get('[aria-label="Clear TagInput value"]').trigger('click');
+    await wrapper.get('[aria-label="清空"]').trigger('click');
     expect(wrapper.emitted('change')?.at(-1)).toEqual([[]]);
     expect(wrapper.emitted('inputChange')?.at(-1)?.[0]).toBe('');
     const exposed = wrapper.vm as unknown as { blur(): void; focus(): void };

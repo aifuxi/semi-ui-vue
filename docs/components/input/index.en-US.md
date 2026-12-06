@@ -33,6 +33,8 @@ const value = ref('semi.design');
 
 ## Password, addons, and slots
 
+The password toggle in `Input` and `Form.Input` announces “Show password” or “Hide password” according to its current state. Labels are available in Simplified Chinese, Traditional Chinese, and English. Other locales fall back to English and can provide translations through `locale.Input.showPassword` and `locale.Input.hidePassword` on `ConfigProvider` or `LocaleProvider`.
+
 ```vue
 <Input mode="password" default-value="123456" />
 <Input addon-before="http://" addon-after=".com" default-value="semi" />
