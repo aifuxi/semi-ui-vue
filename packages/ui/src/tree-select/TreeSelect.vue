@@ -33,6 +33,7 @@ import {
 
 import { configContextKey, type ConfigContextValue } from '../config-provider';
 import { Input, type InputExposed } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Popover } from '../popover';
 import { Tag, TagGroup } from '../tag';
 import { TagInput, type TagInputExposed } from '../tag-input';
@@ -53,6 +54,7 @@ import type {
 } from './types';
 
 defineOptions({ name: 'TreeSelect', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = withDefaults(defineProps<TreeSelectProps>(), {
   autoAdjustOverflow: true,
   autoExpandParent: false,
@@ -1008,7 +1010,7 @@ onBeforeUnmount(() => foundation.destroy());
       <button
         v-if="showClearButton"
         type="button"
-        aria-label="Clear TreeSelect value"
+        :aria-label="actionLabels.clear"
         class="semi-tree-select-clearbtn semi-clear-button"
         @mousedown.prevent
         @keydown.enter.stop

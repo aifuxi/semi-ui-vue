@@ -59,7 +59,10 @@ test('SideSheet 关闭、重开、computed style 与几何契约一致', async (
   await Promise.all(
     pages.map((page) => expect(page.locator('.semi-sidesheet-close')).toHaveCount(1)),
   );
-  await Promise.all(pages.map((page) => page.locator('.semi-sidesheet-close').click()));
+  await Promise.all([
+    pair.react.page.locator('.semi-sidesheet-close').click(),
+    pair.vue.page.getByRole('button', { name: '关闭', exact: true }).press('Enter'),
+  ]);
   await Promise.all(
     pages.map((page) =>
       expect(page.locator('[data-parity-target="side-sheet-basic"]')).toHaveCount(0),

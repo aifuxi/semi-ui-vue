@@ -11,9 +11,11 @@ import { nextTick, shallowRef, useTemplateRef } from 'vue';
 
 import { Button, ButtonGroup } from '../button';
 import { Input } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import type { JsonViewerLocale, JsonViewerSearchOptions } from './types';
 
 defineOptions({ name: 'JsonViewerSearchControls', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<{
   locale: JsonViewerLocale;
   options: JsonViewerSearchOptions;
@@ -105,13 +107,13 @@ function toggleOption(key: keyof JsonViewerSearchOptions): void {
         </Button>
       </ButtonGroup>
       <Button
-        aria-label="Close search"
+        :aria-label="actionLabels.closeSearch"
         size="small"
         theme="borderless"
         type="tertiary"
         @click="emit('close')"
       >
-        <template #icon><IconClose /></template>
+        <template #icon><IconClose aria-hidden="true" /></template>
       </Button>
     </div>
     <div :class="`${prefixCls}-replace-bar`">

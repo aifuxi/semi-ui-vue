@@ -146,7 +146,7 @@ describe('Toast', () => {
     document.body.addEventListener('click', parentClick);
     Toast.info({ content: 'Close me', duration: 0, motion: false, onClose });
     const button = document.querySelector<HTMLButtonElement>('.semi-toast-close-button button');
-    expect(button?.getAttribute('aria-label')).toBeNull();
+    expect(button?.getAttribute('aria-label')).toBe('关闭');
     button?.click();
     await nextTick();
 

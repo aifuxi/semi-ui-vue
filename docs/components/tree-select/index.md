@@ -83,4 +83,6 @@ const treeData: TreeNodeData[] = [
 
 ## 无障碍、主题与 SSR
 
+默认树节点的读屏名称取自节点标签。是否展开和选中由树节点自身表达，展开按钮保留独立的操作名称。
+
 触发器使用 `role=combobox`，树列表和节点复用 Tree 的 `role=tree/treeitem`、键盘与焦点行为。light/dark、RTL 及搜索/空态文案来自主题和 ConfigProvider Locale。根入口与 `@aifuxi/semi-ui-vue/tree-select` 子路径均支持 SSR-safe import。

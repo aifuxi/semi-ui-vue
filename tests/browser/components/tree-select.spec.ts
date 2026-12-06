@@ -59,6 +59,14 @@ test('TreeSelect React/Vue DOM、样式、几何、ARIA、搜索与选择行为�
   for (const target of assertScenarioComparable('tree-select').targets) {
     await test.step(target.id, () => expectComparableTarget(pair, 'tree-select', target.id));
   }
+  const china = pair.vue.page.getByRole('treeitem', {
+    name: '中国',
+    exact: true,
+    selected: true,
+    expanded: true,
+  });
+  await expect(china).toBeVisible();
+  await expect(china.getByRole('button')).toBeVisible();
   for (const page of [pair.react.page, pair.vue.page]) {
     const trigger = page.locator('[data-parity-target="tree-select-root"]');
     await expect(trigger).toHaveAttribute('role', 'combobox');

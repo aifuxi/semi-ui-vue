@@ -119,12 +119,14 @@ function icon(type: 'child' | 'tick' | 'loading' | 'empty', left = false): VNode
     return (
       props.expandIcon ??
       h(IconChevronRight, {
+        'aria-hidden': 'true',
         class: `semi-cascader-option-icon semi-cascader-option-icon-expand${base}`,
       })
     );
   }
   if (type === 'tick') {
     return h(IconTick, {
+      'aria-hidden': 'true',
       class: `semi-cascader-option-icon semi-cascader-option-icon-active${base}`,
     });
   }
@@ -303,6 +305,7 @@ function handleVirtualScroll(event: Event): void {
         :id="`cascaderItem-${item.key}`"
         :key="item.key"
         role="menuitem"
+        :aria-current="!multiple && selectedKeys.has(item.key) ? 'true' : undefined"
         :aria-disabled="Boolean(item.data.disabled)"
         :aria-expanded="activeKeys.has(item.key)"
         :aria-haspopup="Boolean(item.children?.length || (loadData && !item.data.isLeaf))"

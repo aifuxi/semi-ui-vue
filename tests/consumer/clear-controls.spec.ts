@@ -27,7 +27,7 @@ for (const { name, trigger, empty, clears } of clearControls) {
       await page.goto(`${packedConsumer.url}?clear-control=${name}`);
       const field = page.getByTestId('clear-field');
       const input = field.locator(trigger);
-      const clear = field.getByRole('button', { name: /^(clear|清空)/i });
+      const clear = field.getByRole('button', { name: '清空', exact: true });
       const search = page.getByRole('button', { name: '搜索' });
       await input.focus();
       await page.keyboard.press('Tab');
@@ -79,7 +79,7 @@ test('TagInput 从输入框移到清空按钮时不会提前添加草稿', async
   const field = page.getByTestId('clear-field');
   await field.locator('input').fill('草稿');
   await page.keyboard.press('Tab');
-  await expect(field.getByRole('button', { name: 'Clear TagInput value' })).toBeFocused();
+  await expect(field.getByRole('button', { name: '清空', exact: true })).toBeFocused();
   await expect(page.getByTestId('clear-value')).toHaveText('["待清空"]');
   await page.keyboard.press('Space');
   await expect(field.locator('input')).toHaveValue('');

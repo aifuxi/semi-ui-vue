@@ -130,9 +130,10 @@ describe('Input', () => {
     const input = wrapper.get('input');
     const button = wrapper.get('[role="button"]');
     expect(input.attributes('type')).toBe('password');
-    expect(button.attributes('aria-label')).toBe('Show password');
+    expect(button.attributes('aria-label')).toBe('显示密码');
     await button.trigger('keypress', { key: 'Enter' });
     expect(input.attributes('type')).toBe('text');
+    expect(button.attributes('aria-label')).toBe('隐藏密码');
     expect(document.activeElement).toBe(input.element);
     await button.trigger('keypress', { key: ' ' });
     expect(input.attributes('type')).toBe('password');

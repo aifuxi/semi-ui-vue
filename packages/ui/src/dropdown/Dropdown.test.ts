@@ -350,7 +350,9 @@ describe('Dropdown', () => {
     expect(items[0]?.classList).toContain('semi-dropdown-item-primary');
     expect(items[0]?.classList).toContain('semi-dropdown-item-active');
     expect(items[0]?.querySelector('.array-icon')).not.toBeNull();
-    expect(items[0]?.querySelector('.semi-icon-tick')).not.toBeNull();
+    expect(items[0]?.getAttribute('aria-current')).toBe('true');
+    expect(items[0]?.querySelector('.semi-icon-tick')?.getAttribute('aria-hidden')).toBe('true');
+    expect(items[1]?.querySelector('.semi-icon-tick')?.getAttribute('aria-hidden')).toBe('true');
     expect(items[1]?.getAttribute('aria-disabled')).toBe('true');
     items[0]?.click();
     items[1]?.click();

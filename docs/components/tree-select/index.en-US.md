@@ -75,4 +75,6 @@ Events: `change`, `select`, `search`, `expand`, `load`, `clear`, `focus`, `blur`
 
 ## Accessibility, theme, and SSR
 
+The default tree item takes its accessible name from its label. The tree item conveys expanded and selected states, and the expand button keeps its own action name.
+
 The trigger uses `role=combobox`; the list and nodes reuse Tree's `role=tree/treeitem`, keyboard, and focus behavior. Light/dark, RTL, and search/empty messages follow the theme and ConfigProvider locale. Root and `@aifuxi/semi-ui-vue/tree-select` imports are SSR-safe.

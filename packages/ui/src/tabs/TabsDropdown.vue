@@ -48,6 +48,7 @@ function select(item: PlainTab, event: MouseEvent): void {
             <li
               v-for="item in items"
               :key="item.itemKey"
+              :aria-current="item.itemKey === activeKey ? 'true' : undefined"
               :aria-disabled="item.disabled ? 'true' : 'false'"
               :class="[
                 'semi-dropdown-item',
@@ -60,6 +61,7 @@ function select(item: PlainTab, event: MouseEvent): void {
               @click="select(item, $event)"
             >
               <IconTick
+                aria-hidden="true"
                 :style="item.itemKey === activeKey ? undefined : { color: 'transparent' }"
               />
               <div v-if="item.icon" class="semi-dropdown-item-icon">

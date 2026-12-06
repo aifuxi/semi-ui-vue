@@ -15,6 +15,7 @@ import {
 
 import { useFocusWithin } from '../_utils/use-focus-within';
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import Tooltip from '../tooltip/Tooltip.vue';
 import AutoCompleteNodeRenderer from './AutoCompleteNodeRenderer';
 import AutoCompleteOption from './AutoCompleteOption.vue';
@@ -32,6 +33,7 @@ import {
 } from './use-auto-complete-foundation';
 
 defineOptions({ name: 'AutoComplete', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<AutoCompleteProps>();
 const emit = defineEmits<AutoCompleteEmits>();
 defineSlots<AutoCompleteSlots>();
@@ -394,7 +396,7 @@ defineExpose<AutoCompleteExposed>({ close, focus, open, search });
           v-if="showClearButton"
           type="button"
           class="semi-input-clearbtn semi-clear-button"
-          aria-label="Clear input"
+          :aria-label="actionLabels.clear"
           @mousedown.prevent
           @keydown.enter.stop
           @keydown.space.stop

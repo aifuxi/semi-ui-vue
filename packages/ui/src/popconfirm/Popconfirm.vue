@@ -23,6 +23,7 @@ import {
 
 import Button from '../button/Button.vue';
 import { configContextKey, DEFAULT_CONFIG_LOCALE, semiGlobal } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Popover, type PopoverExposed, type PopoverProps } from '../popover';
 
 import { useRenderComputed } from '../_utils';
@@ -37,6 +38,7 @@ import type {
 } from './types';
 
 defineOptions({ name: 'Popconfirm', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<PopconfirmProps>();
 const emit = defineEmits<PopconfirmEmits>();
 defineSlots<PopconfirmSlots>();
@@ -317,12 +319,13 @@ onBeforeUnmount(() => foundation.destroy());
             <Button
               v-if="showCloseIcon"
               :class="`${prefixCls}-btn-close`"
+              :aria-label="actionLabels.close"
               size="small"
               theme="borderless"
               :type="resolveProp('cancelType', 'tertiary')"
               @click="handleCancel"
             >
-              <template #icon><IconClose /></template>
+              <template #icon><IconClose aria-hidden="true" /></template>
             </Button>
           </div>
           <div v-if="showContent" :class="bodyClasses" x-semi-prop="content">

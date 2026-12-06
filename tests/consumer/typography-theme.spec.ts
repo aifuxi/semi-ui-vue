@@ -119,8 +119,7 @@ for (const mode of ['light', 'dark'] as const) {
     // 专项页面只有一个 Select；其实际 combobox 名称由已选标签决定。
     await page.getByRole('combobox').click();
     // Select 经同一个 Tooltip/Popover 边界挂载，选项必须消费触发源主题。
-    // 固定 Select 的勾选图标带有 tick 名称，选项名称以实际标签结尾。
-    const option = page.getByRole('option', { name: /主题选项 Second$/ });
+    const option = page.getByRole('option', { name: '主题选项 Second', exact: true });
     await expect(option).toBeVisible();
     await expect(option).toHaveCSS('font-size', '20px');
     // 保持下拉框打开，仅更新主题变量，排除重新打开恰好带入新主题的路径。

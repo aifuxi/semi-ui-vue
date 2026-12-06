@@ -62,7 +62,7 @@ for (const theme of ['light', 'dark']) {
           );
           await root.locator('.semi-image-preview-next').click();
           await expect(root.locator('.semi-image-preview-footer-page')).toHaveText('2/2');
-          await root.locator('.semi-image-preview-header-close').click();
+          await root.getByRole('button', { name: '关闭', exact: true }).press('Enter');
         } else if (kind === 'feedback') {
           await dialog.getByPlaceholder('反馈内容').fill('容器中的反馈内容');
           await dialog.getByRole('button', { name: '提交', exact: true }).click();

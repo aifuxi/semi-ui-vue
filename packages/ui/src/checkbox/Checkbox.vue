@@ -304,7 +304,7 @@ defineExpose<CheckboxExposed>({
         @focus="foundation.handleFocusVisible"
         @blur="foundation.handleBlur"
       />
-      <span :class="displayClasses">
+      <span :class="displayClasses" aria-hidden="true">
         <IconCheckboxTick v-if="effectiveChecked" />
         <IconCheckboxIndeterminate v-else-if="props.indeterminate" />
       </span>

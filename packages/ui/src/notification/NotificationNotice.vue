@@ -26,6 +26,7 @@ import {
 
 import Button from '../button/Button.vue';
 import type { ConfigDirection } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 
 import NotificationNodeRenderer from './NotificationNodeRenderer';
 import {
@@ -36,6 +37,7 @@ import {
 } from './types';
 
 defineOptions({ name: 'NotificationNotice' });
+const actionLabels = useActionLabels();
 const props = defineProps<{
   animationClass?: string | undefined;
   direction: ConfigDirection;
@@ -179,12 +181,13 @@ onBeforeUnmount(() => foundation.destroy());
       <Button
         v-if="props.entry.showClose !== false"
         class="semi-notification-notice-icon-close"
+        :aria-label="actionLabels.close"
         size="small"
         theme="borderless"
         type="tertiary"
         @click="close"
       >
-        <template #icon><IconClose /></template>
+        <template #icon><IconClose aria-hidden="true" /></template>
       </Button>
     </div>
   </div>

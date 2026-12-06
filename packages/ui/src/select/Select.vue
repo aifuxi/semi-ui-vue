@@ -29,6 +29,7 @@ import {
 
 import { useFocusWithin } from '../_utils/use-focus-within';
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Spin } from '../spin';
 import Tooltip from '../tooltip/Tooltip.vue';
 import SelectNodeRenderer from './SelectNodeRenderer';
@@ -46,6 +47,7 @@ import { useSelectFoundation } from './use-select-foundation';
 import type { SelectRuntimeProps } from './use-select-foundation';
 
 defineOptions({ name: 'Select', inheritAttrs: false });
+const actionLabels = useActionLabels();
 const props = defineProps<SelectProps>();
 const emit = defineEmits<SelectEmits>();
 defineSlots<SelectSlots>();
@@ -690,7 +692,7 @@ defineExpose<SelectExposed>({
                 @mouseenter="foundation.handleOptionMouseEnter(entry.index)"
               >
                 <div v-if="entry.option.showTick !== false" class="semi-select-option-icon">
-                  <IconTick />
+                  <IconTick aria-hidden="true" />
                 </div>
                 <div
                   v-if="
@@ -971,7 +973,7 @@ defineExpose<SelectExposed>({
           v-if="showClear"
           type="button"
           class="semi-select-clear semi-clear-button"
-          aria-label="Clear Select value"
+          :aria-label="actionLabels.clear"
           @mousedown.prevent
           @keydown.enter.stop
           @keydown.space.stop

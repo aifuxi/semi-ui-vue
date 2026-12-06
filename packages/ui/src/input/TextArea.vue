@@ -16,9 +16,11 @@ import {
 } from 'vue';
 
 import { useFocusWithin } from '../_utils/use-focus-within';
+import { useActionLabels } from '../locale/use-action-labels';
 import type { TextAreaEmits, TextAreaExposed, TextAreaProps, TextAreaResizeData } from './types';
 
 defineOptions({ name: 'TextArea', inheritAttrs: false });
+const actionLabels = useActionLabels();
 
 const props = withDefaults(defineProps<TextAreaProps>(), {
   autosize: false,
@@ -517,7 +519,7 @@ defineExpose<TextAreaExposed>({
         'semi-clear-button',
         !allowClear ? `${prefixCls}-clearbtn-hidden` : undefined,
       ]"
-      aria-label="Clear input"
+      :aria-label="actionLabels.clear"
       :disabled="!allowClear"
       @mousedown.prevent
       @click="handleClear"
