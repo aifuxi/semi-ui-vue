@@ -11,6 +11,7 @@ import {
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
+  waitForTargetStable,
 } from '../parity-harness';
 
 async function expectAudioPlayerReady(page: Page): Promise<void> {
@@ -105,6 +106,9 @@ test('AudioPlayer React/Vue DOM、交互、Portal、样式与几何一致', asyn
     // 可见弹层仍可能包含零尺寸轨道，验证真实滑条及其中点交互。
     await expect(volumeSlider).toHaveCSS('height', '120px');
     await expect(volumeSlider).toHaveCSS('width', '4px');
+    // Portal 初次定位和入场动画都会移动滚动区域内的滑轨。
+    await expect(volumeSlider).toBeInViewport();
+    await waitForTargetStable(volumeSlider);
     await volumeSlider.click({ position: { x: 2, y: 60 } });
     await expect(
       parityPage.locator(
