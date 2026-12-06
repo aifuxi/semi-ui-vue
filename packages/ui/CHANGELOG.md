@@ -1,5 +1,16 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.7
+
+### Patch Changes
+
+- [#109](https://github.com/aifuxi/semi-ui-vue/pull/109) [`08aa9aa`](https://github.com/aifuxi/semi-ui-vue/commit/08aa9aa15c06f29049893bafd0c5d919989601c4) Thanks [@aifuxi](https://github.com/aifuxi)! - 本地化密码显隐、关闭与清空控件的无障碍名称。Select、Dropdown、Tabs 溢出菜单、Cascader 与 Tree/TreeSelect 的候选名称去除内置图标干扰，选中、当前项与展开状态由对应的 ARIA 属性表达。
+- Updated dependencies []:
+  - @aifuxi/semi-icons-vue@2.3.7
+  - @aifuxi/semi-icons-lab-vue@2.3.7
+  - @aifuxi/semi-illustrations-vue@2.3.7
+  - @aifuxi/semi-theme-default@2.3.7
+
 ## 2.3.6
 
 ### Patch Changes
