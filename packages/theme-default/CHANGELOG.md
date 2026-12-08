@@ -1,5 +1,11 @@
 # @aifuxi/semi-theme-default
 
+## 2.3.8
+
+### Patch Changes
+
+- [#111](https://github.com/aifuxi/semi-ui-vue/pull/111) [`7d4c726`](https://github.com/aifuxi/semi-ui-vue/commit/7d4c726febd90bb87452874d3e7766564f631751) Thanks [@aifuxi](https://github.com/aifuxi)! - 本地化分页、上传和轮播控件的读屏名称。分页切换每页条数后保留焦点，Select 支持调用方提供无障碍名称，上传触发器和文件卡片操作以及轮播箭头和指示器支持键盘激活。
+
 ## 2.3.7
 
 No changes in this release.
