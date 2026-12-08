@@ -37,7 +37,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
       await page.getByRole('button', { name: '切换容器宽度', exact: true }).click();
       await expect(host).toHaveCSS('width', '560px');
       await expectFixedColumnAlignment(table, direction, 72, 112);
-      await table.getByRole('button', { name: 'Next', exact: true }).click();
+      await table.getByRole('button', { name: '下一页', exact: true }).click();
       await expect(table.locator('tbody tr')).toHaveCount(14);
       await expectFixedColumnAlignment(table, direction, 72, 112);
       // 返回起点后固定选择列仍可操作，不能被名称列遮挡。
