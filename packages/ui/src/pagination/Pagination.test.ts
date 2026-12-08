@@ -43,13 +43,13 @@ describe('Pagination', () => {
     expect(wrapper.attributes('data-owner')).toBe('docs');
     expect((wrapper.element as HTMLElement).style.color).toBe('red');
     expect(wrapper.findAll('.semi-page-item')).toHaveLength(5);
-    expect(wrapper.get('[aria-label="Previous"]').attributes('aria-disabled')).toBe('true');
-    expect(wrapper.get('[aria-label="Next"]').attributes('aria-disabled')).toBe('false');
+    expect(wrapper.get('[aria-label="上一页"]').attributes('aria-disabled')).toBe('true');
+    expect(wrapper.get('[aria-label="下一页"]').attributes('aria-disabled')).toBe('false');
     expect(wrapper.get('[aria-current="page"]').text()).toBe('1');
-    expect(wrapper.get('[aria-label="Page 2"]').attributes('aria-current')).toBe('false');
+    expect(wrapper.get('[aria-label="第 2 页"]').attributes('aria-current')).toBe('false');
   });
 
-  it('页大小变化按上游重建选择器并释放旧触发器焦点', async () => {
+  it('受控页大小更新保留同一个选择器及其焦点', async () => {
     const wrapper = mountPagination(
       { total: 200, pageSize: 10, showSizeChanger: true },
       { attachTo: document.body },
@@ -61,9 +61,26 @@ describe('Pagination', () => {
     await wrapper.setProps({ pageSize: 20 });
     await nextTick();
     expect(wrapper.get('.semi-select').text()).toContain('20');
-    expect(previous.isConnected).toBe(false);
-    expect(document.activeElement).not.toBe(wrapper.get('.semi-select').element);
-    expect(wrapper.get('.semi-select').classes()).not.toContain('semi-select-focus');
+    expect(wrapper.get('.semi-select').element).toBe(previous);
+    expect(document.activeElement).toBe(previous);
+    expect(previous.getAttribute('aria-label')).toBe('每页条数');
+  });
+
+  it('更换 Locale 时更新已选条数，并保留焦点', async () => {
+    const wrapper = mount(ConfigProvider, {
+      attachTo: document.body,
+      props: { locale: { code: 'zh-CN' } },
+      slots: { default: () => h(Pagination, { total: 200, pageSize: 20, showSizeChanger: true }) },
+    });
+    wrappers.push(wrapper);
+    const size = wrapper.get('[role="combobox"]');
+    expect(size.text()).toBe('每页条数：20');
+    (size.element as HTMLElement).focus();
+
+    await wrapper.setProps({ locale: { code: 'en-US' } });
+    expect(size.attributes('aria-label')).toBe('Items per page');
+    expect(size.text()).toBe('Items per page: 20');
+    expect(document.activeElement).toBe(size.element);
   });
 
   it('严格复现 7 项页码截断的四个分支与省略范围', async () => {
@@ -92,19 +109,19 @@ describe('Pagination', () => {
       'onUpdate:modelValue': (page: number) => order.push(`model:${page}`),
       onChange: (page: number, size: number) => order.push(`change:${page}:${size}`),
     });
-    await wrapper.get('[aria-label="Page 3"]').trigger('click');
+    await wrapper.get('[aria-label="第 3 页"]').trigger('click');
     expect(wrapper.get('[aria-current="page"]').text()).toBe('3');
     expect(order).toEqual(['page:3', 'current:3', 'model:3', 'change:3:10']);
 
-    await wrapper.get('[aria-label="Next"]').trigger('click');
+    await wrapper.get('[aria-label="下一页"]').trigger('click');
     expect(wrapper.get('[aria-current="page"]').text()).toBe('4');
-    await wrapper.get('[aria-label="Previous"]').trigger('click');
+    await wrapper.get('[aria-label="上一页"]').trigger('click');
     expect(wrapper.get('[aria-current="page"]').text()).toBe('3');
   });
 
   it('currentPage 与 modelValue 受控时等待父级回写，v-model 可自然闭环', async () => {
     const controlled = mountPagination({ total: 80, currentPage: 2 });
-    await controlled.get('[aria-label="Page 4"]').trigger('click');
+    await controlled.get('[aria-label="第 4 页"]').trigger('click');
     expect(controlled.get('[aria-current="page"]').text()).toBe('2');
     expect(controlled.emitted('update:currentPage')).toEqual([[4]]);
     await controlled.setProps({ currentPage: 4 });
@@ -123,7 +140,7 @@ describe('Pagination', () => {
     });
     const host = mount(Host);
     wrappers.push(host);
-    await host.get('[aria-label="Page 4"]').trigger('click');
+    await host.get('[aria-label="第 4 页"]').trigger('click');
     await nextTick();
     expect(page.value).toBe(4);
     expect(host.get('[aria-current="page"]').text()).toBe('4');
@@ -246,7 +263,7 @@ describe('Pagination', () => {
     });
     wrappers.push(wrapper);
     await nextTick();
-    await wrapper.get('[aria-label="More"]').trigger('mouseenter');
+    await wrapper.get('[aria-label="更多页码"]').trigger('mouseenter');
     await vi.advanceTimersByTimeAsync(500);
     await vi.runAllTimersAsync();
     await nextTick();

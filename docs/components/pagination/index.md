@@ -113,6 +113,6 @@ Popover 和 Select 使用 ConfigProvider 的稳定 `getPopupContainer`。容器�
 | `prevText` / `nextText` ReactNode | 同名 VNodeChild prop，或 `#prev` / `#next`     |
 | `className`                       | `class`；兼容 `className`                      |
 
-用 Tab 聚焦数字页码、上一页或下一页，再按 Enter 或空格翻页。禁用的翻页项会从 Tab 顺序中跳过。Select 与 InputNumber 保留各自键盘操作。
+用 Tab 聚焦数字页码、上一页或下一页，再按 Enter 或空格翻页。读屏名称跟随 Locale，当前页通过 `aria-current="page"` 标记。禁用的翻页项会从 Tab 顺序中跳过。用方向键和 Enter 更改每页条数后，焦点留在条数选择器上。
 
 SSR 会输出稳定的分页 DOM，不创建 Portal。

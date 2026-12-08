@@ -24,6 +24,8 @@ function vendorImport(relativePath) {
 const collapseFocusImport = './internal/collapse-focus';
 const formFieldOverflowImport = './internal/form-field-overflow';
 const clearButtonImport = './internal/clear-button';
+const uploadKeyboardImport = './internal/upload-keyboard';
+const carouselKeyboardImport = './internal/carousel-keyboard';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
@@ -61,6 +63,8 @@ expectedImports.push(
   collapseFocusImport,
   formFieldOverflowImport,
   clearButtonImport,
+  uploadKeyboardImport,
+  carouselKeyboardImport,
 );
 
 const entrySource = await readFile(themeSource('index.scss'), 'utf8');
@@ -110,6 +114,7 @@ const expectedBaseImports = [
   vendorImport('semi-theme-default/scss/global.scss'),
   vendorImport('semi-theme-default/scss/animation.scss'),
   clearButtonImport,
+  uploadKeyboardImport,
 ];
 if (JSON.stringify(baseImports) !== JSON.stringify(expectedBaseImports)) {
   throw new Error('基础主题入口必须只编译一次 tokens、global、animation 与清空控件样式');
@@ -903,6 +908,7 @@ const expectedUploadImports = [
   vendorImport('semi-foundation/typography/typography.scss'),
   vendorImport('semi-foundation/upload/upload.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
+  uploadKeyboardImport,
 ];
 const uploadEntrySource = await readFile(themeSource('upload.scss'), 'utf8');
 const actualUploadImports = [...uploadEntrySource.matchAll(/@import\s+['"]([^'"]+)['"];/g)].map(
@@ -973,6 +979,7 @@ const expectedCarouselImports = [
   vendorImport('semi-theme-default/scss/animation.scss'),
   vendorImport('semi-foundation/carousel/carousel.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
+  carouselKeyboardImport,
 ];
 const carouselEntrySource = await readFile(themeSource('carousel.scss'), 'utf8');
 const actualCarouselImports = [...carouselEntrySource.matchAll(/@import\s+['"]([^'"]+)['"];/g)].map(

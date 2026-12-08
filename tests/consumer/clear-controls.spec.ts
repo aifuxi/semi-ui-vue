@@ -92,7 +92,7 @@ test('Upload 图片移除按钮在键盘聚焦时可见并能用空格移除', a
   const field = page.getByTestId('clear-field');
   await page.getByRole('button', { name: '开始' }).focus();
   await page.keyboard.press('Tab');
-  const remove = field.getByRole('button', { name: 'Remove 测试图片.png' });
+  const remove = field.getByRole('button', { name: '移除 测试图片.png' });
   await expect(remove).toBeFocused();
   await expect(remove).toHaveCSS('opacity', '1');
   await page.keyboard.press('Space');
@@ -106,7 +106,7 @@ test('Upload 取消清空后焦点留在清空按钮', async ({ page, packedCons
   const field = page.getByTestId('clear-field');
   await field.locator('.semi-upload-add').focus();
   await page.keyboard.press('Tab');
-  const clear = field.getByRole('button', { name: '清空' });
+  const clear = field.getByRole('button', { name: '清空', exact: true });
   await expect(clear).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(clear).toBeFocused();

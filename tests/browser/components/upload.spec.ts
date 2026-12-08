@@ -41,6 +41,58 @@ test('Upload 列表和图片墙在同一文件更新 URL 后重新加载缩略�
   await expect(picture.getByAltText('文件缩略图')).toHaveJSProperty('naturalWidth', 48);
 });
 
+test('Upload 可以用 Enter 或空格打开文件选择器，禁用拖放区跳过 Tab', async ({ page }) => {
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'upload',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('testKeyboard', 'true');
+  await page.goto(url.toString());
+  const activatePicker = async (trigger: ReturnType<typeof page.locator>, key: string) => {
+    await trigger.focus();
+    await expect(trigger).toBeFocused();
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.keyboard.press(key),
+    ]);
+    expect(await chooser.element().getAttribute('type')).toBe('file');
+  };
+  const custom = page.getByTestId('dropzone');
+  const outer = custom.locator('.semi-upload-drag-area');
+  await activatePicker(outer, 'Enter');
+  await activatePicker(
+    custom.getByRole('button', { name: '添加附件', exact: true }).last(),
+    'Space',
+  );
+  const defaultDrop = page
+    .getByTestId('default-dropzone')
+    .getByRole('button', { name: '点击上传文件或拖拽文件到这里' });
+  await activatePicker(defaultDrop, 'Space');
+  await expect(page.getByTestId('disabled-dropzone').getByRole('button')).toBeDisabled();
+  await page.keyboard.press('Tab');
+  const emptyPicture = page.getByTestId('picture-empty').getByRole('button', { name: '上传文件' });
+  await expect(emptyPicture).toBeFocused();
+  await activatePicker(emptyPicture, 'Enter');
+  const withFile = page.getByTestId('picture-start');
+  await activatePicker(withFile.getByRole('button', { name: '上传文件' }), 'Space');
+  await activatePicker(withFile.getByRole('button', { name: '替换文件' }), 'Enter');
+  await activatePicker(
+    page.locator('[data-parity-target="upload-list-root"] .semi-upload-add'),
+    'Enter',
+  );
+  await activatePicker(
+    page.locator('[data-parity-target="upload-picture-root"] .semi-upload-picture-add'),
+    'Space',
+  );
+  const retry = page.getByTestId('file-retry').getByRole('button', { name: '重试' });
+  await retry.press('Space');
+  await expect(page.getByTestId('retry-count')).toHaveText('1');
+});
+
 test('Upload 参考场景来自本地 v2.105.2 并保留普通与图片文件列表', async ({ page }) => {
   const requestedUrls: string[] = [];
   const runtimeErrors: string[] = [];

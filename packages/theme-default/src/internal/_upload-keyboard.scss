@@ -1,0 +1,26 @@
+.semi-upload-picture-file-card
+  :is(.semi-upload-picture-file-card-retry, .semi-upload-picture-file-card-replace) {
+  visibility: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.semi-upload-picture-file-card:hover
+  :is(.semi-upload-picture-file-card-retry, .semi-upload-picture-file-card-replace),
+.semi-upload-picture-file-card
+  :is(.semi-upload-picture-file-card-retry, .semi-upload-picture-file-card-replace):focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.semi-upload
+  :is(
+    .semi-upload-add,
+    .semi-upload-drag-area,
+    .semi-upload-file-card-info-retry,
+    .semi-upload-picture-file-card-retry,
+    .semi-upload-picture-file-card-replace
+  ):focus-visible {
+  outline: 2px solid var(--semi-color-focus-border);
+  outline-offset: -2px;
+}

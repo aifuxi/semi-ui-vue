@@ -21,7 +21,9 @@ import {
   type CSSProperties,
 } from 'vue';
 
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
 import Button from '../button/Button.vue';
+import { useActionLabels } from '../locale/use-action-labels';
 import Progress from '../progress/Progress.vue';
 import Spin from '../spin/Spin.vue';
 import Tooltip from '../tooltip/Tooltip.vue';
@@ -31,6 +33,8 @@ import type { UploadFileCardProps, UploadLocale, UploadRenderFileItemProps } fro
 
 defineOptions({ name: 'UploadFileCard', inheritAttrs: false });
 const props = defineProps<UploadFileCardProps>();
+const actionLabels = useActionLabels();
+const removeLabel = computed(() => `${actionLabels.value.removeFile} ${props.name ?? ''}`.trim());
 const pictureRemove = useTemplateRef<HTMLButtonElement>('pictureRemove');
 
 const locale = computed<UploadLocale>(
@@ -189,17 +193,20 @@ function handleImageError(event: Event): void {
       type="circle"
       size="small"
       orbit-stroke="#FFF"
-      aria-label="uploading file progress"
+      :aria-label="actionLabels.uploadProgress"
     />
 
     <div
       v-if="showRetry"
       role="button"
       tabindex="0"
+      :aria-label="locale.retry"
       class="semi-upload-picture-file-card-retry"
+      @keydown="activateButtonOnKey"
+      @keyup="activateButtonOnKey"
       @click="stopAndRun($event, props.onRetry)"
     >
-      <IconRefresh class="semi-upload-picture-file-card-icon-retry" />
+      <IconRefresh class="semi-upload-picture-file-card-icon-retry" aria-hidden="true" />
     </div>
 
     <Tooltip
@@ -213,7 +220,10 @@ function handleImageError(event: Event): void {
       <div
         role="button"
         tabindex="0"
+        :aria-label="locale.replace"
         class="semi-upload-picture-file-card-replace"
+        @keydown="activateButtonOnKey"
+        @keyup="activateButtonOnKey"
         @click="stopAndRun($event, props.onReplace)"
       >
         <svg
@@ -271,7 +281,7 @@ function handleImageError(event: Event): void {
       ref="pictureRemove"
       type="button"
       class="semi-upload-picture-file-card-close semi-clear-button"
-      :aria-label="`Remove ${props.name ?? ''}`.trim()"
+      :aria-label="removeLabel"
       @mousedown.prevent
       @click="stopAndRun($event, props.onRemove)"
     >
@@ -361,6 +371,7 @@ function handleImageError(event: Event): void {
                 type="tertiary"
                 theme="borderless"
                 size="small"
+                :aria-label="locale.replace"
                 @click="stopAndRun($event, props.onReplace)"
               >
                 <template #icon>
@@ -391,7 +402,7 @@ function handleImageError(event: Event): void {
         v-if="showProgress"
         :percent="props.percent ?? 0"
         :style="{ width: '100%' }"
-        aria-label="uploading file progress"
+        :aria-label="actionLabels.uploadProgress"
       />
 
       <div class="semi-upload-file-card-info-main-control">
@@ -415,6 +426,8 @@ function handleImageError(event: Event): void {
           role="button"
           tabindex="0"
           class="semi-upload-file-card-info-retry"
+          @keydown="activateButtonOnKey"
+          @keyup="activateButtonOnKey"
           @click="stopAndRun($event, props.onRetry)"
         >
           {{ locale.retry }}
@@ -432,6 +445,7 @@ function handleImageError(event: Event): void {
       theme="borderless"
       size="small"
       class="semi-upload-file-card-close"
+      :aria-label="removeLabel"
       @click="stopAndRun($event, props.onRemove)"
     >
       <template #icon><IconClose /></template>

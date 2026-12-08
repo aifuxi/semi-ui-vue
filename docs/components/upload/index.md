@@ -47,6 +47,8 @@ const upload = useTemplateRef<UploadExposed>('upload');
 
 ## Vue 公开契约
 
+聚焦普通上传触发器、拖放区或图片墙的添加控件后，按 Enter 或空格可打开文件选择器。文件卡片的重试和替换操作也支持键盘。
+
 - 受控状态：`fileList` 或 `modelValue`；非受控初值：`defaultFileList`。
 - 文件入口：`accept`、`multiple`、`directory`、`capture`、`draggable`、`addOnPasting`。
 - 流程：`beforeUpload`、`afterUpload`、`customRequest`、`transformFile`、`uploadTrigger`、`beforeRemove`、`beforeClear`。
