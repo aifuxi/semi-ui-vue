@@ -106,7 +106,7 @@ test('Upload 取消清空后焦点留在清空按钮', async ({ page, packedCons
   const field = page.getByTestId('clear-field');
   await field.locator('.semi-upload-add').focus();
   await page.keyboard.press('Tab');
-  const clear = field.getByRole('button', { name: '清空' });
+  const clear = field.getByRole('button', { name: '清空', exact: true });
   await expect(clear).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(clear).toBeFocused();
