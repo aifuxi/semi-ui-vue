@@ -7,6 +7,7 @@ import {
 } from '../../../packages/test-infra/src';
 import {
   captureComputedStyle,
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -51,6 +52,36 @@ test('Carousel 参考场景来自本地 v2.105.2 并保留轮播 DOM 与无障�
   );
   await expect(scenario.locator('[aria-label="Previous index"]')).toHaveCount(2);
   expect(runtimeErrors).toEqual([]);
+});
+
+test('Carousel 箭头和指示器可键盘操作，hover 箭头聚焦时显示', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'carousel',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  const basic = page.locator('[data-parity-target="carousel-basic"]');
+  const next = basic.getByRole('button', { name: '下一张' });
+  await next.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('当前：开发');
+  const third = basic.getByRole('button', { name: '第 3 张' });
+  await third.press('Space');
+  await expect(third).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('status')).toHaveText('当前：交付');
+
+  const hover = page.locator('[data-parity-target="carousel-columnar"]');
+  const hoverNext = hover.getByRole('button', { name: '下一张' });
+  await hoverNext.focus();
+  await expect(hoverNext).toBeFocused();
+  await expect(hoverNext).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Space');
+  await expect(hover.getByRole('button', { name: '第 2 张' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
 });
 
 test('Carousel React/Vue 默认值、切换、样式、几何和 hover 箭头一致', async ({ context }) => {

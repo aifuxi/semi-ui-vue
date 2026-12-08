@@ -80,8 +80,8 @@ describe('Carousel', () => {
     expect(items[2]!.classes()).toContain('semi-carousel-content-item-prev');
     expect(wrapper.findAll('.semi-carousel-indicator-item')).toHaveLength(3);
     expect(wrapper.find('.semi-carousel-arrow').exists()).toBe(true);
-    expect(wrapper.find('[aria-label="Previous index"]').exists()).toBe(true);
-    expect(wrapper.find('[aria-label="Next index"]').exists()).toBe(true);
+    expect(wrapper.get('[aria-label="上一张"]').attributes('role')).toBe('button');
+    expect(wrapper.get('[aria-label="下一张"]').attributes('role')).toBe('button');
   });
 
   it('缺省、显式 false、显式 true 与模板裸 Boolean 保持独立', async () => {

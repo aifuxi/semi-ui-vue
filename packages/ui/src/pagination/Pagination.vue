@@ -19,7 +19,9 @@ import {
   watch,
 } from 'vue';
 
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
 import { configContextKey, type ConfigContextValue } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import { localeContextKey } from '../locale/locale-context';
 import InputNumber from '../input-number/InputNumber.vue';
 import Select from '../select/Select.vue';
@@ -55,6 +57,7 @@ const props = defineProps<PaginationProps>();
 const emit = defineEmits<PaginationEmits>();
 defineSlots<PaginationSlots>();
 const attrs = useAttrs();
+const actionLabels = useActionLabels();
 const slots = useSlots();
 const instance = getCurrentInstance();
 const injectedConfig = inject(configContextKey, undefined);
@@ -252,18 +255,12 @@ const defaultSelectPosition = computed(() =>
   config.value.direction === 'rtl' ? 'bottomRight' : 'bottomLeft',
 );
 
-function isItemDisabled(kind: 'prev' | 'next'): boolean {
-  return Boolean(props.disabled || (kind === 'prev' ? state.prevDisabled : state.nextDisabled));
+function formatPageSize(value: number): string {
+  return locale.value.pageSize.replace('${pageSize}', String(value));
 }
 
-function handlePageButtonKey(event: KeyboardEvent): void {
-  const { currentTarget, target, key, type } = event;
-  if (currentTarget !== target || (key !== 'Enter' && key !== ' ')) return;
-
-  event.preventDefault();
-  if (type === (key === 'Enter' ? 'keydown' : 'keyup')) {
-    (currentTarget as HTMLElement).click();
-  }
+function isItemDisabled(kind: 'prev' | 'next'): boolean {
+  return Boolean(props.disabled || (kind === 'prev' ? state.prevDisabled : state.nextDisabled));
 }
 
 function pageButtonAttrs(disabled: boolean) {
@@ -271,8 +268,8 @@ function pageButtonAttrs(disabled: boolean) {
     role: 'button',
     tabindex: disabled ? -1 : 0,
     'aria-disabled': disabled,
-    onKeydown: handlePageButtonKey,
-    onKeyup: handlePageButtonKey,
+    onKeydown: activateButtonOnKey,
+    onKeyup: activateButtonOnKey,
   };
 }
 
@@ -322,7 +319,7 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
 
     <li
       v-bind="pageButtonAttrs(isItemDisabled('prev'))"
-      aria-label="Previous"
+      :aria-label="actionLabels.previousPage"
       class="semi-page-item semi-page-prev"
       :class="{ 'semi-page-item-disabled': isItemDisabled('prev') }"
       x-semi-prop="prevText"
@@ -330,7 +327,7 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
     >
       <slot v-if="slots.prev" name="prev" />
       <PaginationNodeRenderer v-else-if="props.prevText" :content="props.prevText" />
-      <IconChevronLeft v-else size="large" />
+      <IconChevronLeft v-else size="large" aria-hidden="true" />
     </li>
 
     <template v-if="props.size === 'small'">
@@ -377,7 +374,9 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
         :key="page === '...' ? `more-${index}` : page"
       >
         <PaginationPopover v-if="page === '...' && !props.disabled" v-bind="popoverBindings()">
-          <li class="semi-page-item" aria-label="More" aria-current="false">...</li>
+          <li class="semi-page-item" :aria-label="actionLabels.morePages" aria-current="false">
+            ...
+          </li>
           <template #content>
             <PaginationRestList
               :direction="config.direction"
@@ -395,7 +394,7 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
             'semi-page-item-all-disabled': props.disabled,
             'semi-page-item-all-disabled-active': state.currentPage === page && props.disabled,
           }"
-          :aria-label="page === '...' ? 'More' : `Page ${page}`"
+          :aria-label="page === '...' ? actionLabels.morePages : actionLabels.pageNumber(page)"
           :aria-current="state.currentPage === page ? 'page' : false"
           @click="selectPage(page)"
         >
@@ -406,7 +405,7 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
 
     <li
       v-bind="pageButtonAttrs(isItemDisabled('next'))"
-      aria-label="Next"
+      :aria-label="actionLabels.nextPage"
       class="semi-page-item semi-page-next"
       :class="{ 'semi-page-item-disabled': isItemDisabled('next') }"
       x-semi-prop="nextText"
@@ -414,13 +413,12 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
     >
       <slot v-if="slots.next" name="next" />
       <PaginationNodeRenderer v-else-if="props.nextText" :content="props.nextText" />
-      <IconChevronRight v-else size="large" />
+      <IconChevronRight v-else size="large" aria-hidden="true" />
     </li>
 
     <div v-if="props.size !== 'small' && props.showSizeChanger" class="semi-page-switch">
       <Select
-        :key="state.pageSize + locale.pageSize"
-        aria-label="Page size selector"
+        :aria-label="actionLabels.pageSize"
         click-to-hide
         :disabled="props.disabled"
         dropdown-class-name="semi-page-select-dropdown"
@@ -429,9 +427,12 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
         :z-index="props.popoverZIndex ?? 1030"
         @change="(value) => foundation.changePageSize(Number(value))"
       >
-        <SelectOption v-for="option in sizeOptions" :key="option" :value="option">
-          <span>{{ locale.pageSize.replace('${pageSize}', String(option)) }}</span>
+        <SelectOption v-for="option in sizeOptions" :key="option + locale.pageSize" :value="option">
+          <span>{{ formatPageSize(option) }}</span>
         </SelectOption>
+        <template #selectedItem
+          ><span>{{ formatPageSize(state.pageSize) }}</span></template
+        >
       </Select>
     </div>
 
@@ -444,6 +445,7 @@ function handleQuickJumpKeydown(event: KeyboardEvent): void {
     >
       <span>{{ locale.jumpTo }}</span>
       <InputNumber
+        :aria-label="locale.jumpTo"
         class-name="semi-page-quickjump-input-number"
         :disabled="totalPages === 1 || props.disabled"
         hide-buttons

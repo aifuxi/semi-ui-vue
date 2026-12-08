@@ -38,6 +38,8 @@ const upload = useTemplateRef<UploadExposed>('upload');
 
 ## Vue contract
 
+Press Enter or Space on the upload trigger, drop zone, or picture wall add control to open the file picker. File card retry and replace controls also support keyboard activation.
+
 - Controlled state: `fileList` or `modelValue`; uncontrolled initial state: `defaultFileList`.
 - Inputs: `accept`, `multiple`, `directory`, `capture`, `draggable`, and `addOnPasting`.
 - Lifecycle: `beforeUpload`, `afterUpload`, `customRequest`, `transformFile`, `uploadTrigger`, `beforeRemove`, and `beforeClear`.

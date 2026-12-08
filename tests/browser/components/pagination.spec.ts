@@ -66,8 +66,8 @@ test('Pagination 可用 Tab、Enter 和空格操作页码与前后翻页', async
 
   const pagination = page.locator('[data-parity-target="pagination-basic"]');
   const button = (name: string) => pagination.getByRole('button', { name, exact: true });
-  const previous = button('Previous');
-  const next = button('Next');
+  const previous = button('上一页');
+  const next = button('下一页');
   const current = pagination.locator('[aria-current="page"]');
   await expect(current).toHaveText('4');
 
@@ -75,16 +75,16 @@ test('Pagination 可用 Tab、Enter 和空格操作页码与前后翻页', async
   await expect(previous).toBeFocused();
   await expect(previous).not.toHaveCSS('outline-style', 'none');
   await page.keyboard.press('Tab');
-  await expect(button('Page 1')).toBeFocused();
+  await expect(button('第 1 页')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(current).toHaveText('1');
   await expect(previous).toBeDisabled();
   await expect(previous).toHaveAttribute('tabindex', '-1');
-  await expect(button('Page 1')).toBeFocused();
-  await expect(button('Page 1')).not.toHaveCSS('outline-style', 'none');
+  await expect(button('第 1 页')).toBeFocused();
+  await expect(button('第 1 页')).not.toHaveCSS('outline-style', 'none');
 
   await page.keyboard.press('Tab');
-  await expect(button('Page 2')).toBeFocused();
+  await expect(button('第 2 页')).toBeFocused();
   await page.keyboard.down('Space');
   await expect(current).toHaveText('1');
   await page.keyboard.up('Space');
@@ -94,11 +94,11 @@ test('Pagination 可用 Tab、Enter 和空格操作页码与前后翻页', async
   await previous.press('Space');
   await expect(current).toHaveText('1');
 
-  await button('Page 4').press('Enter');
-  await button('Page 5').press('Enter');
+  await button('第 4 页').press('Enter');
+  await button('第 5 页').press('Enter');
   await expect(current).toHaveText('5');
-  await expect(button('Page 5')).toBeFocused();
-  await button('Page 20').press('Space');
+  await expect(button('第 5 页')).toBeFocused();
+  await button('第 20 页').press('Space');
   await expect(current).toHaveText('20');
   await expect(next).toBeDisabled();
   await page.keyboard.press('Tab');
@@ -108,7 +108,7 @@ test('Pagination 可用 Tab、Enter 和空格操作页码与前后翻页', async
 
   await previous.click();
   await expect(current).toHaveText('19');
-  await button('Page 20').focus();
+  await button('第 20 页').focus();
   await page.keyboard.press('Tab');
   await expect(next).toBeFocused();
   await page.keyboard.press('Enter');
@@ -120,6 +120,36 @@ test('Pagination 可用 Tab、Enter 和空格操作页码与前后翻页', async
   const disabled = page.locator('[data-parity-target="pagination-disabled"]');
   await expect(disabled.getByRole('button', { disabled: true })).toHaveCount(5);
   await expect(disabled.locator('[tabindex="0"]')).toHaveCount(0);
+});
+
+test('Pagination 键盘切换每页条数后保留焦点并支持继续 Tab', async ({ page }) => {
+  for (const locale of ['zh-CN', 'en-US'] as const) {
+    await page.goto(
+      createVueScenarioUrl({ scenarioId: 'pagination', theme: 'light', direction: 'ltr', locale }),
+    );
+    const section = page.locator('[data-parity-target="pagination-complete"]');
+    const chinese = locale === 'zh-CN';
+    const next = section.getByRole('button', { name: chinese ? '下一页' : 'Next page' });
+    const size = section.getByRole('combobox', { name: chinese ? '每页条数' : 'Items per page' });
+    await expect(
+      section.getByRole('button', { name: chinese ? '第 6 页' : 'Page 6' }),
+    ).toHaveAttribute('aria-current', 'page');
+    await next.focus();
+    await page.keyboard.press('Tab');
+    await expect(size).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(size).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(size).toHaveText(chinese ? '每页条数：20' : 'Items per page: 20');
+    await expect(size).toBeFocused();
+    await expect(size).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('status')).toHaveText('变更：3/20');
+    await page.keyboard.press('Tab');
+    await expect(
+      section.getByRole('spinbutton', { name: chinese ? '跳至' : 'Jump to' }),
+    ).toBeFocused();
+  }
 });
 
 test('Pagination React/Vue 页码、快速跳页、容量 Select、Popover、样式与几何一致', async ({
@@ -156,7 +186,9 @@ test('Pagination React/Vue 页码、快速跳页、容量 Select、Popover、样
   }
 
   const basicPage = (page: typeof pair.react.page) =>
-    page.locator('[data-parity-target="pagination-basic"] [aria-label="Page 5"]');
+    page
+      .locator('[data-parity-target="pagination-basic"] .semi-page-item')
+      .filter({ hasText: /^5$/ });
   await Promise.all([basicPage(pair.react.page).click(), basicPage(pair.vue.page).click()]);
   await Promise.all([
     expect(pair.react.page.getByRole('status')).toHaveText('页码：5'),
@@ -211,9 +243,15 @@ test('Pagination React/Vue 页码、快速跳页、容量 Select、Popover、样
     { x: 0, y: 0 },
   ]);
 
-  const more = (page: typeof pair.react.page) =>
-    page.locator('[data-parity-target="pagination-basic"] [aria-label="More"]').first();
-  await Promise.all([more(pair.react.page).hover(), more(pair.vue.page).hover()]);
+  const more = (page: typeof pair.react.page, name: string) =>
+    page
+      .locator('[data-parity-target="pagination-basic"]')
+      .getByLabel(name, { exact: true })
+      .first();
+  await Promise.all([
+    more(pair.react.page, 'More').hover(),
+    more(pair.vue.page, '更多页码').hover(),
+  ]);
   const reactPopover = pair.react.page.locator('.semi-popover-wrapper:visible');
   const vuePopover = pair.vue.page.locator('.semi-popover-wrapper:visible');
   await Promise.all([expect(reactPopover).toBeVisible(), expect(vuePopover).toBeVisible()]);

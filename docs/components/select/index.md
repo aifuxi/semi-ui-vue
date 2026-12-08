@@ -121,6 +121,7 @@ React 的 render props 在 Vue 中映射为具名 slot，函数 prop 兼容写�
 | `mouseEnterDelay` / `mouseLeaveDelay`                                                      | `number`                                               | -                                                |
 | `rePosKey`                                                                                 | `string \| number`                                     | -                                                |
 | `zIndex`                                                                                   | `number`                                               | `1030`                                           |
+| `ariaLabel`                                                                                | 为选择器提供无障碍名称                                 | -                                                |
 | `ariaLabelledby` / `ariaDescribedby` / `ariaErrormessage` / `ariaInvalid` / `ariaRequired` | 与原生 ARIA 属性一致                                   | -                                                |
 
 ### Select.Option

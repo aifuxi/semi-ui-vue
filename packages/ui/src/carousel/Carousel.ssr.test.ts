@@ -25,7 +25,8 @@ describe('Carousel SSR', () => {
     expect(html).toContain('animation-duration:300ms');
     expect(html).toContain('semi-carousel-indicator-dot');
     expect(html).toContain('semi-carousel-arrow-prev');
-    expect(html).toContain('Previous index');
+    expect(html).toContain('role="button" tabindex="0" aria-label="上一张"');
+    expect(html).toContain('aria-label="第 1 张" aria-current="true"');
     expect(interval).not.toHaveBeenCalled();
     interval.mockRestore();
   });

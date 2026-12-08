@@ -53,6 +53,7 @@ export interface SelectProps {
   ariaDescribedby?: string;
   ariaErrormessage?: string;
   ariaInvalid?: boolean | 'false' | 'true' | 'grammar' | 'spelling';
+  ariaLabel?: string;
   ariaLabelledby?: string;
   ariaRequired?: boolean;
   id?: string;

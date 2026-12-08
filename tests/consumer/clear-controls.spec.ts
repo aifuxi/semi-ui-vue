@@ -92,7 +92,7 @@ test('Upload 图片移除按钮在键盘聚焦时可见并能用空格移除', a
   const field = page.getByTestId('clear-field');
   await page.getByRole('button', { name: '开始' }).focus();
   await page.keyboard.press('Tab');
-  const remove = field.getByRole('button', { name: 'Remove 测试图片.png' });
+  const remove = field.getByRole('button', { name: '移除 测试图片.png' });
   await expect(remove).toBeFocused();
   await expect(remove).toHaveCSS('opacity', '1');
   await page.keyboard.press('Space');

@@ -767,7 +767,7 @@ defineExpose<SelectExposed>({
       :aria-expanded="state.isOpen"
       :aria-controls="listId"
       aria-haspopup="listbox"
-      :aria-label="selectedItems.length ? 'selected' : ''"
+      :aria-label="props.ariaLabel ?? (attrs['aria-label'] as string | undefined)"
       :aria-invalid="props.ariaInvalid"
       :aria-errormessage="props.ariaErrormessage"
       :aria-labelledby="props.ariaLabelledby"

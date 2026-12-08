@@ -68,7 +68,7 @@
 ## 键盘、焦点、ARIA、Portal、国际化、RTL 与 SSR
 
 - 上游普通 trigger、clear、retry、picture 操作以 `role=button + tabIndex` 表达但未实现 Enter/Space handler；Vue 不虚构事件，真实 file input 保留原生选择可访问性，Button 子操作沿用 Button 键盘语义。
-- list/picture 的 role/label、上传 Progress 的 `aria-label="uploading file progress"`、图片 alt=name 与 disabled aria 保持。
+- list/picture 保留列表角色、文件名替代文本与禁用语义。上传进度和文件操作使用本地化名称，上传触发器及重试、替换操作可用 Enter 或空格激活。
 - Cropper Modal 适用时创建既有 Modal Portal；稳定容器沿用 ConfigProvider/Modal 已验证语义，Upload 自身不新增定位或 capture-scroll 监听。
 - locale 优先级：ConfigProvider `locale.Upload` > zh-CN/en-US 内置回退；57 Locale 完整性沿用 ConfigProvider 总门禁，本切片验证 zh-CN/en-US 渲染。
 - ConfigProvider direction 通过 `.semi-rtl` 生效；验证 title margin、size/retry margin、picture close/progress/error 的左右翻转。

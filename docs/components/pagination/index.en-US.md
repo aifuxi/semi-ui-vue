@@ -96,4 +96,6 @@ Events: `pageChange(page)`, `pageSizeChange(size)`, `change(page, size)`, `updat
 | `prevText` / `nextText` ReactNode | same VNodeChild prop, or `#prev` / `#next`     |
 | `className`                       | `class`; `className` remains compatible        |
 
-SSR renders stable pagination DOM without a Portal. The pinned upstream leaves page-item keyboard navigation unimplemented, so Vue does not invent a different tabindex or shortcut contract; Select and InputNumber retain their own keyboard behavior.
+Use Tab to focus page numbers or the previous and next controls, then press Enter or Space to change pages. Screen-reader labels follow the locale, and the current page has `aria-current="page"`. Disabled page controls are skipped in the Tab order. After changing the page size with the arrow keys and Enter, focus stays on the page size selector.
+
+SSR renders stable pagination DOM without a Portal.

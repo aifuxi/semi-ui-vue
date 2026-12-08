@@ -121,6 +121,7 @@ React render props map to Vue scoped slots; the same-named function props stay a
 | `mouseEnterDelay` / `mouseLeaveDelay`                                                      | `number`                                               | -                                                           |
 | `rePosKey`                                                                                 | `string \| number`                                     | -                                                           |
 | `zIndex`                                                                                   | `number`                                               | `1030`                                                      |
+| `ariaLabel`                                                                                | Accessible name of the selector                        | -                                                           |
 | `ariaLabelledby` / `ariaDescribedby` / `ariaErrormessage` / `ariaInvalid` / `ariaRequired` | native ARIA attributes                                 | -                                                           |
 
 ### Select.Option

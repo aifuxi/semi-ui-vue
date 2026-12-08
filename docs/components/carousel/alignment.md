@@ -68,7 +68,7 @@
 
 ## 键盘、焦点、ARIA、RTL、国际化与 SSR
 
-- 固定 v2.102.0 Adapter 将根 `role=listbox`、`tabIndex=0`、keydown 绑定和箭头 `role=button` 注释掉，因此不额外创造键盘焦点状态机；默认箭头 Icon 的 `aria-label="Previous index"/"Next index"` 保留。
+- Vue 的箭头和指示器可通过 Tab 聚焦，用 Enter 或空格切换。默认名称跟随 Locale，当前指示器通过 `aria-current` 标记，悬停型箭头在键盘聚焦时显示。
 - 调用方传入的 `aria-*`、`data-*` 与原生 listener 落到根节点一次；自定义箭头 props 按固定 Adapter 落到对应箭头 div。
 - Carousel 无 Locale 文案；light/dark 由主题 Token 驱动，RTL 由 ConfigProvider 的 `.semi-rtl` 与固定 `rtl.scss` 交换箭头位置、镜像图标并反转指示器间距。
 - import/render SSR-safe，不在 setup/模块求值阶段访问 DOM；interval 与 debounce 仅在客户端挂载/事件后建立，卸载完整清理。

@@ -31,6 +31,8 @@ const pictureFiles: UploadFileItem[] = [
 const testThumbnailRecovery = new URLSearchParams(window.location.search).has(
   'testThumbnailRecovery',
 );
+const testKeyboard = new URLSearchParams(window.location.search).has('testKeyboard');
+const retryCount = shallowRef(0);
 const thumbnailFiles = shallowRef<UploadFileItem[]>([
   {
     uid: 'thumbnail',
@@ -85,5 +87,28 @@ function replaceThumbnailUrl(): void {
       :file-list="thumbnailFiles"
       list-type="picture"
     />
+  </section>
+  <section v-if="testKeyboard">
+    <Upload action="/upload" draggable data-testid="dropzone">
+      <Button>添加附件</Button>
+    </Upload>
+    <Upload action="/upload" draggable data-testid="default-dropzone" />
+    <Upload action="/upload" draggable disabled data-testid="disabled-dropzone" />
+    <Upload action="/upload" list-type="picture" data-testid="picture-empty" />
+    <Upload
+      action="/upload"
+      list-type="picture"
+      :default-file-list="pictureFiles"
+      hot-spot-location="start"
+      show-replace
+      data-testid="picture-start"
+    />
+    <Upload
+      action="/upload"
+      :default-file-list="files"
+      data-testid="file-retry"
+      @retry="retryCount++"
+    />
+    <output data-testid="retry-count">{{ retryCount }}</output>
   </section>
 </template>

@@ -25,8 +25,10 @@ import {
 
 import { configContextKey, type ConfigContextValue } from '../config-provider';
 import { useRenderComputed } from '../_utils';
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
 import Cropper from '../cropper/Cropper.vue';
 import type { CropperMethods } from '../cropper';
+import { useActionLabels } from '../locale/use-action-labels';
 import Modal from '../modal/Modal.vue';
 import UploadFileCard from './UploadFileCard.vue';
 import UploadNodeRenderer from './UploadNodeRenderer';
@@ -100,6 +102,7 @@ const emit = defineEmits<UploadEmits>();
 defineSlots<UploadSlots>();
 const attrs = useAttrs();
 const slots = useSlots();
+const actionLabels = useActionLabels();
 const instance = getCurrentInstance();
 const injectedConfig = inject(configContextKey, undefined);
 const inputRef = useTemplateRef<HTMLInputElement>('inputRef');
@@ -402,6 +405,13 @@ const dragAreaClasses = computed(() => [
   state.dragAreaStatus === 'illegal' ? 'semi-upload-drag-area-illegal' : null,
   slots.default ? 'semi-upload-drag-area-custom' : null,
 ]);
+const triggerBindings = computed(() => ({
+  role: 'button',
+  tabindex: props.disabled ? -1 : 0,
+  'aria-disabled': props.disabled,
+  onKeydown: activateButtonOnKey,
+  onKeyup: activateButtonOnKey,
+}));
 
 function openFileDialog(): void {
   if (props.disabled || !inputRef.value) return;
@@ -728,9 +738,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
       <div
         v-if="props.draggable"
         ref="uploadTrigger"
-        role="button"
-        tabindex="0"
-        :aria-disabled="props.disabled"
+        v-bind="triggerBindings"
         :class="dragAreaClasses"
         @drop="handleDrop"
         @dragover="handleDragOver"
@@ -743,7 +751,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
           <div class="semi-upload-drag-area-icon" x-semi-prop="dragIcon">
             <slot name="dragIcon">
               <UploadNodeRenderer v-if="props.dragIcon" :content="props.dragIcon" />
-              <IconUpload v-else size="extra-large" />
+              <IconUpload v-else size="extra-large" aria-hidden="true" />
             </slot>
           </div>
           <div class="semi-upload-drag-area-text">
@@ -778,9 +786,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
       <div
         v-else
         ref="uploadTrigger"
-        role="button"
-        tabindex="0"
-        :aria-disabled="props.disabled"
+        v-bind="triggerBindings"
         class="semi-upload-add"
         @click="openFileDialog"
       >
@@ -807,7 +813,8 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
         <div class="semi-upload-file-list-main" role="list" aria-label="picture list">
           <div
             v-if="showPictureAdd && props.hotSpotLocation === 'start'"
-            role="button"
+            v-bind="triggerBindings"
+            :aria-label="slots.default ? undefined : actionLabels.uploadFile"
             :class="pictureAddClasses"
             :style="{ height: props.picHeight, width: props.picWidth }"
             x-semi-prop="children"
@@ -817,7 +824,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
             @dragleave="props.draggable ? handleDragLeave($event) : undefined"
             @dragenter="props.draggable ? handleDragEnter($event) : undefined"
           >
-            <slot><IconPlus /></slot>
+            <slot><IconPlus aria-hidden="true" /></slot>
           </div>
           <template v-for="entry in fileRenderEntries" :key="entry.cardProps.key">
             <UploadNodeRenderer v-if="entry.content !== undefined" :content="entry.content" />
@@ -825,7 +832,8 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
           </template>
           <div
             v-if="showPictureAdd && props.hotSpotLocation === 'end'"
-            role="button"
+            v-bind="triggerBindings"
+            :aria-label="slots.default ? undefined : actionLabels.uploadFile"
             :class="pictureAddClasses"
             :style="{ height: props.picHeight, width: props.picWidth }"
             x-semi-prop="children"
@@ -835,13 +843,14 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
             @dragleave="props.draggable ? handleDragLeave($event) : undefined"
             @dragenter="props.draggable ? handleDragEnter($event) : undefined"
           >
-            <slot><IconPlus /></slot>
+            <slot><IconPlus aria-hidden="true" /></slot>
           </div>
         </div>
       </div>
       <div
         v-else-if="showPictureAdd"
-        role="button"
+        v-bind="triggerBindings"
+        :aria-label="slots.default ? undefined : actionLabels.uploadFile"
         :class="pictureAddClasses"
         :style="{ height: props.picHeight, width: props.picWidth }"
         x-semi-prop="children"
@@ -851,7 +860,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
         @dragleave="props.draggable ? handleDragLeave($event) : undefined"
         @dragenter="props.draggable ? handleDragEnter($event) : undefined"
       >
-        <slot><IconPlus /></slot>
+        <slot><IconPlus aria-hidden="true" /></slot>
       </div>
     </template>
 
