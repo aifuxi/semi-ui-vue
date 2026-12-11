@@ -66,6 +66,12 @@ test('Tree React/Vue 选择、禁用、搜索、键盘、样式与几何一致',
     });
   }
 
+  const checkbox = pair.vue.page
+    .locator('[data-key="beijing"]')
+    .getByRole('checkbox', { name: '北京' });
+  await expect(checkbox).toHaveCount(1);
+  await expect(checkbox).toHaveAccessibleName('北京');
+
   const reactBasic = pair.react.page.locator('[data-parity-target="tree-basic"]');
   const vueBasic = pair.vue.page.locator('[data-parity-target="tree-basic"]');
   await Promise.all([

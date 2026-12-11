@@ -29,16 +29,19 @@ const dataSource = [
 
 `rowSelection` 传 `true` 或配置对象：
 
-| 字段                                                                           | 说明                                            |
-| ------------------------------------------------------------------------------ | ----------------------------------------------- |
-| `type`                                                                         | `'checkbox'`（缺省）或 `'radio'`                |
-| `selectedRowKeys` / `defaultSelectedRowKeys`                                   | 受控 / 非受控选中键                             |
-| `onChange` / `onSelect` / `onSelectAll`                                        | 与 `select`/`selectAll`/`selectChange` 事件同源 |
-| `getCheckboxProps`                                                             | 返回 Checkbox props（`disabled` 等）            |
-| `fixed` / `width` / `hidden` / `clickRow` / `disabled`                         | 固定、宽度、隐藏、点击整行选择、整体禁用        |
-| `checkRelation`                                                                | 树形选择 `'related'` / `'unRelated'`            |
-| `renderCell`                                                                   | 完全自定义选择单元格                            |
-| `title` / `className` / `key` / `onCell` / `onHeaderCell` / `shouldCellUpdate` | 与普通列同义的单元格/表头属性                   |
+| 字段                                                                           | 说明                                                                                                   |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `type`                                                                         | `'checkbox'`（缺省）或 `'radio'`                                                                       |
+| `selectedRowKeys` / `defaultSelectedRowKeys`                                   | 受控 / 非受控选中键                                                                                    |
+| `onChange` / `onSelect` / `onSelectAll`                                        | 与 `select`/`selectAll`/`selectChange` 事件同源                                                        |
+| `getCheckboxProps`                                                             | 按记录返回 Checkbox props，可用 `ariaLabel` 自定义行选择名称                                           |
+| `selectAllAriaLabel`                                                           | 自定义表头复选框的无障碍名称，传字符串或 `(selected: boolean) => string`。未指定时随语言和全选状态更新 |
+| `fixed` / `width` / `hidden` / `clickRow` / `disabled`                         | 固定、宽度、隐藏、点击整行选择、整体禁用                                                               |
+| `checkRelation`                                                                | 树形选择 `'related'` / `'unRelated'`                                                                   |
+| `renderCell`                                                                   | 完全自定义选择单元格                                                                                   |
+| `title` / `className` / `key` / `onCell` / `onHeaderCell` / `shouldCellUpdate` | 与普通列同义的单元格/表头属性                                                                          |
+
+客户端分页的全选范围是筛选后可选的记录。服务端分页只传入当前页时，可用 `selectAllAriaLabel: (selected) => selected ? '取消全选当前页' : '全选当前页'` 明确范围。
 
 ## 排序、过滤与分页
 

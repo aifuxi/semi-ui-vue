@@ -810,7 +810,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
         v-if="showUploadList && visibleFileList.length"
         class="semi-upload-file-list semi-upload-picture-file-list"
       >
-        <div class="semi-upload-file-list-main" role="list" aria-label="picture list">
+        <div class="semi-upload-file-list-main" role="list" :aria-label="actionLabels.pictureList">
           <div
             v-if="showPictureAdd && props.hotSpotLocation === 'start'"
             v-bind="triggerBindings"
@@ -893,7 +893,7 @@ defineExpose<UploadExposed>({ insert, upload, openFileDialog, clear, remove });
           </button>
         </template>
       </div>
-      <div class="semi-upload-file-list-main" role="list" aria-label="file list">
+      <div class="semi-upload-file-list-main" role="list" :aria-label="actionLabels.fileList">
         <template v-for="entry in fileRenderEntries" :key="entry.cardProps.key">
           <UploadNodeRenderer v-if="entry.content !== undefined" :content="entry.content" />
           <UploadFileCard v-else v-bind="entry.cardProps" :_locale="locale" />

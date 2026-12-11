@@ -296,7 +296,7 @@ defineExpose<CheckboxExposed>({
               : undefined
         "
         :aria-checked="props.indeterminate ? undefined : effectiveChecked"
-        :aria-labelledby="hasAddon ? state.addonId : undefined"
+        :aria-labelledby="props.ariaLabelledby ?? (hasAddon ? state.addonId : undefined)"
         :aria-describedby="hasExtra ? state.extraId : props.ariaDescribedby"
         :aria-invalid="ariaInvalidValue"
         :aria-errormessage="props.ariaErrormessage"

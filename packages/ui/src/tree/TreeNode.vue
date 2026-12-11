@@ -275,8 +275,12 @@ const itemIcon = computed<VNodeChild>(() => {
   if (typeof icon === 'function') return icon(nodePayload.value);
   if (icon !== undefined) return icon;
   if (!props.directory) return undefined;
-  if (leaf.value) return h(IconFile, { class: 'semi-tree-option-item-icon' });
-  return h(props.expanded ? IconFolderOpen : IconFolder, { class: 'semi-tree-option-item-icon' });
+  if (leaf.value)
+    return h(IconFile, { class: 'semi-tree-option-item-icon', 'aria-hidden': 'true' });
+  return h(props.expanded ? IconFolderOpen : IconFolder, {
+    class: 'semi-tree-option-item-icon',
+    'aria-hidden': 'true',
+  });
 });
 
 function highlightedLabel(label: string): VNodeChild {
@@ -404,7 +408,7 @@ onBeforeUnmount(() => {
     <span :class="labelClasses">
       <div v-if="multiple" role="none" @click="handleCheck" @keypress="handleCheckboxKeydown">
         <Checkbox
-          aria-label="Toggle the checked state of checkbox"
+          :aria-labelledby="labelId"
           :checked="checked"
           :disabled="disabled"
           :indeterminate="halfChecked"

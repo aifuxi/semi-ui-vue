@@ -40,7 +40,7 @@ describe('Upload SSR', () => {
     expect(html).toContain('data-kind="ssr"');
     expect(html).toContain('width:320px');
     expect(html).toContain('semi-upload-hidden-input');
-    expect(html).toContain('aria-label="file list"');
+    expect(html).toContain('aria-label="文件列表"');
     expect(html).toContain('role="listitem"');
     expect(html).toContain('alpha.txt');
   });
@@ -51,7 +51,7 @@ describe('Upload SSR', () => {
     );
     expect(picture).toContain('semi-upload-picture');
     expect(picture).toContain('semi-upload-disabled');
-    expect(picture).toContain('aria-label="picture list"');
+    expect(picture).toContain('aria-label="图片列表"');
 
     const none = await renderToString(
       h(Upload, {

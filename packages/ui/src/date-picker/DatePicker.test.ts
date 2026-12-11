@@ -204,7 +204,7 @@ describe('DatePicker', () => {
     });
     await settle();
     expect(wrapper.classes()).toContain('semi-datepicker');
-    expect(wrapper.get('[role="combobox"]').attributes('aria-label')).toBe('Change date');
+    expect(wrapper.get('[role="combobox"]').attributes('aria-label')).toBe('更改日期');
     const input = wrapper.get('input');
     expect(input.element).toHaveProperty('value', '2024-05-10');
     expect(input.attributes('aria-describedby')).toBe('booking-help');

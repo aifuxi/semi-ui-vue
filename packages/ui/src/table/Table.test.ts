@@ -118,11 +118,40 @@ describe('Table', () => {
     });
     expect(wrapper.get('tbody input').attributes()).toMatchObject({
       name: 'Alpha',
-      'aria-label': 'Select this row',
+      'aria-label': '选择此行',
     });
     await wrapper.get('thead .semi-checkbox').trigger('click');
-    expect(wrapper.get('thead input').attributes('aria-label')).toBe('Deselect all rows');
-    expect(wrapper.get('tbody input').attributes('aria-label')).toBe('Deselect this row');
+    expect(wrapper.get('thead input').attributes('aria-label')).toBe('取消全选');
+    expect(wrapper.get('tbody input').attributes('aria-label')).toBe('取消选择此行');
+    wrapper.unmount();
+  });
+  it('通过公开配置自定义全选和逐行选择名称', async () => {
+    const getCheckboxProps = (record: Record<string, unknown>) => ({
+      ariaLabel: `选择 ${record.name}`,
+    });
+    const wrapper = mount(Table, {
+      props: {
+        columns,
+        dataSource: data,
+        pagination: false,
+        rowSelection: {
+          getCheckboxProps,
+          selectAllAriaLabel: (selected) => (selected ? '取消全选文档' : '全选文档'),
+        },
+      },
+    });
+    expect(wrapper.get('thead input').attributes('aria-label')).toBe('全选文档');
+    expect(wrapper.findAll('tbody input').map((input) => input.attributes('aria-label'))).toEqual([
+      '选择 Alpha',
+      '选择 Beta',
+    ]);
+    await wrapper.get('thead .semi-checkbox').trigger('click');
+    expect(wrapper.get('thead input').attributes('aria-label')).toBe('取消全选文档');
+    await wrapper.setProps({
+      rowSelection: { getCheckboxProps, type: 'radio', selectAllAriaLabel: '文档选择' },
+    });
+    expect(wrapper.get('thead input').attributes('aria-label')).toBe('文档选择');
+    expect(wrapper.get('tbody input[type="radio"]').attributes('aria-label')).toBe('选择 Alpha');
     wrapper.unmount();
   });
   it('分组列计数保留顶层列数，展开父行层级不随展开切换，自定义title优先', async () => {

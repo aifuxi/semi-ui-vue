@@ -124,16 +124,16 @@ describe('Table header sorting hit areas', () => {
     const sorter = heading.find('.semi-table-column-sorter-wrapper');
     expect(sorter.element.tagName).toBe('DIV');
     expect(sorter.find('.semi-table-column-sorter').element.tagName).toBe('DIV');
-    expect(sorter.attributes('aria-label')).toBe('Current sort order is none');
+    expect(sorter.attributes('aria-label')).toBe('当前未排序');
     await heading.trigger('click');
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange.mock.calls[0]![0].sorter.sortOrder).toBe('ascend');
-    expect(sorter.attributes('aria-label')).toBe('Current sort order is ascending');
+    expect(sorter.attributes('aria-label')).toBe('当前为升序');
     await sorter.trigger('click');
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(onHeaderClick).toHaveBeenCalledTimes(2);
     expect(onChange.mock.calls[1]![0].sorter.sortOrder).toBe('descend');
-    expect(sorter.attributes('aria-label')).toBe('Current sort order is descending');
+    expect(sorter.attributes('aria-label')).toBe('当前为降序');
     wrapper.unmount();
   });
 
@@ -163,8 +163,8 @@ describe('Table header sorting hit areas', () => {
     expect(filter.element.tagName).toBe('DIV');
     expect(filter.text()).toBe('\u200b');
     expect(filter.find('[role="button"]').attributes()).toMatchObject({
-      'aria-label': 'Filter data with this column',
-      'aria-haspopup': 'listbox',
+      'aria-label': '按此列筛选',
+      'aria-haspopup': 'menu',
     });
     await heading.trigger('click');
     expect(onHeaderClick).toHaveBeenCalledTimes(1);

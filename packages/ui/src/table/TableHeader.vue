@@ -2,6 +2,8 @@
 /* eslint-disable vue/require-default-prop -- internal header renderer preserves absent callbacks and configuration. */
 import { IconCaretdown, IconCaretup, IconFilter } from '@aifuxi/semi-icons-vue';
 import { Button } from '../button';
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Space } from '../space';
 import isEqual from 'lodash/isEqual';
 import { Checkbox, type CheckboxChangeEvent } from '../checkbox';
@@ -206,17 +208,23 @@ function renderFilterDropdownProps(
   };
 }
 
+const actionLabels = useActionLabels();
+
 function fullSelectionNode(): VNodeChild {
   if (!props.rowSelection) return undefined;
+  const selected = props.dataCount > 0 && props.selectedCount === props.dataCount;
+  const label = props.rowSelection.selectAllAriaLabel;
   return h(
     'span',
     { class: `${props.prefixCls}-selection-wrap` },
     h(Checkbox, {
-      checked: props.dataCount > 0 && props.selectedCount === props.dataCount,
+      checked: selected,
       disabled: Boolean(props.rowSelection.disabled),
       indeterminate: props.selectedCount > 0 && props.selectedCount < props.dataCount,
       style: { width: '16px' },
-      ariaLabel: `${props.dataCount > 0 && props.selectedCount === props.dataCount ? 'Deselect' : 'Select'} all rows`,
+      ariaLabel:
+        (typeof label === 'function' ? label(selected) : label) ??
+        (selected ? actionLabels.value.deselectAllRows : actionLabels.value.selectAllRows),
       onChange: selectAll,
     }),
   );
@@ -233,8 +241,13 @@ function clickColumnToSort(column: NormalizedTableColumn<Record<string, unknown>
 function sortAria(column: NormalizedTableColumn<Record<string, unknown>>) {
   const order = props.sortOrders.get(column.key);
   return {
-    'aria-label': `Current sort order is ${order ? `${order}ing` : 'none'}`,
-    'aria-roledescription': 'Sort data with this column',
+    'aria-label':
+      order === 'ascend'
+        ? actionLabels.value.sortAscending
+        : order === 'descend'
+          ? actionLabels.value.sortDescending
+          : actionLabels.value.sortNone,
+    'aria-roledescription': actionLabels.value.sortColumn,
   };
 }
 
@@ -247,7 +260,9 @@ function fullSorterNode(column: NormalizedTableColumn<Record<string, unknown>>):
     {
       class: `${props.prefixCls}-column-sorter-wrapper`,
       role: 'button',
-      tabindex: -1,
+      tabindex: 0,
+      onKeydown: activateButtonOnKey,
+      onKeyup: activateButtonOnKey,
       ...sortAria(column),
       onClick: (event: Event) => emit('sort', column, event),
     },
@@ -306,7 +321,9 @@ function sorterNode(column: NormalizedTableColumn<Record<string, unknown>>): VNo
     {
       class: `${props.prefixCls}-column-sorter-wrapper`,
       role: 'button',
-      tabindex: -1,
+      tabindex: 0,
+      onKeydown: activateButtonOnKey,
+      onKeyup: activateButtonOnKey,
       ...sortAria(column),
       onClick: clickColumnToSort(column)
         ? undefined
@@ -314,11 +331,6 @@ function sorterNode(column: NormalizedTableColumn<Record<string, unknown>>): VNo
             event.stopPropagation();
             emit('sort', column, event);
           },
-      onKeypress: (event: KeyboardEvent) => {
-        if (event.key !== 'Enter') return;
-        event.stopPropagation();
-        emit('sort', column, event);
-      },
     },
     [
       h(
@@ -414,10 +426,12 @@ function fullFilterNode(column: NormalizedTableColumn<Record<string, unknown>>):
               : column.filterIcon && column.filterIcon !== true
                 ? column.filterIcon
                 : h(IconFilter, {
-                    'aria-haspopup': 'listbox',
-                    'aria-label': 'Filter data with this column',
+                    'aria-haspopup': 'menu',
+                    'aria-label': actionLabels.value.filterColumn,
                     role: 'button',
-                    tabindex: -1,
+                    tabindex: 0,
+                    onKeydown: activateButtonOnKey,
+                    onKeyup: activateButtonOnKey,
                   }),
           ],
         ),
@@ -771,19 +785,10 @@ function selectAll(event: CheckboxChangeEvent): void {
             @mousedown="rememberHeaderMouseDown"
             @click="handleHeaderClick(cell, columnIndex, rowIndex, $event)"
           >
-            <span
+            <TableNodeRenderer
               v-if="cell.column.__kind === 'selection'"
-              :class="`${props.prefixCls}-selection-wrap`"
-            >
-              <Checkbox
-                :checked="props.dataCount > 0 && props.selectedCount === props.dataCount"
-                :indeterminate="props.selectedCount > 0 && props.selectedCount < props.dataCount"
-                :disabled="Boolean(props.rowSelection && props.rowSelection.disabled)"
-                :style="{ width: '16px' }"
-                :aria-label="`${props.dataCount > 0 && props.selectedCount === props.dataCount ? 'Deselect' : 'Select'} all rows`"
-                @change="selectAll"
-              />
-            </span>
+              :content="fullSelectionNode()"
+            />
             <TableNodeRenderer
               v-else-if="typeof cell.column.title === 'function'"
               :content="columnTitle(cell.column)"
@@ -829,9 +834,11 @@ function selectAll(event: CheckboxChangeEvent): void {
                   <IconFilter
                     v-else
                     role="button"
-                    aria-label="Filter data with this column"
-                    aria-haspopup="listbox"
-                    tabindex="-1"
+                    :aria-label="actionLabels.filterColumn"
+                    aria-haspopup="menu"
+                    tabindex="0"
+                    @keydown="activateButtonOnKey"
+                    @keyup="activateButtonOnKey"
                   />
                 </div>
                 <template #content>

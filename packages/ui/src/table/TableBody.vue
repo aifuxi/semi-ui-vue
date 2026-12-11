@@ -2,6 +2,8 @@
 /* eslint-disable vue/require-default-prop, vue/no-required-prop-with-default -- internal renderer preserves absent callback and VNode semantics. */
 import { IconChevronRight, IconTreeTriangleRight } from '@aifuxi/semi-icons-vue';
 import { Checkbox, type CheckboxChangeEvent } from '../checkbox';
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Radio, type RadioChangeEvent } from '../radio';
 import {
   computed,
@@ -98,6 +100,7 @@ const emit = defineEmits<{
   groupExpand: [groupKey: TableRowKey, event: MouseEvent];
   select: [row: FlatTableRecord<Record<string, unknown>>, selected: boolean, event: Event];
 }>();
+const actionLabels = useActionLabels();
 const hoveredKeys = shallowRef(new Set<TableRowKey>());
 
 function checkboxProps(row: FlatTableRecord<Record<string, unknown>>) {
@@ -201,20 +204,16 @@ function expandNode(row: FlatTableRecord<Record<string, unknown>>): VNodeChild {
   return h(
     'span',
     {
-      'aria-label': 'Expand this row',
+      'aria-label': expanded ? actionLabels.value.collapseRow : actionLabels.value.expandRow,
       class: `${props.prefixCls}-expand-icon`,
       role: 'button',
-      tabindex: -1,
+      tabindex: 0,
+      onKeydown: activateButtonOnKey,
+      onKeyup: activateButtonOnKey,
       onClick: (event: MouseEvent) => {
         event.stopPropagation();
         if (row.sectionRow) emit('groupExpand', row.key, event);
         else emit('expand', row, event);
-      },
-      onKeypress: (event: KeyboardEvent) => {
-        if (event.key === 'Enter') {
-          if (row.sectionRow) emit('groupExpand', row.key, event as unknown as MouseEvent);
-          else emit('expand', row, event as unknown as MouseEvent);
-        }
       },
     },
     [icon],
@@ -224,13 +223,19 @@ function expandNode(row: FlatTableRecord<Record<string, unknown>>): VNodeChild {
 function selectionNode(row: FlatTableRecord<Record<string, unknown>>): VNodeChild {
   if (!props.rowSelection) return undefined;
   const selected = props.selectedKeys.has(row.key);
-  const disabled = rowDisabled(row);
+  const controlProps = checkboxProps(row);
+  const disabled = Boolean(controlProps.disabled);
+  const ariaLabel =
+    controlProps.ariaLabel ??
+    (selected && props.rowSelection.type !== 'radio'
+      ? actionLabels.value.deselectRow
+      : actionLabels.value.selectRow);
   const select = (checked: boolean, event: Event) => emit('select', row, checked, event);
   const origin =
     props.rowSelection.type === 'radio'
       ? h(Radio as never, {
-          ...checkboxProps(row),
-          ariaLabel: `${selected ? 'Deselect' : 'Select'} this row`,
+          ...controlProps,
+          ariaLabel,
           checked: selected,
           disabled,
           style: { width: '16px' },
@@ -238,8 +243,8 @@ function selectionNode(row: FlatTableRecord<Record<string, unknown>>): VNodeChil
             select(event.target.checked, event as unknown as Event),
         })
       : h(Checkbox as never, {
-          ...checkboxProps(row),
-          ariaLabel: `${selected ? 'Deselect' : 'Select'} this row`,
+          ...controlProps,
+          ariaLabel,
           checked: selected,
           disabled,
           indeterminate: props.halfSelectedKeys.has(row.key),

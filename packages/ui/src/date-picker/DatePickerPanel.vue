@@ -11,6 +11,8 @@ import { addMonths, addYears, format, isAfter, subMonths, subYears } from 'date-
 import { computed, inject, ref, useTemplateRef, watch, type VNodeChild } from 'vue';
 
 import { Button } from '../button';
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
+import { useActionLabels } from '../locale/use-action-labels';
 import { configContextKey } from '../config-provider';
 import TimePickerPanel from '../time-picker/TimePickerPanel.vue';
 import type { TimePickerLocale } from '../time-picker/types';
@@ -46,6 +48,7 @@ const props = defineProps<{
   value: Date[];
 }>();
 
+const actionLabels = useActionLabels(() => props.props.localeCode);
 const injectedConfig = inject(configContextKey, undefined);
 const insetInputs = useTemplateRef<{ focus(index: number): void }>('insetInputs');
 /** 暴露给上层 Foundation 适配器，在 Popover ready 后移动真实输入焦点。 */
@@ -393,7 +396,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                   <div class="semi-datepicker-navigation">
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Previous year"
+                      :aria-label="actionLabels.previousYear"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -406,7 +409,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     ></Button>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Previous month"
+                      :aria-label="actionLabels.previousMonth"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -428,7 +431,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     </div>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Next month"
+                      :aria-label="actionLabels.nextMonth"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -446,7 +449,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     ></Button>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Next year"
+                      :aria-label="actionLabels.nextYear"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -484,11 +487,14 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                 <div v-if="isTime && !props.props.insetInput" class="semi-datepicker-switch">
                   <div
                     role="button"
-                    aria-label="Switch to date panel"
+                    :aria-label="actionLabels.switchToDate"
+                    tabindex="0"
                     :class="[
                       'semi-datepicker-switch-date',
                       timeOpen !== 'left' && 'semi-datepicker-switch-date-active',
                     ]"
+                    @keydown="activateButtonOnKey"
+                    @keyup="activateButtonOnKey"
                     @click="timeOpen = false"
                   >
                     <IconCalendar v-if="props.props.density !== 'compact'" /><span
@@ -505,12 +511,16 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                   </div>
                   <div
                     role="button"
-                    aria-label="Switch to time panel"
+                    :aria-label="actionLabels.switchToTime"
+                    :aria-disabled="props.props.disabledTimePicker || undefined"
+                    :tabindex="props.props.disabledTimePicker ? -1 : 0"
                     :class="[
                       'semi-datepicker-switch-time',
                       props.props.disabledTimePicker && 'semi-datepicker-switch-time-disabled',
                       timeOpen === 'left' && 'semi-datepicker-switch-date-active',
                     ]"
+                    @keydown="activateButtonOnKey"
+                    @keyup="activateButtonOnKey"
                     @click="!props.props.disabledTimePicker && (timeOpen = 'left')"
                   >
                     <IconClock v-if="props.props.density !== 'compact'" /><span
@@ -549,7 +559,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                   <div class="semi-datepicker-navigation">
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Previous year"
+                      :aria-label="actionLabels.previousYear"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -563,7 +573,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     ></Button>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Previous month"
+                      :aria-label="actionLabels.previousMonth"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -582,7 +592,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     </div>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Next month"
+                      :aria-label="actionLabels.nextMonth"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -595,7 +605,7 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                     ></Button>
                     <Button
                       :size="navigationButtonSize"
-                      aria-label="Next year"
+                      :aria-label="actionLabels.nextYear"
                       theme="borderless"
                       type="tertiary"
                       no-horizontal-padding
@@ -628,11 +638,14 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                 <div v-if="isTime && !props.props.insetInput" class="semi-datepicker-switch">
                   <div
                     role="button"
-                    aria-label="Switch to date panel"
+                    :aria-label="actionLabels.switchToDate"
+                    tabindex="0"
                     :class="[
                       'semi-datepicker-switch-date',
                       timeOpen !== 'right' && 'semi-datepicker-switch-date-active',
                     ]"
+                    @keydown="activateButtonOnKey"
+                    @keyup="activateButtonOnKey"
                     @click="timeOpen = false"
                   >
                     <IconCalendar v-if="props.props.density !== 'compact'" /><span
@@ -649,12 +662,16 @@ function isDisabledDate(date: Date, options?: Record<string, unknown>): boolean 
                   </div>
                   <div
                     role="button"
-                    aria-label="Switch to time panel"
+                    :aria-label="actionLabels.switchToTime"
+                    :aria-disabled="props.props.disabledTimePicker || undefined"
+                    :tabindex="props.props.disabledTimePicker ? -1 : 0"
                     :class="[
                       'semi-datepicker-switch-time',
                       props.props.disabledTimePicker && 'semi-datepicker-switch-time-disabled',
                       timeOpen === 'right' && 'semi-datepicker-switch-date-active',
                     ]"
+                    @keydown="activateButtonOnKey"
+                    @keyup="activateButtonOnKey"
                     @click="!props.props.disabledTimePicker && (timeOpen = 'right')"
                   >
                     <IconClock v-if="props.props.density !== 'compact'" /><span

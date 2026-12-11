@@ -29,16 +29,19 @@ const dataSource = [
 
 `rowSelection` accepts `true` or a config object:
 
-| Field                                                                          | Description                                         |
-| ------------------------------------------------------------------------------ | --------------------------------------------------- |
-| `type`                                                                         | `'checkbox'` (default) or `'radio'`                 |
-| `selectedRowKeys` / `defaultSelectedRowKeys`                                   | Controlled / uncontrolled keys                      |
-| `onChange` / `onSelect` / `onSelectAll`                                        | Backed by `select`/`selectAll`/`selectChange`       |
-| `getCheckboxProps`                                                             | Returns Checkbox props (e.g. `disabled`)            |
-| `fixed` / `width` / `hidden` / `clickRow` / `disabled`                         | Fixed, width, hidden, row-click selection, disabled |
-| `checkRelation`                                                                | Tree selection `'related'` / `'unRelated'`          |
-| `renderCell`                                                                   | Fully custom selection cell                         |
-| `title` / `className` / `key` / `onCell` / `onHeaderCell` / `shouldCellUpdate` | Same cell/header attributes as a normal column      |
+| Field                                                                          | Description                                                                                                                                         |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                                                                         | `'checkbox'` (default) or `'radio'`                                                                                                                 |
+| `selectedRowKeys` / `defaultSelectedRowKeys`                                   | Controlled / uncontrolled keys                                                                                                                      |
+| `onChange` / `onSelect` / `onSelectAll`                                        | Backed by `select`/`selectAll`/`selectChange`                                                                                                       |
+| `getCheckboxProps`                                                             | Returns Checkbox props for each record. Set `ariaLabel` to name the row selection control                                                           |
+| `selectAllAriaLabel`                                                           | Accessible name for the header checkbox, as a string or `(selected: boolean) => string`. Defaults to a localized label based on the selection state |
+| `fixed` / `width` / `hidden` / `clickRow` / `disabled`                         | Fixed, width, hidden, row-click selection, disabled                                                                                                 |
+| `checkRelation`                                                                | Tree selection `'related'` / `'unRelated'`                                                                                                          |
+| `renderCell`                                                                   | Fully custom selection cell                                                                                                                         |
+| `title` / `className` / `key` / `onCell` / `onHeaderCell` / `shouldCellUpdate` | Same cell/header attributes as a normal column                                                                                                      |
+
+With client-side pagination, the header checkbox applies to all selectable records matching the filters. For server-side pagination that supplies only the current page, use `selectAllAriaLabel` to describe that scope.
 
 ## Sorting, filtering and pagination
 
