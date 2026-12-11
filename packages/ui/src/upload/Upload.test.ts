@@ -194,7 +194,7 @@ describe('Upload', () => {
     expect((wrapper.element as HTMLElement).style.width).toBe('360px');
     expect(wrapper.findAll('input[type="file"]')).toHaveLength(2);
     expect(wrapper.get('.semi-upload-add').attributes('role')).toBe('button');
-    expect(wrapper.get('[aria-label="file list"]').attributes('role')).toBe('list');
+    expect(wrapper.get('[aria-label="文件列表"]').attributes('role')).toBe('list');
     expect(wrapper.get('.semi-upload-file-card').attributes('role')).toBe('listitem');
     expect(wrapper.text()).toContain('report.pdf');
     expect(wrapper.text()).toContain('已选择文件');
@@ -400,7 +400,7 @@ describe('Upload', () => {
         listType: 'picture',
       },
     });
-    expect(picture.get('[aria-label="picture list"]').attributes('role')).toBe('list');
+    expect(picture.get('[aria-label="图片列表"]').attributes('role')).toBe('list');
     expect(picture.get('.semi-upload-picture-file-card').attributes('role')).toBe('listitem');
     expect(
       picture.get('.semi-upload-file-list-main').element.firstElementChild?.classList,

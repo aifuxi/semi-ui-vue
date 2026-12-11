@@ -55,7 +55,7 @@ describe('Table public change queries', () => {
     expect(second.sorter).toEqual({ ...ascending, sortOrder: 'descend' });
     expect(second.filters).toEqual([ascending]);
     expect(wrapper.get('.semi-table-column-sorter-wrapper').attributes('aria-label')).toBe(
-      'Current sort order is ascending',
+      '当前为升序',
     );
 
     // The documented consumer merges sorter first, then all filter queries.
@@ -70,7 +70,7 @@ describe('Table public change queries', () => {
     expect(third.sorter?.sortOrder).toBe('descend');
     expect(third.filters).toEqual([ascending]);
     expect(wrapper.get('.semi-table-column-sorter-wrapper').attributes('aria-label')).toBe(
-      'Current sort order is ascending',
+      '当前为升序',
     );
     const dateColumn = { dataIndex: 'date', title: 'Date', sorter: sizeSorter };
     let columns: TableColumnProps[] = [ascending, dateColumn, nameColumn];
@@ -96,7 +96,7 @@ describe('Table public change queries', () => {
         wrapper
           .findAll('.semi-table-column-sorter-wrapper')
           .map((sorter) => sorter.attributes('aria-label')),
-      ).toEqual(['Current sort order is ascending', 'Current sort order is ascending']);
+      ).toEqual(['当前为升序', '当前为升序']);
     }
     wrapper.unmount();
   });

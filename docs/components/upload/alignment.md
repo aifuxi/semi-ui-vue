@@ -60,7 +60,7 @@
 
 - 根 `.semi-upload`；picture、disabled、default/error/warning/success 状态 class 与 `x-prompt-pos` 保留。
 - 两个隐藏 input 分别为 `.semi-upload-hidden-input`、`.semi-upload-hidden-input-replace`，均 `tabindex=-1`；普通 trigger/drag area 保留 `role=button`、`tabindex=0`、`aria-disabled`。
-- list 模式为 `.semi-upload-file-list`，主区 `role=list aria-label="file list"`；picture 为 `aria-label="picture list"`，卡片均 `role=listitem`。
+- list 模式为 `.semi-upload-file-list`，主区 `role=list`，list 与 picture 分别使用本地化的「文件列表」和「图片列表」名称，卡片均 `role=listitem`。
 - list 卡固定 250×52，preview 36×36；picture 卡与 add trigger 默认 96×96；默认主题 SCSS直接编译，保留 hover/fail/progress/drag legal/disabled 与 dark token。
 - prompt 的 left/right/bottom flex 次序、图片 hot spot、定制 picWidth/picHeight 和 RTL 的 margin/close/progress 翻转按固定 SCSS。
 - 组件不新增自身 enter/leave 动效；Progress/Spin/Tooltip/Modal/Cropper 沿用既有切片动效。

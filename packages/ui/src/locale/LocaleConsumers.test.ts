@@ -70,6 +70,26 @@ describe('Locale 文档消费者', () => {
     wrapper.unmount();
   });
 
+  it('Table 全选和行选择的默认名称随 LocaleProvider 切换', async () => {
+    const language = shallowRef<Readonly<SemiLocale>>(enGB);
+    const wrapper = mount(() =>
+      h(LocaleProvider, { locale: language.value }, () =>
+        h(Table, {
+          columns: [{ title: 'Name', dataIndex: 'name' }],
+          dataSource: [{ key: 'a', name: 'Alpha' }],
+          pagination: false,
+          rowSelection: true,
+        }),
+      ),
+    );
+    const labels = () => wrapper.findAll('input').map((input) => input.attributes('aria-label'));
+    expect(labels()).toEqual(['Select all rows', 'Select this row']);
+    language.value = zhTW;
+    await nextTick();
+    expect(labels()).toEqual(['全選', '選取此列']);
+    wrapper.unmount();
+  });
+
   it('空 Table 保留分页容器与自定义说明，数据恢复后显示分页', async () => {
     const wrapper = mount(Table, {
       props: {

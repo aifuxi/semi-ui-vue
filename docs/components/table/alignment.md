@@ -30,7 +30,7 @@
 - 内容：`title`/`#title`、`footer`/`#footer`、`empty`/`#empty`；slot 优先于同名静态 prop，函数收到当前页数据。
 - 列：嵌套 `children`、`title`、`dataIndex`、`key`、`width`、`align`、`fixed`、`ellipsis`、`className`、`colSpan`、`render`、`onCell`、`onHeaderCell`、`sorter`/`sortOrder`/`defaultSortOrder`、`filters`/`filteredValue`/`defaultFilteredValue`/`onFilter`、`resize`。
 - Vue 额外提供 `#cell="{ text, record, rowIndex, column }"`、`#headerCell="{ column }"`、`#expandedRow` 和 `#groupSection` 作为 React render prop 的模板映射；column 上显式函数仍完整保留。
-- 选择：`rowSelection` 的 selected/defaultSelected keys、checkbox/radio、disabled、hidden、fixed、width、title、clickRow、getCheckboxProps、renderCell、onCell/onHeaderCell 及 change/select/selectAll 回调；Vue 同时 emit `selectChange`、`select`、`selectAll`。
+- 选择：`rowSelection` 的 selected/defaultSelected keys、checkbox/radio、disabled、hidden、fixed、width、title、clickRow、getCheckboxProps、selectAllAriaLabel、renderCell、onCell/onHeaderCell 及 change/select/selectAll 回调；Vue 同时 emit `selectChange`、`select`、`selectAll`。
 - 展开/树：`expandedRowRender`/`#expandedRow`、`expandedRowKeys`、`defaultExpandedRowKeys`、`defaultExpandAllRows`、`expandAllRows`、`rowExpandable`、`expandIcon`、`expandRowByClick`、`hideExpandedColumn`、`indentSize`、`onExpand`、`onExpandedRowsChange`；Vue emit `expand`、`expandedRowsChange`。
 - 分页：`pagination=false/true/object`、`position=top/bottom/both`、`renderPagination`/`#pagination`；受控 `currentPage/pageSize` 不被组件改写，变化通过 `change` 与 `pageChange` 上报。
 - 行：`onRow`、`onHeaderRow`、`onGroupedRow` 返回的 class/style/data/aria/原生监听落到对应行节点；普通表体使用 tr，虚拟表体使用 div；`groupBy`/`renderGroupSection`；`rowSpanHover`。

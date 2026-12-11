@@ -66,11 +66,12 @@ for (const theme of ['light', 'dark'] as const) {
           uiReviewDensity: density,
         });
         if (density === 'compact' && !['month', 'monthRange', 'year'].includes(type)) {
-          for (const { page } of [pair.react, pair.vue]) {
-            await expect(page.getByRole('button', { name: 'Previous year' }).first()).toHaveClass(
-              /semi-button-size-small/,
-            );
-          }
+          await expect(
+            pair.react.page.getByRole('button', { name: 'Previous year' }).first(),
+          ).toHaveClass(/semi-button-size-small/);
+          await expect(pair.vue.page.getByRole('button', { name: '上一年' }).first()).toHaveClass(
+            /semi-button-size-small/,
+          );
         }
         await expectPanelsEqual(pair);
       });
@@ -140,13 +141,26 @@ for (const theme of ['light', 'dark'] as const) {
 
   test(`DatePicker 日期时间切换为真实时间滚动列 ${theme}`, async ({ context }) => {
     const pair = await openReview(context, theme, { uiReviewType: 'dateTime' });
+    await pair.react.page.getByRole('button', { name: 'Switch to time panel' }).click();
+    const timeSwitch = pair.vue.page.getByRole('button', { name: '切换到时间面板' });
+    await timeSwitch.click();
     for (const { page } of [pair.react, pair.vue]) {
-      await page.getByRole('button', { name: 'Switch to time panel' }).click();
       await expect(page.locator('.date-picker-target-popup .semi-scrolllist-item')).toHaveCount(3);
       await expect(page.locator('.date-picker-target-popup .semi-timepicker-input')).toHaveCount(0);
       await page.mouse.move(0, 0);
     }
     await expectPanelsEqual(pair);
+
+    const dateSwitch = pair.vue.page.getByRole('button', { name: '切换到日期面板' });
+    await expect(dateSwitch).toHaveAttribute('tabindex', '0');
+    await dateSwitch.press('Enter');
+    await expect(dateSwitch).toBeFocused();
+    const timeColumns = pair.vue.page.locator('.date-picker-target-popup .semi-scrolllist-item');
+    await expect(timeColumns).toHaveCount(0);
+    await expect(timeSwitch).toHaveAttribute('tabindex', '0');
+    await timeSwitch.press('Space');
+    await expect(timeSwitch).toBeFocused();
+    await expect(timeColumns).toHaveCount(3);
   });
 
   test(`DatePicker 年月导航回到日期网格 ${theme}`, async ({ context }) => {

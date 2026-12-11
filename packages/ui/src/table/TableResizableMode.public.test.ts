@@ -121,7 +121,7 @@ describe('Table resizable mode boundary', () => {
     expect(wrapper.get('[data-row-key="9"]').classes()).not.toContain('semi-table-row-selected');
     expect(wrapper.get('.expanded-content').text()).toBe('9');
     expect(wrapper.get('.semi-table-column-sorter-wrapper').attributes('aria-label')).toBe(
-      'Current sort order is descending',
+      '当前为降序',
     );
     expect(onChange).toHaveBeenCalledTimes(notifications);
     expect(document.querySelectorAll('.semi-table-column-filter-dropdown')).toHaveLength(1);

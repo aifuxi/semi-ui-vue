@@ -18,6 +18,9 @@ for (const direction of ['ltr', 'rtl'] as const) {
       const table = host.locator('.semi-table-wrapper');
       await expectFixedColumnAlignment(table, direction, 56, 80);
       await expect(table.locator('tbody tr')).toHaveCount(20);
+      await expect(
+        table.locator('thead').getByRole('checkbox', { name: '全选', exact: true }),
+      ).toBeVisible();
       // 右侧边界及纵向滚动均使用原生滚动事件。
       await table.locator('.semi-table-body').evaluate((body, rtl) => {
         body.scrollLeft = rtl ? -body.scrollWidth : body.scrollWidth;
@@ -49,10 +52,16 @@ for (const direction of ['ltr', 'rtl'] as const) {
       await expect(table.locator('.semi-table-body')).toHaveJSProperty('scrollTop', 0);
       await expectFixedColumnAlignment(table, direction, 72, 112);
       /** 通过可访问名称点击当前页第一个选择框，验证真实可点击区域。 */
-      const selection = table.locator('tbody tr').first().getByRole('checkbox');
+      const selection = table
+        .locator('tbody tr')
+        .first()
+        .getByRole('checkbox', { name: '选择此行' });
+      await expect(selection).toBeVisible();
       // Semi 的装饰层覆盖原生 input；点击实际可见的 label，继续验证选择结果。
       await table.locator('tbody tr').first().locator('.semi-checkbox').click();
-      await expect(selection).toBeChecked();
+      await expect(
+        table.locator('tbody tr').first().getByRole('checkbox', { name: '取消选择此行' }),
+      ).toBeChecked();
       // 表格有内部滚动条，但不应把整页撑出横向溢出。
       expect(
         await page.evaluate(

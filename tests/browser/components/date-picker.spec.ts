@@ -59,7 +59,7 @@ test('DatePicker React/Vue 样式、几何、月份导航与选择同步一致',
   }
   await Promise.all([
     pair.react.page.getByRole('button', { name: 'Next month' }).click(),
-    pair.vue.page.getByRole('button', { name: 'Next month' }).click(),
+    pair.vue.page.getByRole('button', { name: '下个月' }).click(),
   ]);
   await Promise.all([
     expect(pair.react.page.locator('[role="gridcell"][aria-label="2024-06-12"]')).toBeVisible(),

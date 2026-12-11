@@ -27,6 +27,7 @@ import {
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
 import { Input, type InputExposed } from '../input';
 import { useActionLabels } from '../locale/use-action-labels';
+import { localeContextKey } from '../locale/locale-context';
 import { Popover } from '../popover';
 import { useRenderComputed } from '../_utils';
 import DatePickerNodeRenderer from './DatePickerNodeRenderer';
@@ -122,8 +123,8 @@ const DEFAULT_EN_US_LOCALE: Readonly<DatePickerLocale> = Object.freeze({
 });
 
 defineOptions({ name: 'DatePicker', inheritAttrs: false });
-const actionLabels = useActionLabels();
 const props = defineProps<DatePickerProps>();
+const actionLabels = useActionLabels(() => props.localeCode);
 const emit = defineEmits<DatePickerEmits>();
 defineSlots<DatePickerSlots>();
 const attrs = useAttrs();
@@ -134,10 +135,14 @@ const panelComponent = useTemplateRef<{ focusInsetInput(index: number): void }>(
 const rangeStartComponent = useTemplateRef<InputExposed>('rangeStartComponent');
 const rangeEndComponent = useTemplateRef<InputExposed>('rangeEndComponent');
 const injectedConfig = inject(configContextKey, undefined);
+const injectedLocale = inject(localeContextKey, undefined);
 const config = computed<ConfigContextValue>(() =>
   injectedConfig
     ? injectedConfig.value
-    : ({ direction: 'ltr', locale: { code: 'zh-CN' } } as ConfigContextValue),
+    : ({
+        direction: 'ltr',
+        locale: injectedLocale?.value ?? { code: 'zh-CN' },
+      } as ConfigContextValue),
 );
 
 function hasRawProp(name: string): boolean {
@@ -665,7 +670,7 @@ watch(
       </template>
       <div
         role="combobox"
-        :aria-label="state.value.length ? 'Change date' : 'Choose date'"
+        :aria-label="state.value.length ? actionLabels.changeDate : actionLabels.chooseDate"
         :aria-disabled="runtimeProps.disabled"
         :class="inputClasses"
         @click="handleTriggerClick"

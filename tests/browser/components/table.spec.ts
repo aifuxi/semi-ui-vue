@@ -38,13 +38,45 @@ test('Table 键盘选择时 Chromium 无障碍树报告表头的三种选中状�
 
   const table = page.getByTestId('table-vue');
   const header = table.locator('thead').getByRole('checkbox');
-  await expect.poll(() => checkedInAccessibilityTree('Select all rows')).toBe('false');
-  await table.locator('tbody').getByRole('checkbox').first().press('Space');
-  await expect.poll(() => checkedInAccessibilityTree('Select all rows')).toBe('mixed');
+  await expect.poll(() => checkedInAccessibilityTree('全选')).toBe('false');
+  expect(await checkedInAccessibilityTree('选择此行')).toBe('false');
+  await table.locator('tbody').getByRole('checkbox', { name: '选择此行' }).first().press('Space');
+  await expect.poll(() => checkedInAccessibilityTree('全选')).toBe('mixed');
   await header.press('Space');
-  await expect.poll(() => checkedInAccessibilityTree('Deselect all rows')).toBe('true');
+  await expect.poll(() => checkedInAccessibilityTree('取消全选')).toBe('true');
   await header.press('Space');
-  await expect.poll(() => checkedInAccessibilityTree('Select all rows')).toBe('false');
+  await expect.poll(() => checkedInAccessibilityTree('全选')).toBe('false');
+});
+
+test('Table 排序、筛选与展开控件支持键盘激活', async ({ page }) => {
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'table',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('reviewState', 'sort-filter');
+  await page.goto(url.href);
+  const sorter = page.getByRole('button', { name: '当前未排序' });
+  await expect(sorter).toHaveAttribute('tabindex', '0');
+  await sorter.press('Space');
+  await expect(page.getByRole('button', { name: '当前为升序' })).toBeFocused();
+
+  const filter = page.getByRole('button', { name: '按此列筛选' });
+  await expect(filter).toHaveAttribute('tabindex', '0');
+  await filter.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+
+  url.searchParams.delete('reviewState');
+  url.searchParams.set('reviewVariant', 'expanded');
+  await page.goto(url.href);
+  const row = page.locator('[data-row-key="worker"]');
+  const expand = row.getByRole('button', { name: '展开此行' });
+  await expect(expand).toHaveAttribute('tabindex', '0');
+  await expand.press('Enter');
+  await expect(row.getByRole('button', { name: '折叠此行' })).toBeFocused();
 });
 
 for (const theme of ['light', 'dark'] as const) {

@@ -179,6 +179,7 @@ export interface TableRowSelection<RecordType extends Record<string, unknown>> {
     changedRows?: RecordType[],
   ) => void;
   renderCell?: (args: TableRowSelectionRenderCellArgs<RecordType>) => VNodeChild;
+  selectAllAriaLabel?: string | ((selected: boolean) => string);
   selectedRowKeys?: TableRowKey[];
   shouldCellUpdate?: TableColumn<RecordType>['shouldCellUpdate'];
   title?: VNodeChild;
