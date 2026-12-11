@@ -1,5 +1,9 @@
 # @aifuxi/semi-theme-default
 
+## 2.3.9
+
+No changes in this release.
+
 ## 2.3.8
 
 ### Patch Changes
