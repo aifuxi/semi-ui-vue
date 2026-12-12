@@ -3,45 +3,73 @@ import type { ColorMode } from '@aifuxi/semi-theme-default/colors';
 export interface ControlGlow {
   enabled: boolean;
   trigger: 'both' | 'hover' | 'focus';
+  // 原有三个字段继续控制聚焦，旧主题的聚焦参数可原样载入。
   width: number;
   light: number;
   dark: number;
+  hoverWidth: number;
+  hoverLight: number;
+  hoverDark: number;
 }
 
-// 默认关闭，保持 Semi 的初始外观。宽度包含紧贴控件的 1px 轮廓。
+// 迭鹿控件使用单层、无模糊的外扩光晕。默认关闭，保持 Semi 的初始外观。
 export const defaultGlow: ControlGlow = {
   enabled: false,
   trigger: 'both',
-  width: 3,
-  light: 26,
-  dark: 36,
+  width: 4,
+  light: 10,
+  dark: 18,
+  hoverWidth: 3,
+  hoverLight: 24,
+  hoverDark: 32,
 };
+
+export const glowFields = {
+  hover: { width: 'hoverWidth', light: 'hoverLight', dark: 'hoverDark' },
+  focus: { width: 'width', light: 'light', dark: 'dark' },
+} as const;
+type GlowState = keyof typeof glowFields;
 
 export function readGlow(value: unknown): ControlGlow {
   if (value === undefined) return { ...defaultGlow };
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('控件光晕设置无效。');
-  const { enabled, trigger, width, light, dark } = value as Partial<ControlGlow>;
+  const {
+    enabled,
+    trigger,
+    width,
+    light,
+    dark,
+    hoverWidth = width,
+    hoverLight = light,
+    hoverDark = dark,
+  } = value as Partial<ControlGlow>;
   if (
     typeof enabled !== 'boolean' ||
     (trigger !== 'both' && trigger !== 'hover' && trigger !== 'focus') ||
     !inRange(width, 12) ||
     !inRange(light, 100) ||
-    !inRange(dark, 100)
+    !inRange(dark, 100) ||
+    !inRange(hoverWidth, 12) ||
+    !inRange(hoverLight, 100) ||
+    !inRange(hoverDark, 100)
   )
     throw new Error('控件光晕设置无效。');
-  return { enabled, trigger, width, light, dark };
+  return { enabled, trigger, width, light, dark, hoverWidth, hoverLight, hoverDark };
 }
 
 function inRange(value: unknown, max: number): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= max;
 }
 
-export function glowShadow(glow: ControlGlow, mode: ColorMode, color: string): string {
-  // 前层在悬浮时勾出轮廓，聚焦时与控件原有边框相邻。外圈从下层透出，宽度为 1px 时强度仍可调。
-  const edge = `0 0 0 1px color-mix(in srgb, ${color} 68%, transparent)`;
-  const ring = `0 0 0 ${glow.width}px color-mix(in srgb, ${color} ${glow[mode]}%, transparent)`;
-  return `${edge}, ${ring}`;
+export function glowShadow(
+  glow: ControlGlow,
+  mode: ColorMode,
+  color: string,
+  state: GlowState,
+): string {
+  const keys = glowFields[state];
+  return `0 0 0 ${glow[keys.width]}px color-mix(in srgb, ${color} ${glow[keys[mode]]}%, transparent)`;
 }
 
 // 组合选择器及其独立弹层中的搜索框不重复绘制光晕。只读控件保留反馈。
@@ -51,22 +79,33 @@ const controls = [
   '.semi-input-textarea-wrapper:not(.semi-input-textarea-borderless, .semi-input-textarea-wrapper-disabled)',
 ];
 const triggers = {
-  both: ':is(:hover, :focus-within, .semi-select-open)',
   hover: ':hover:not(:focus-within, .semi-select-open)',
   focus: ':is(:focus-within, .semi-select-open)',
 };
 
 export function glowBindings(glow: ControlGlow, mode: ColorMode) {
-  const target = `:is(${controls.join(', ')})${triggers[glow.trigger]}`;
-  const bindings = [
-    { selector: target, shadow: glowShadow(glow, mode, 'var(--semi-color-focus-border)') },
-  ];
-  for (const state of ['error', 'warning'] as const) {
-    const role = state === 'error' ? 'danger' : 'warning';
-    bindings.push({
-      selector: `${target}:is(.semi-input-wrapper-${state}, .semi-select-${state}, .semi-input-textarea-wrapper-${state})`,
-      shadow: glowShadow(glow, mode, `var(--semi-color-${role})`),
-    });
-  }
-  return bindings;
+  // 鼠标仍停在已聚焦或已展开的控件上时，只让聚焦规则生效。
+  const states: GlowState[] = glow.trigger === 'both' ? ['hover', 'focus'] : [glow.trigger];
+  return states.flatMap((state) => {
+    const target = `:is(${controls.join(', ')})${triggers[state]}`;
+    const shadow = (role: string) => glowShadow(glow, mode, `var(--semi-color-${role})`, state);
+    const bindings = [{ selector: target, shadow: shadow('focus-border') }];
+    for (const status of ['error', 'warning'] as const) {
+      const role = status === 'error' ? 'danger' : 'warning';
+      const textarea = `.semi-input-textarea-wrapper-${status}`;
+      bindings.push({
+        selector: `${target}:is(.semi-input-wrapper-${status}, .semi-select-${status}${state === 'hover' ? ', ' + textarea : ''})`,
+        shadow: shadow(role),
+      });
+      // 聚焦时多行输入保留原有的校验浅色，悬浮则和其他控件共用语义色。
+      if (state === 'focus') {
+        const shade = status === 'error' ? 'light-default' : 'light-hover';
+        bindings.push({
+          selector: `${target}${textarea}`,
+          shadow: `0 0 0 ${glow.width}px var(--semi-color-${role}-${shade})`,
+        });
+      }
+    }
+    return bindings;
+  });
 }

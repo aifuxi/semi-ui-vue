@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from 'vue';
 import { Button, Switch } from '@aifuxi/semi-ui-vue';
-import { defaultGlow, glowShadow } from '../control-glow';
+import { defaultGlow, glowFields, glowShadow } from '../control-glow';
 import { useStudio } from '../studio';
 import { swatchColor } from '../token-utils';
 
@@ -20,18 +20,33 @@ const samples = [
 function color(role: string): string {
   return swatchColor(studio, studio.findToken(`--semi-color-${role}`)!);
 }
-const ranges = computed(
-  () =>
-    [
-      { key: 'width', label: '光晕宽度', max: 12, unit: 'px' },
-      {
-        key: global.mode,
-        label: global.mode === 'dark' ? '深色强度' : '浅色强度',
-        max: 100,
-        unit: '%',
-      },
-    ] as const,
+const states = [
+  { key: 'hover', label: '悬浮' },
+  { key: 'focus', label: '聚焦' },
+] as const;
+const groups = computed(() =>
+  states
+    .filter(({ key }) => glow.trigger === 'both' || glow.trigger === key)
+    .map(({ key, label }) => {
+      const fields = glowFields[key];
+      return {
+        key,
+        label,
+        ranges: [
+          { key: fields.width, label: '光晕宽度', max: 12, unit: 'px' },
+          {
+            key: fields[global.mode],
+            label: global.mode === 'dark' ? '深色强度' : '浅色强度',
+            max: 100,
+            unit: '%',
+          },
+        ],
+      };
+    }),
 );
+function reset(state: keyof typeof glowFields): void {
+  for (const key of Object.values(glowFields[state])) glow[key] = defaultGlow[key];
+}
 onBeforeUnmount(studio.endDrag);
 </script>
 
@@ -43,18 +58,6 @@ onBeforeUnmount(studio.endDrag);
     </div>
     <p class="field-help">输入框、选择器和多行输入框共用。光晕跟随主题的焦点色和校验色。</p>
     <template v-if="glow.enabled">
-      <div class="glow-samples" :style="{ background: color('bg-0') }">
-        <span
-          v-for="sample in samples"
-          :key="sample.role"
-          :style="{
-            borderColor: glow.trigger === 'hover' ? 'transparent' : color(sample.role),
-            color: color('text-0'),
-            boxShadow: glowShadow(glow, global.mode, color(sample.role)),
-          }"
-          >{{ sample.label }}</span
-        >
-      </div>
       <div class="glow-triggers" role="group" aria-label="光晕触发状态">
         <Button
           v-for="trigger in triggers"
@@ -66,40 +69,60 @@ onBeforeUnmount(studio.endDrag);
           >{{ trigger.label }}</Button
         >
       </div>
-      <label v-for="range in ranges" :key="range.key" class="range-control">
-        {{ range.label }}
-        <input
-          v-model.number="glow[range.key]"
-          type="range"
-          :aria-label="range.label"
-          min="1"
-          :max="range.max"
-          @pointerdown="studio.startDrag"
-          @pointerup="studio.endDrag"
-          @pointercancel="studio.endDrag"
-          @blur="studio.endDrag"
-        />
-        <span>{{ glow[range.key] }}{{ range.unit }}</span>
-      </label>
-      <div class="panel-heading">
-        <p class="field-help">宽度包含 1px 轮廓。强度控制外圈的显色程度。</p>
-        <Button
-          type="tertiary"
-          theme="borderless"
-          size="small"
-          aria-label="恢复光晕参数"
-          @click="Object.assign(glow, defaultGlow, { enabled: true })"
-          >恢复默认</Button
-        >
-      </div>
+      <section v-for="group in groups" :key="group.key" class="glow-group">
+        <div class="panel-heading">
+          <strong>{{ group.label }}</strong>
+          <Button
+            type="tertiary"
+            theme="borderless"
+            size="small"
+            :aria-label="`恢复${group.label}光晕默认值`"
+            @click="reset(group.key)"
+            >恢复默认</Button
+          >
+        </div>
+        <div class="glow-samples" :style="{ background: color('bg-0') }">
+          <span
+            v-for="sample in samples"
+            :key="sample.role"
+            :style="{
+              borderColor: group.key === 'hover' ? 'transparent' : color(sample.role),
+              color: color('text-0'),
+              boxShadow: glowShadow(glow, global.mode, color(sample.role), group.key),
+            }"
+            >{{ sample.label }}</span
+          >
+        </div>
+        <label v-for="range in group.ranges" :key="range.key" class="range-control">
+          {{ range.label }}
+          <input
+            v-model.number="glow[range.key]"
+            type="range"
+            :aria-label="group.label + range.label"
+            min="1"
+            :max="range.max"
+            @pointerdown="studio.startDrag"
+            @pointerup="studio.endDrag"
+            @pointercancel="studio.endDrag"
+            @blur="studio.endDrag"
+          />
+          <span>{{ glow[range.key] }}{{ range.unit }}</span>
+        </label>
+      </section>
     </template>
   </section>
 </template>
 
 <style scoped>
-.glow-settings {
+.glow-settings,
+.glow-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+}
+.glow-group {
+  font-size: 13px;
+  gap: 8px;
 }
 .glow-triggers,
 .glow-samples {
