@@ -8,13 +8,13 @@ export interface ControlGlow {
   dark: number;
 }
 
-// 迭鹿控件使用单层、无模糊的外扩光晕。默认关闭，保持 Semi 的初始外观。
+// 默认关闭，保持 Semi 的初始外观。宽度包含紧贴控件的 1px 轮廓。
 export const defaultGlow: ControlGlow = {
   enabled: false,
   trigger: 'both',
-  width: 4,
-  light: 10,
-  dark: 18,
+  width: 3,
+  light: 26,
+  dark: 36,
 };
 
 export function readGlow(value: unknown): ControlGlow {
@@ -38,7 +38,10 @@ function inRange(value: unknown, max: number): value is number {
 }
 
 export function glowShadow(glow: ControlGlow, mode: ColorMode, color: string): string {
-  return `0 0 0 ${glow.width}px color-mix(in srgb, ${color} ${glow[mode]}%, transparent)`;
+  // 前层在悬浮时勾出轮廓，聚焦时与控件原有边框相邻。外圈从下层透出，宽度为 1px 时强度仍可调。
+  const edge = `0 0 0 1px color-mix(in srgb, ${color} 68%, transparent)`;
+  const ring = `0 0 0 ${glow.width}px color-mix(in srgb, ${color} ${glow[mode]}%, transparent)`;
+  return `${edge}, ${ring}`;
 }
 
 // 组合选择器及其独立弹层中的搜索框不重复绘制光晕。只读控件保留反馈。
@@ -60,18 +63,10 @@ export function glowBindings(glow: ControlGlow, mode: ColorMode) {
   ];
   for (const state of ['error', 'warning'] as const) {
     const role = state === 'error' ? 'danger' : 'warning';
-    const shade = state === 'error' ? 'light-default' : 'light-hover';
-    bindings.push(
-      {
-        selector: `${target}:is(.semi-input-wrapper-${state}, .semi-select-${state})`,
-        shadow: glowShadow(glow, mode, `var(--semi-color-${role})`),
-      },
-      // 多行输入校验沿用迭鹿的语义浅色，直接跟随主题里的错误和警告色阶。
-      {
-        selector: `${target}.semi-input-textarea-wrapper-${state}`,
-        shadow: `0 0 0 ${glow.width}px var(--semi-color-${role}-${shade})`,
-      },
-    );
+    bindings.push({
+      selector: `${target}:is(.semi-input-wrapper-${state}, .semi-select-${state}, .semi-input-textarea-wrapper-${state})`,
+      shadow: glowShadow(glow, mode, `var(--semi-color-${role})`),
+    });
   }
   return bindings;
 }

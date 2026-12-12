@@ -48,7 +48,7 @@ onBeforeUnmount(studio.endDrag);
           v-for="sample in samples"
           :key="sample.role"
           :style="{
-            borderColor: color(sample.role),
+            borderColor: glow.trigger === 'hover' ? 'transparent' : color(sample.role),
             color: color('text-0'),
             boxShadow: glowShadow(glow, global.mode, color(sample.role)),
           }"
@@ -82,7 +82,7 @@ onBeforeUnmount(studio.endDrag);
         <span>{{ glow[range.key] }}{{ range.unit }}</span>
       </label>
       <div class="panel-heading">
-        <p class="field-help">多行输入的校验光晕使用主题浅色，不受强度影响。</p>
+        <p class="field-help">宽度包含 1px 轮廓。强度控制外圈的显色程度。</p>
         <Button
           type="tertiary"
           theme="borderless"
