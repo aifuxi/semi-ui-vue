@@ -1,5 +1,16 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.10
+
+### Patch Changes
+
+- [#116](https://github.com/aifuxi/semi-ui-vue/pull/116) [`3817077`](https://github.com/aifuxi/semi-ui-vue/commit/38170770398113ee7677e8ff26b0b87c0a33226c) Thanks [@aifuxi](https://github.com/aifuxi)! - 修正 Tree 展开与折叠按钮的读屏名称，支持用 Tab 进入节点、方向键导航以及 Enter 或空格选择。补齐 TreeSelect、Cascader 和 Transfer 的键盘操作与焦点反馈，改进导航、面包屑、侧栏和标签相关控件的读屏名称，并支持用键盘移除聊天附件。
+- Updated dependencies [[`3817077`](https://github.com/aifuxi/semi-ui-vue/commit/38170770398113ee7677e8ff26b0b87c0a33226c)]:
+  - @aifuxi/semi-theme-default@2.3.10
+  - @aifuxi/semi-icons-vue@2.3.10
+  - @aifuxi/semi-icons-lab-vue@2.3.10
+  - @aifuxi/semi-illustrations-vue@2.3.10
+
 ## 2.3.9
 
 ### Patch Changes

@@ -1,5 +1,9 @@
 # @aifuxi/semi-icons-lab-vue
 
+## 2.3.10
+
+No changes in this release.
+
 ## 2.3.9
 
 No changes in this release.
