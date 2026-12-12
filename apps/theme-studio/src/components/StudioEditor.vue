@@ -73,7 +73,6 @@ function updateButtonNumber(
         <BrandEditor
           :theme="studio.local"
           label="局部"
-          :allow-fixed="false"
           @change="Object.assign(studio.local, $event)"
         />
         <div class="setting-row">
@@ -96,7 +95,6 @@ function updateButtonNumber(
         v-if="['color', 'palette'].includes(studio.settings.category)"
         class="brand-settings"
       >
-        <div class="panel-heading"><h2>品牌颜色</h2></div>
         <BrandEditor
           :theme="studio.global"
           label="全局"

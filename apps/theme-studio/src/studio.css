@@ -495,9 +495,6 @@ select:focus-visible {
   color: var(--semi-color-text-2);
 }
 .brand-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   border-bottom: 1px solid var(--semi-color-border);
   padding-bottom: var(--studio-spacing-loose, 24px);
 }
@@ -709,8 +706,8 @@ select:focus-visible {
 .brand-editor {
   gap: max(0px, calc(var(--studio-spacing-base-tight, 12px) - 2px));
 }
-.brand-editor > label:not(:first-child) {
-  margin-top: var(--studio-spacing-tight, 8px);
+.brand-editor .panel-heading {
+  min-height: 24px;
 }
 .typography-editor,
 .local-fields {
@@ -754,8 +751,7 @@ select:focus-visible {
   gap: calc(var(--studio-spacing-base, 16px) + 2px) var(--studio-spacing-base-tight, 12px);
 }
 .field-grid .semi-input-number,
-.studio-editor .semi-select,
-.quick-controls .semi-select {
+.studio-editor .semi-select {
   width: 100%;
   min-width: 0;
 }
@@ -861,6 +857,7 @@ select:focus-visible {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--studio-spacing-base-loose, 20px);
+  padding-bottom: var(--studio-spacing-loose, 24px);
 }
 .quick-controls {
   width: 100%;

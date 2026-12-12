@@ -67,22 +67,14 @@ export function typographyVariables(value: TypographySettings): Record<string, s
     '--semi-card-default-line-height': 'var(--semi-line-height-regular)',
   };
 }
+/** 初始加载和复原共用 Semi 基线，局部预览默认展示深色。 */
+function defaultTheme(mode: ColorMode): ThemeSettings {
+  return { brand: baselineBrand, fixed: true, mode, typography: defaultTypography() };
+}
 /** 创建应用自身编辑会话；只有显式保存/恢复才访问本地草稿。 */
 export function createStudio() {
-  /** 全局初始为原始默认色；品牌输入只在用户编辑后生效。 */
-  const global = reactive<ThemeSettings>({
-    brand: baselineBrand,
-    fixed: true,
-    mode: 'light',
-    typography: defaultTypography(),
-  });
-  /** 局部初始展示独立青绿深色，用于和外层并列比较。 */
-  const local = reactive<ThemeSettings>({
-    brand: '#00a696',
-    fixed: false,
-    mode: 'dark',
-    typography: defaultTypography(),
-  });
+  const global = reactive(defaultTheme('light'));
+  const local = reactive(defaultTheme('dark'));
   /** 关闭时同时移除边界、颜色、排版和模式，恢复自然继承。 */
   const settings = reactive({
     localEnabled: true,
@@ -484,7 +476,8 @@ export function createStudio() {
     /** 按已校验字段建立干净主题，字体栈不会附带对象原型或额外配置。 */
     function cleanTheme(theme: ThemeSettings): ThemeSettings {
       return {
-        brand: theme.brand,
+        // 旧版默认主题记录的是生成器起始色，实际使用的仍是 Semi 基线。
+        brand: theme.fixed && theme.brand === '#0077fa' ? baselineBrand : theme.brand,
         fixed: theme.fixed,
         mode: theme.mode,
         typography: {
@@ -553,18 +546,8 @@ export function createStudio() {
   function reset(): void {
     endDrag();
     message.value = '';
-    Object.assign(global, {
-      brand: baselineBrand,
-      fixed: true,
-      mode: 'light',
-      typography: defaultTypography(),
-    });
-    Object.assign(local, {
-      brand: '#00a696',
-      fixed: false,
-      mode: 'dark',
-      typography: defaultTypography(),
-    });
+    Object.assign(global, defaultTheme('light'));
+    Object.assign(local, defaultTheme('dark'));
     Object.assign(settings, {
       localEnabled: true,
       componentEnabled: false,
