@@ -10,7 +10,7 @@ import {
   Popover,
   Typography,
 } from '@aifuxi/semi-ui-vue';
-import { IconPlus, IconArrowRight, IconInfoCircle } from '@aifuxi/semi-icons-vue';
+import { IconSetting, IconRefresh, IconInfoCircle } from '@aifuxi/semi-icons-vue';
 import type { ThemeSettings } from '../studio';
 import QuickControls from './QuickControls.vue';
 
@@ -20,7 +20,6 @@ defineProps<{
   title: string;
   theme?: ThemeSettings;
   compact?: boolean;
-  buttonStyle?: Record<string, string>;
 }>();
 /** 弹窗编辑通过原预览边界的所有者更新，避免修改传入 props。 */
 const emit = defineEmits<{ change: [value: Partial<ThemeSettings>] }>();
@@ -36,9 +35,15 @@ const modalVisible = ref(false);
 const tooltipVisible = ref(false);
 /** 固定的业务选项，避免把主题状态混入预览表单。 */
 const teams = [
-  { label: '设计主题', value: 'design' },
-  { label: '组件主题', value: 'engineering' },
+  { label: '设计团队', value: 'design' },
+  { label: '研发团队', value: 'engineering' },
+  { label: '所有成员', value: 'everyone' },
 ];
+function resetForm(): void {
+  project.value = '设计系统';
+  team.value = 'design';
+  notifications.value = true;
+}
 /** 显示弹窗并保留当前主题。 */
 function openModal(): void {
   modalVisible.value = true;
@@ -56,25 +61,17 @@ function toggleTooltip(): void {
 <template>
   <article class="sample-card" :class="{ 'sample-compact': compact }" :data-testid="`${name}-card`">
     <div class="sample-topline">
-      <span class="sample-eyebrow">表单预览</span><Tag color="green">进行中</Tag>
+      <Typography.Title :heading="4" :data-testid="`${name}-title`">{{ title }}</Typography.Title>
+      <Tag :color="notifications ? 'green' : 'grey'">{{ notifications ? '已启用' : '已暂停' }}</Tag>
     </div>
-    <Typography.Title :heading="4" :data-testid="`${name}-title`">{{ title }}</Typography.Title>
-    <Typography.Text :data-testid="`${name}-text`"
-      >正文排版预览 · Theme Studio 0123456789</Typography.Text
-    >
-    <Typography.Text v-if="!compact" code :data-testid="`${name}-code`"
-      >font-size: 14px;</Typography.Text
-    >
-    <Typography.Text v-if="!compact" type="tertiary" class="sample-description"
-      >调整变量后，这里的组件会实时更新。</Typography.Text
-    >
+    <Typography.Text :data-testid="`${name}-text`">管理项目的协作范围和更新提醒。</Typography.Text>
     <div class="sample-form">
       <label
-        ><Typography.Text strong>主题名称</Typography.Text
-        ><Input v-model="project" :aria-label="`${name}主题名称`"
+        ><Typography.Text strong>项目名称</Typography.Text
+        ><Input v-model="project" :aria-label="`${name}项目名称`"
       /></label>
       <label
-        ><Typography.Text :id="`${name}-team-label`" strong>主题分类</Typography.Text
+        ><Typography.Text :id="`${name}-team-label`" strong>共享范围</Typography.Text
         ><Select
           v-model="team"
           :aria-labelledby="`${name}-team-label`"
@@ -83,15 +80,15 @@ function toggleTooltip(): void {
       /></label>
     </div>
     <div class="sample-notification">
-      <Typography.Text>启用主题预览</Typography.Text
-      ><Switch v-model="notifications" :aria-label="`${name}启用主题预览`" />
+      <Typography.Text>接收更新提醒</Typography.Text
+      ><Switch v-model="notifications" :aria-label="`${name}接收更新提醒`" />
     </div>
-    <div class="sample-actions" :style="buttonStyle">
-      <Button theme="solid" :data-testid="`${name}-primary`"
-        ><template #icon><IconPlus /></template>应用主题</Button
+    <div class="sample-actions">
+      <Button theme="solid" :data-testid="`${name}-primary`" @click="openModal"
+        ><template #icon><IconSetting /></template>主题设置</Button
       >
-      <Button
-        ><template #icon><IconArrowRight /></template>查看主题</Button
+      <Button @click="resetForm"
+        ><template #icon><IconRefresh /></template>重置表单</Button
       >
       <Button disabled>已归档</Button>
     </div>
@@ -118,23 +115,26 @@ function toggleTooltip(): void {
           </div></template
         >
       </Popover>
-      <Button type="tertiary" :aria-label="`${name}打开弹窗`" @click="openModal">打开弹窗</Button>
+      <Typography.Text v-if="!compact" type="tertiary" class="sample-description"
+        >表单内容仅用于预览</Typography.Text
+      >
     </div>
     <!-- 使用 Modal 的公开 width 支持手机视口，保留桌面 520px 内容宽度。 -->
     <Modal
       v-if="theme"
       :visible="modalVisible"
-      title="继续应用主题"
+      title="快速调整主题"
+      :footer="null"
       :motion="false"
       width="min(520px, calc(100vw - 32px))"
       @cancel="closeModal"
-      @ok="closeModal"
     >
       <div class="modal-preview" :data-testid="`${name}-modal`">
         <Typography.Text>在弹窗里调整主题，源预览和默认弹层会同步更新。</Typography.Text>
         <QuickControls :theme="theme" @change="emit('change', $event)" />
-        <Button theme="solid" :data-testid="`${name}-modal-primary`">保存主题</Button>
-        <Typography.Text link :data-testid="`${name}-modal-link`">查看主题详情</Typography.Text>
+        <Button theme="solid" :data-testid="`${name}-modal-primary`" @click="closeModal"
+          >完成</Button
+        >
       </div>
     </Modal>
   </article>

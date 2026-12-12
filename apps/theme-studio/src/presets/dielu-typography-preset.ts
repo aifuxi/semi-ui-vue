@@ -1,4 +1,4 @@
-import type { TokenBinding, TokenDefinition } from './token-catalog';
+import type { TokenDefinition } from '../token-catalog';
 
 /** 来源 typography.css 的 14 个角色；顺序同时用于预览与变量目录。 */
 export const dieluTypeRoles = [
@@ -17,18 +17,6 @@ export const dieluTypeRoles = [
   { name: 'document-h2', label: '文档二级标题', size: 24, height: '1.4', weight: 600 },
   { name: 'document-h3', label: '文档三级标题', size: 20, height: '1.4', weight: 600 },
 ];
-
-/** 前景适配不会越过独立局部主题，:where 不增加组件单项覆盖所需的优先级。 */
-function binding(selector: string, property: string, media?: string): TokenBinding {
-  return {
-    selector: selector.replace(
-      /(::[\w-]+)?$/,
-      ':where(:not([data-semi-theme="studio-local"] *))$1',
-    ),
-    property,
-    ...(media ? { media } : {}),
-  };
-}
 
 /** 已有全局字号角色；默认值与固定 Semi 相同，预设不再固化成 px。 */
 const sizeRoles: Record<number, string> = {
@@ -99,10 +87,7 @@ function textToken(
     source: 'studio',
     defaultValue: responsive,
     ...(responsive !== value ? { legacyPresetValue: value } : {}),
-    bindings: selectors.map(
-      /** 每个选择器单独输出，避免逗号分支逃离主题边界。 */
-      (selector) => binding(selector, property),
-    ),
+    bindings: selectors.map((selector) => ({ selector, property })),
   };
 }
 
@@ -135,7 +120,9 @@ export const dieluTypographyTokens: TokenDefinition[] = [
       'font',
       [],
     ),
-    bindings: [binding('.dielu-type-document-title', 'font', '(max-width: 640px)')],
+    bindings: [
+      { selector: '.dielu-type-document-title', property: 'font', media: '(max-width: 640px)' },
+    ],
   },
   // 来源 typography-components.css；正文/H4 继续跟随已有便捷设置，显式字重继续由组件处理。
   textToken('typography-size', '正文组件字号', 'var(--semi-font-size-regular)', 'font-size', [

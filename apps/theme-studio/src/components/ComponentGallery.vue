@@ -8,6 +8,7 @@ import {
   Modal,
   Progress,
   Radio,
+  RadioGroup,
   Select,
   Switch,
   Table,
@@ -27,6 +28,12 @@ const option = ref('draft');
 const enabled = ref(true);
 /** 勾选状态用于检查选中样式。 */
 const checked = ref(true);
+const includeTypography = ref(false);
+const description = ref('为常用控件设置统一的颜色与间距。');
+function selectAll(value: boolean): void {
+  checked.value = value;
+  includeTypography.value = value;
+}
 /** 模态框按组件正常生命周期进入默认 Portal。 */
 const visible = ref(false);
 /** 示范状态仅描述主题编辑工作流。 */
@@ -63,7 +70,7 @@ function closeModal(): void {
 
 <template>
   <div class="component-gallery" data-testid="component-gallery">
-    <section v-if="!component || component === 'button'" class="gallery-section">
+    <section v-if="scene === 'overview' || component === 'button'" class="gallery-section">
       <h3>按钮</h3>
       <div class="component-example">
         <Button theme="solid">主要按钮</Button><Button>浅色按钮</Button
@@ -116,15 +123,79 @@ function closeModal(): void {
         <label>小号输入<Input size="small" value="紧凑主题" aria-label="预览小号输入" /></label>
         <label>大号输入<Input size="large" value="主题标题" aria-label="预览大号输入" /></label>
       </div>
-      <div class="component-example">
+      <div v-if="!component" class="component-example">
         <Checkbox v-model="checked">保存当前模式</Checkbox
         ><Switch v-model="enabled" aria-label="预览启用主题" />
         <Radio default-checked aria-label="使用当前主题">使用当前主题</Radio>
       </div>
-      <div class="component-example">
+      <div v-if="!component" class="component-example">
         <Checkbox disabled default-checked>禁用复选框</Checkbox>
         <Switch disabled default-checked aria-label="预览禁用开关" />
         <Radio disabled default-checked>禁用单选框</Radio>
+      </div>
+    </section>
+    <section v-if="component === 'textarea' || scene === 'overview'" class="gallery-section">
+      <h3>多行输入框</h3>
+      <div class="gallery-form">
+        <label
+          >主题说明<Input.TextArea v-model="description" :rows="3" aria-label="主题说明"
+        /></label>
+        <label
+          >禁用<Input.TextArea disabled value="不可编辑" :rows="3" aria-label="禁用说明"
+        /></label>
+        <label
+          >警告<Input.TextArea
+            validate-status="warning"
+            placeholder="请精简说明"
+            :rows="3"
+            aria-label="警告说明"
+        /></label>
+        <label
+          >错误<Input.TextArea
+            validate-status="error"
+            placeholder="请填写说明"
+            :rows="3"
+            aria-label="错误说明"
+        /></label>
+      </div>
+    </section>
+    <section v-if="component === 'checkbox'" class="gallery-section">
+      <h3>复选框</h3>
+      <div class="component-example">
+        <Checkbox
+          :checked="checked && includeTypography"
+          :indeterminate="checked !== includeTypography"
+          @update:checked="selectAll"
+          >全选</Checkbox
+        >
+        <Checkbox v-model="checked">颜色</Checkbox>
+        <Checkbox v-model="includeTypography">排版</Checkbox>
+      </div>
+      <div class="component-example">
+        <Checkbox disabled>禁用</Checkbox>
+        <Checkbox disabled default-checked>禁用已选</Checkbox>
+      </div>
+    </section>
+    <section v-if="component === 'radio'" class="gallery-section">
+      <h3>单选框</h3>
+      <RadioGroup name="preview-density" aria-label="界面密度" default-value="regular">
+        <Radio value="compact">紧凑</Radio>
+        <Radio value="regular">标准</Radio>
+        <Radio value="loose">宽松</Radio>
+        <Radio value="disabled" disabled>禁用</Radio>
+      </RadioGroup>
+    </section>
+    <section v-if="component === 'switch'" class="gallery-section">
+      <h3>开关</h3>
+      <div class="component-example">
+        <Switch size="small" default-checked aria-label="小号开关" />
+        <Switch v-model="enabled" aria-label="默认开关" />
+        <Switch size="large" checked-text="开" unchecked-text="关" aria-label="大号开关" />
+      </div>
+      <div class="component-example">
+        <Switch disabled aria-label="禁用开关" />
+        <Switch disabled default-checked aria-label="禁用已开启" />
+        <Switch loading aria-label="加载中" />
       </div>
     </section>
     <section v-if="scene === 'effects'" class="gallery-section effects-section">
@@ -177,7 +248,7 @@ function closeModal(): void {
         ><Typography.Text>悬浮查看卡片层次变化。</Typography.Text></Card
       >
     </section>
-    <section v-if="!component || component === 'tag'" class="gallery-section">
+    <section v-if="scene === 'overview' || component === 'tag'" class="gallery-section">
       <h3>标签与反馈</h3>
       <div class="component-example">
         <Tag color="blue">颜色</Tag><Tag color="green">已保存</Tag><Tag color="orange">待调整</Tag
@@ -186,7 +257,7 @@ function closeModal(): void {
       <Progress :percent="65" />
     </section>
     <section
-      v-if="(!component && scene !== 'form') || component === 'table'"
+      v-if="scene === 'overview' || scene === 'table' || component === 'table'"
       class="gallery-section"
     >
       <h3>样式列表</h3>
@@ -198,7 +269,7 @@ function closeModal(): void {
         size="small"
       />
     </section>
-    <section v-if="!component || component === 'card'" class="gallery-section">
+    <section v-if="scene === 'overview' || component === 'card'" class="gallery-section">
       <h3>主题卡片</h3>
       <Card title="当前主题" shadows="always"
         ><Typography.Text>颜色、排版与组件样式实时同步。</Typography.Text

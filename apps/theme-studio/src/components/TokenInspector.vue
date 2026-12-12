@@ -1,20 +1,61 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { Button, ColorPicker, Input, Select, type ColorValue } from '@aifuxi/semi-ui-vue';
+import { computed, ref, watch, onBeforeUnmount } from 'vue';
+import { Button, ColorPicker, Input, Select, Switch, type ColorValue } from '@aifuxi/semi-ui-vue';
 import { IconRefresh } from '@aifuxi/semi-icons-vue';
-import { tokens } from '../token-catalog';
+import { tokenByName, type TokenDefinition } from '../token-catalog';
 import { useStudio } from '../studio';
 import { contrastRatio, swatchColor, resolveToken } from '../token-utils';
 
 /** 检查器只编辑当前完整名称对应的变量。 */
 const studio = useStudio();
-/** 导航和搜索不会丢掉当前选择。 */
-const token = computed(() =>
-  tokens.find(
-    /** 精确名称与导入校验共用同一目录。 */
-    (item) => item.name === studio.selection.name,
-  ),
-);
+const emit = defineEmits<{ inspect: [token: TokenDefinition] }>();
+const token = studio.selectedToken;
+const both = ref(false);
+onBeforeUnmount(studio.endDrag);
+const shadows = [
+  { label: '无', value: 'none' },
+  { label: '轻微', value: '0 1px 4px rgb(0 0 0 / 12%)' },
+  { label: '柔和', value: '0 4px 16px rgb(0 0 0 / 14%)' },
+  { label: '悬浮', value: '0 12px 32px rgb(0 0 0 / 24%)' },
+];
+const range = computed(() => {
+  const item = token.value;
+  if (
+    !item ||
+    item.kind === 'color' ||
+    !['spacing', 'radius', 'typography', 'motion'].includes(item.category)
+  )
+    return;
+  const match = resolveToken(studio, item).match(/^(\d+(?:\.\d+)?)(px|%|ms)?$/);
+  if (!match) return;
+  const value = Number(match[1]);
+  const unit =
+    match[2] ??
+    item.unit ??
+    (item.category === 'spacing' || item.category === 'radius' ? 'px' : '');
+  const max =
+    unit === 'ms'
+      ? 1000
+      : unit === '%'
+        ? 100
+        : unit === 'px'
+          ? item.category === 'radius'
+            ? 40
+            : 80
+          : 900;
+  return {
+    value,
+    unit,
+    min: item.min ?? 0,
+    max: Math.min(item.max ?? max, Math.max(max, value)),
+    step: unit === 'ms' ? 10 : unit === '' ? 50 : 1,
+  };
+});
+function slide(event: Event): void {
+  if (!range.value) return;
+  draft.value = (event.target as HTMLInputElement).value + range.value.unit;
+  apply();
+}
 /** 未提交输入与合法主题分开，错误不会污染预览。 */
 const draft = ref('');
 /** 字段错误只属于当前变量。 */
@@ -26,7 +67,10 @@ const replay = ref(0);
 // 模式、复原或撤销会更新草稿，清除上一项的错误。
 watch(
   /** 当前值变化也需同步，例如通过撤销恢复同一变量。 */
-  () => (token.value ? `${token.value.name}\n${studio.tokenValue(token.value)}` : ''),
+  () =>
+    token.value
+      ? `${studio.global.mode}:${token.value.name}\n${studio.tokenValue(token.value)}`
+      : '',
   /** 当前主题是草稿同步的唯一合法来源。 */
   () => {
     draft.value = token.value ? studio.tokenValue(token.value) : '';
@@ -44,14 +88,18 @@ const picker = computed(() => {
 });
 /** 可引用项按颜色或同类别筛选，排除当前变量。 */
 const references = computed(() =>
-  tokens
+  studio.visibleTokens.value
     .filter(
       /** 跨类别颜色引用允许语义色引用基础 RGB 通道。 */
       (item) =>
         item.name !== token.value?.name &&
         (item.kind === 'color'
           ? token.value?.kind === 'color'
-          : item.category === token.value?.category),
+          : item.category === token.value?.category &&
+            token.value?.kind !== 'color' &&
+            (item.unit === token.value?.unit ||
+              item.unit === undefined ||
+              token.value?.unit === undefined)),
     )
     .map(
       /** 下拉保留完整 CSS 名称供用户判断引用目标。 */
@@ -61,7 +109,7 @@ const references = computed(() =>
 /** 反向引用帮助用户判断本次修改的影响。 */
 const dependents = computed(() =>
   token.value
-    ? tokens.filter(
+    ? studio.visibleTokens.value.filter(
         /** 只统计实际有效文档中的显式引用。 */
         (item) => studio.tokenValue(item).includes(`var(${token.value!.name})`),
       )
@@ -99,7 +147,7 @@ const motionStyle = computed(() => {
 function apply(): void {
   if (!token.value) return;
   try {
-    studio.setToken(token.value, draft.value);
+    studio.setToken(token.value, draft.value, both.value);
     error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '变量值无效。';
@@ -109,7 +157,7 @@ function apply(): void {
 function reset(): void {
   if (!token.value) return;
   try {
-    studio.resetToken(token.value);
+    studio.resetToken(token.value, both.value);
     error.value = '';
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法恢复此变量。';
@@ -119,10 +167,7 @@ function reset(): void {
 function reference(value: unknown): void {
   if (typeof value !== 'string') return;
   /** 基础色阶是 RGB 通道，引用为颜色时必须包装成 rgba 表达式。 */
-  const target = tokens.find(
-    /** 选项仅来自当前目录。 */
-    (item) => item.name === value,
-  );
+  const target = tokenByName.get(value);
   draft.value = target?.channels
     ? `rgba(var(${value})${target.alphaChannel ? '' : ', 1'})`
     : `var(${value})`;
@@ -147,7 +192,12 @@ function pick(value: ColorValue): void {
         size="small"
         type="tertiary"
         aria-label="恢复当前变量默认值"
-        :disabled="!(token.name in studio.overrides[studio.global.mode])"
+        :disabled="
+          !(
+            token.name in studio.currentOverrides.value ||
+            (both && (token.name in studio.overrides.light || token.name in studio.overrides.dark))
+          )
+        "
         @click="reset"
         ><template #icon><IconRefresh /></template
       ></Button>
@@ -156,6 +206,11 @@ function pick(value: ColorValue): void {
     <div v-if="token.kind === 'color'" class="color-sample" :style="{ background: color }">
       <span>{{ color }}</span>
     </div>
+    <div
+      v-else-if="['palette', 'color'].includes(token.category)"
+      class="color-sample"
+      :style="{ backgroundImage: color }"
+    />
     <div v-else-if="token.category === 'radius'" class="property-preview">
       <div class="radius-example" :style="{ borderRadius: resolveToken(studio, token) }" />
     </div>
@@ -174,6 +229,35 @@ function pick(value: ColorValue): void {
       <div :key="replay" class="motion-example" :style="motionStyle" />
       <Button size="small" @click="replay++">重播动效</Button>
     </div>
+    <div v-if="token.category === 'shadow'" class="shadow-options">
+      <Button
+        v-for="option in shadows"
+        :key="option.label"
+        size="small"
+        :type="draft === option.value ? 'primary' : 'tertiary'"
+        @click="
+          draft = option.value;
+          apply();
+        "
+        >{{ option.label }}</Button
+      >
+    </div>
+    <label v-if="range" class="range-control">
+      <input
+        type="range"
+        :aria-label="`调整${token.label}`"
+        :min="range.min"
+        :max="range.max"
+        :step="range.step"
+        :value="range.value"
+        @pointerdown="studio.startDrag"
+        @pointerup="studio.endDrag"
+        @pointercancel="studio.endDrag"
+        @blur="studio.endDrag"
+        @input="slide"
+      />
+      <span>{{ range.value }}{{ range.unit }}</span>
+    </label>
     <label class="inspector-field"
       >{{ token.channels ? (token.alphaChannel ? 'RGBA 通道' : 'RGB 通道') : 'CSS 变量值' }}
       <div class="value-input">
@@ -195,12 +279,15 @@ function pick(value: ColorValue): void {
     ></label>
     <p v-if="error" class="field-error" role="alert">{{ error }}</p>
     <div class="inspector-apply">
-      <Button theme="solid" @click="apply">应用变量</Button
-      ><span>{{ studio.global.mode === 'dark' ? '深色模式' : '浅色模式' }}</span>
+      <Button theme="solid" @click="apply">应用变量</Button>
+      <label class="sync-control"
+        >同步深浅色<Switch v-model="both" size="small" aria-label="同步深浅色"
+      /></label>
     </div>
-    <label v-if="!token.channels" class="inspector-field"
+    <label v-if="!token.channels && references.length" class="inspector-field"
       ><span id="reference-label">引用其他变量</span
       ><Select
+        :key="token.name"
         aria-labelledby="reference-label"
         placeholder="选择 CSS 变量"
         filter
@@ -260,11 +347,7 @@ function pick(value: ColorValue): void {
     </section>
     <section v-if="dependents.length" class="reference-panel">
       <h3>引用此变量 · {{ dependents.length }}</h3>
-      <button
-        v-for="item in dependents"
-        :key="item.name"
-        @click="studio.selection.name = item.name"
-      >
+      <button v-for="item in dependents" :key="item.name" @click="emit('inspect', item)">
         {{ item.name }}
       </button>
     </section>

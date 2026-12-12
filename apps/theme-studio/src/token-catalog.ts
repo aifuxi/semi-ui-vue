@@ -1,8 +1,5 @@
 import baselineCss from '@aifuxi/semi-theme-default/base.css?raw';
-import { dieluBrandTokens } from './dielu-preset';
-import { dieluForegroundTokens } from './dielu-foreground-preset';
-import { dieluTypographyTokens } from './dielu-typography-preset';
-import { dieluEffectsTokens } from './dielu-effects-preset';
+import { presetTokens } from './presets';
 
 /** 工作台按固定基线的样式职责组织变量。 */
 export type TokenCategory =
@@ -41,19 +38,23 @@ export interface ComponentDefinition {
 }
 /** 分类值供导航、搜索和编辑面板共用。 */
 export const categories: { value: TokenCategory; label: string }[] = [
-  { value: 'palette', label: '基础色阶' },
   { value: 'color', label: '色盘' },
+  { value: 'palette', label: '基础色阶' },
   { value: 'typography', label: '字体排版' },
   { value: 'radius', label: '圆角' },
   { value: 'spacing', label: '间距' },
   { value: 'shadow', label: '阴影' },
   { value: 'motion', label: '动效属性' },
 ];
-/** 组件分组沿用 DSM 工作方式；仅提供已实现的八类组件。 */
+/** 目录里的每个组件都有可交互的预览和对应样式绑定。 */
 export const components: ComponentDefinition[] = [
   { value: 'button', label: 'Button 按钮', group: '输入' },
   { value: 'input', label: 'Input 输入框', group: '输入' },
+  { value: 'textarea', label: 'TextArea 多行输入框', group: '输入' },
   { value: 'select', label: 'Select 选择器', group: '输入' },
+  { value: 'checkbox', label: 'Checkbox 复选框', group: '输入' },
+  { value: 'radio', label: 'Radio 单选框', group: '输入' },
+  { value: 'switch', label: 'Switch 开关', group: '输入' },
   { value: 'tag', label: 'Tag 标签', group: '展示' },
   { value: 'card', label: 'Card 卡片', group: '展示' },
   { value: 'table', label: 'Table 表格', group: '展示' },
@@ -105,9 +106,12 @@ function categoryOf(name: string): TokenCategory | undefined {
 function tokenLabel(name: string): string {
   /** 角色词表只描述含义，所有状态后缀仍保留在 token 名中。 */
   const roles: Record<string, string> = {
-    primary: '主要颜色',
-    secondary: '次要颜色',
-    tertiary: '第三颜色',
+    white: '白色',
+    black: '黑色',
+    default: '默认色',
+    primary: '主色',
+    secondary: '辅助色',
+    tertiary: '中性色',
     success: '成功色',
     info: '信息色',
     warning: '警示色',
@@ -121,9 +125,47 @@ function tokenLabel(name: string): string {
   };
   /** 去掉公共前缀后仍保留完整角色，避免不同状态显示成相同标题。 */
   const short = name.replace(/^--semi-(?:color-)?/, '');
-  /** 按首段匹配角色，状态由完整 short 补充。 */
-  const role = roles[short.split('-')[0]!];
-  return role ? `${role} · ${short}` : short;
+  const labels: Record<string, string> = {
+    'font-family-regular': '默认字体',
+    'font-weight-regular': '正文字重',
+    'font-weight-strong': '强调字重',
+    'line-height-paragraph-extended': '长文行高',
+    'shadow-elevated': '浮层阴影',
+    'focus-border': '焦点描边',
+    'text-0': '正文',
+    'text-1': '次级文字',
+    'text-2': '辅助文字',
+    'text-3': '弱提示文字',
+  };
+  if (labels[short]) return labels[short]!;
+  const suffixes: Record<string, string> = {
+    hover: '悬浮',
+    active: '按下',
+    disabled: '禁用',
+    default: '默认',
+    'light-default': '浅底',
+    'light-hover': '浅底悬浮',
+    'light-active': '浅底按下',
+    visited: '已访问',
+    'extra-small': '极小',
+    small: '小',
+    medium: '中',
+    large: '大',
+    circle: '圆形',
+    full: '胶囊',
+    regular: '正文',
+  };
+  const scale = short.match(/^(border-radius|font-size|line-height)-(.+)$/);
+  if (scale) {
+    const field =
+      scale[1] === 'border-radius' ? '圆角' : scale[1] === 'font-size' ? '字号' : '行高';
+    return `${suffixes[scale[2]!] ?? scale[2]!.replace('header-', '标题 ')} · ${field}`;
+  }
+  const [key, ...rest] = short.split('-');
+  const role = roles[key!];
+  const state = rest.join('-');
+  if (!role) return short;
+  return state ? `${role} · ${suffixes[state] ?? state}` : role;
 }
 /** 将 CSS 默认值转换为编辑元数据，数值仍保留原单位。 */
 function publicToken(name: string, category: TokenCategory, defaultValue: string): TokenDefinition {
@@ -155,7 +197,7 @@ function publicToken(name: string, category: TokenCategory, defaultValue: string
     ...(numeric
       ? {
           unit: numeric[2] ?? '',
-          min: 0,
+          min: name.includes('weight') ? 100 : 0,
           max:
             numeric[2] === 'ms'
               ? 5000
@@ -300,38 +342,95 @@ function font(
   };
 }
 
-/** 八类组件的实际可编辑属性；数值及引用来自固定 vendor 变量与编译 CSS。 */
+/** 只在控件上重定向语义色，让编译 CSS 继续处理状态切换、描边与选中标记。 */
+function controlColors(
+  component: string,
+  selector: string,
+  roles: [name: string, label: string, role: string][],
+): TokenDefinition[] {
+  return roles.map(([name, label, role]) =>
+    bound(
+      component,
+      `--studio-color-${component}-${name}`,
+      label,
+      'color',
+      `var(--semi-color-${role})`,
+      selector,
+      `--semi-color-${role}`,
+    ),
+  );
+}
+
+function fieldColors(
+  component: 'input' | 'textarea' | 'select',
+  label: string,
+  selector: string,
+): TokenDefinition[] {
+  return controlColors(component, selector, [
+    // 保持版本 1 主题中的 Input 和 Select 背景变量名称。
+    [component === 'input' ? 'default-bg-default' : 'bg-default', `${label}背景`, 'fill-0'],
+    ['bg-hover', `${label}背景 · 悬浮`, 'fill-1'],
+    ['border-focus', `${label}描边 · 聚焦`, 'focus-border'],
+  ]);
+}
+
+function choiceTokens(component: 'checkbox' | 'radio', label: string): TokenDefinition[] {
+  const root = `.semi-${component}`;
+  const enabled = `${root}:not(${root}-disabled)`;
+  return [
+    ...controlColors(component, `${enabled} ${root}-inner-display`, [
+      ['checked', `${label}选中色`, 'primary'],
+      ['checked-hover', `${label}选中 · 悬浮`, 'primary-hover'],
+      ['checked-active', `${label}选中 · 按下`, 'primary-active'],
+    ]),
+    bound(
+      component,
+      `--studio-color-${component}-label`,
+      `${label}文字`,
+      'color',
+      'var(--semi-color-text-0)',
+      `${enabled} ${root}-addon`,
+      'color',
+    ),
+    bound(
+      component,
+      `--studio-spacing-${component}-gap`,
+      `${label}文字间距`,
+      'spacing',
+      '8px',
+      root,
+      'column-gap',
+    ),
+  ];
+}
+
+/** 三态互斥，单独指定默认填充时仍能看到组件库原有的悬浮与按下反馈。 */
+function buttonBackgrounds(type: 'primary' | 'secondary', label: string): TokenDefinition[] {
+  const selector = `.semi-button-${type}:not(.semi-button-light):not(.semi-button-borderless):not(.semi-button-outline):not(:disabled)`;
+  return [
+    ['default', '', ':not(:hover):not(:active)'],
+    ['hover', ' · 悬浮', ':hover:not(:active)'],
+    ['active', ' · 按下', ':active'],
+  ].map(([state, suffix, condition]) =>
+    bound(
+      'button',
+      `--studio-color-button-${type}-bg-${state}`,
+      `${label}按钮背景${suffix}`,
+      'color',
+      `var(--semi-color-${type}${state === 'default' ? '' : `-${state}`})`,
+      `${selector}${condition}`,
+      'background-color',
+    ),
+  );
+}
+
+/** 组件数值及引用来自固定基线与编译 CSS。 */
 export const componentTokens: TokenDefinition[] = [
-  font('button', '--semi-button-font-size', '按钮字号', '14px'),
-  font('button', '--semi-button-font-weight', '按钮字重', '600'),
-  font('button', '--semi-button-line-height', '按钮行高', '20px'),
-  bound(
-    'button',
-    '$color-button_primary-bg-default',
-    '主要按钮背景',
-    'color',
-    'var(--semi-color-primary)',
-    '.semi-button-primary:not(.semi-button-light):not(.semi-button-borderless):not(.semi-button-outline):not(:disabled)',
-    'background-color',
-  ),
-  bound(
-    'button',
-    '$color-button_primary-bg-hover',
-    '主要按钮背景 · 悬浮',
-    'color',
-    'var(--semi-color-primary-hover)',
-    '.semi-button-primary:not(.semi-button-light):not(.semi-button-borderless):not(.semi-button-outline):not(:disabled):hover',
-    'background-color',
-  ),
-  bound(
-    'button',
-    '$color-button_primary-bg-active',
-    '主要按钮背景 · 按下',
-    'color',
-    'var(--semi-color-primary-active)',
-    '.semi-button-primary:not(.semi-button-light):not(.semi-button-borderless):not(.semi-button-outline):not(:disabled):active',
-    'background-color',
-  ),
+  font('button', '--semi-button-font-size', '按钮字号', 'var(--semi-font-size-regular)'),
+  font('button', '--semi-button-font-weight', '按钮字重', 'var(--semi-font-weight-strong)'),
+  font('button', '--semi-button-line-height', '按钮行高', 'var(--semi-line-height-regular)'),
+  ...buttonBackgrounds('primary', '主要'),
+  ...buttonBackgrounds('secondary', '次要'),
   bound(
     'button',
     '$color-button_primary-text-default',
@@ -368,22 +467,14 @@ export const componentTokens: TokenDefinition[] = [
     '.semi-button:not(.semi-button-size-small):not(.semi-button-size-large)',
     'padding-inline',
   ),
-  bound(
-    'input',
-    '$color-input_default-bg-default',
-    '输入框背景',
-    'color',
-    'var(--semi-color-fill-0)',
-    '.semi-input-wrapper:not(.semi-input-wrapper-disabled)',
-    'background-color',
-  ),
+  ...fieldColors('input', '输入框', '.semi-input-wrapper:not(.semi-input-wrapper-disabled)'),
   bound(
     'input',
     '$color-input_default-text-default',
     '输入文字',
     'color',
     'var(--semi-color-text-0)',
-    '.semi-input',
+    '.semi-input:not(.semi-input-disabled)',
     'color',
   ),
   bound(
@@ -413,25 +504,49 @@ export const componentTokens: TokenDefinition[] = [
     '.semi-input',
     'padding-left',
   ),
-  bound(
-    'select',
-    '$color-select-bg-default',
-    '选择器背景',
-    'color',
-    'var(--semi-color-fill-0)',
-    '.semi-select:not(.semi-select-disabled)',
-    'background-color',
+  ...fieldColors(
+    'textarea',
+    '多行输入框',
+    '.semi-input-textarea-wrapper:not(.semi-input-textarea-wrapper-disabled):not(.semi-input-textarea-wrapper-readonly)',
   ),
+  bound(
+    'textarea',
+    '--studio-color-textarea-text',
+    '多行输入文字',
+    'color',
+    'var(--semi-color-text-0)',
+    '.semi-input-textarea:not(:disabled):not(:read-only)',
+    'color',
+  ),
+  bound(
+    'textarea',
+    '--studio-radius-textarea',
+    '多行输入框圆角',
+    'radius',
+    'var(--semi-border-radius-small)',
+    '.semi-input-textarea-wrapper',
+    'border-radius',
+  ),
+  bound(
+    'textarea',
+    '--studio-spacing-textarea-padding-y',
+    '多行输入框垂直内边距',
+    'spacing',
+    '5px',
+    '.semi-input-textarea',
+    'padding-block',
+  ),
+  ...fieldColors('select', '选择器', '.semi-select:not(.semi-select-disabled)'),
   bound(
     'select',
     '$color-select-text-default',
     '选择器文字',
     'color',
     'var(--semi-color-text-0)',
-    '.semi-select-selection-text',
+    '.semi-select:not(.semi-select-disabled) .semi-select-selection-text',
     'color',
   ),
-  font('select', '--semi-select-font-weight', '选择器字重', '400'),
+  font('select', '--semi-select-font-weight', '选择器字重', 'var(--semi-font-weight-regular)'),
   bound(
     'select',
     '$height-select_default',
@@ -448,6 +563,41 @@ export const componentTokens: TokenDefinition[] = [
     'radius',
     'var(--semi-border-radius-small)',
     '.semi-select',
+    'border-radius',
+  ),
+  ...choiceTokens('checkbox', '复选框'),
+  bound(
+    'checkbox',
+    '--studio-radius-checkbox',
+    '复选框圆角',
+    'radius',
+    'var(--semi-border-radius-extra-small)',
+    '.semi-checkbox-inner-display',
+    'border-radius',
+  ),
+  ...choiceTokens('radio', '单选框'),
+  ...controlColors('switch', '.semi-switch:not(.semi-switch-disabled):not(.semi-switch-loading)', [
+    ['on', '开启背景', 'success'],
+    ['on-hover', '开启背景 · 悬浮', 'success-hover'],
+    ['off', '关闭背景', 'fill-0'],
+    ['off-hover', '关闭背景 · 悬浮', 'fill-1'],
+  ]),
+  bound(
+    'switch',
+    '--studio-color-switch-knob',
+    '滑块颜色',
+    'color',
+    'rgba(var(--semi-white), 1)',
+    '.semi-switch:not(.semi-switch-disabled) .semi-switch-knob',
+    'background-color',
+  ),
+  bound(
+    'switch',
+    '--studio-radius-switch',
+    '默认开关圆角',
+    'radius',
+    '12px',
+    '.semi-switch:not(.semi-switch-small):not(.semi-switch-large)',
     'border-radius',
   ),
   bound(
@@ -487,7 +637,7 @@ export const componentTokens: TokenDefinition[] = [
     '.semi-tag-default, .semi-tag-small',
     'padding-inline',
   ),
-  font('card', '--semi-card-default-font-size', '卡片正文字号', '14px'),
+  font('card', '--semi-card-default-font-size', '卡片正文字号', 'var(--semi-font-size-regular)'),
   // Card 的 title 字符串渲染为 Typography.Title，不能用只供 Card.Meta 消费的变量。
   bound(
     'card',
@@ -598,8 +748,25 @@ export const componentTokens: TokenDefinition[] = [
     '.semi-table-thead > .semi-table-row > .semi-table-row-head',
     'padding-top',
   ),
-  font('modal', '--semi-modal-header-font-size', '弹窗标题字号', '14px'),
-  font('modal', '--semi-modal-header-font-weight', '弹窗标题字重', '600'),
+  // Modal 的公开变量作用于 header，标题自身是独立指定字号和字重的 Typography.Title。
+  {
+    ...font(
+      'modal',
+      '--semi-modal-header-font-size',
+      '弹窗标题字号',
+      'var(--semi-font-size-header-5)',
+    ),
+    bindings: [{ selector: '.semi-modal-header > .semi-modal-title', property: 'font-size' }],
+  },
+  {
+    ...font(
+      'modal',
+      '--semi-modal-header-font-weight',
+      '弹窗标题字重',
+      'var(--semi-font-weight-strong)',
+    ),
+    bindings: [{ selector: '.semi-modal-header > .semi-modal-title', property: 'font-weight' }],
+  },
   bound(
     'modal',
     '$color-modal-bg',
@@ -692,19 +859,6 @@ export const componentTokens: TokenDefinition[] = [
     '.semi-tooltip-wrapper',
     'padding-top',
   ),
-  ...(['default', 'hover', 'active'] as const).map(
-    /** 辅助品牌实心按钮保留独立三态，不能拿语义前景代替深色按钮填充。 */
-    (state) =>
-      bound(
-        'button',
-        `$color-button_secondary-bg-${state}`,
-        `次要按钮背景${state === 'default' ? '' : state === 'hover' ? ' · 悬浮' : ' · 按下'}`,
-        'color',
-        `var(--semi-color-secondary${state === 'default' ? '' : `-${state}`})`,
-        `.semi-button-secondary:not(.semi-button-light):not(.semi-button-borderless):not(.semi-button-outline):not(:disabled)${state === 'default' ? '' : `:${state}`}`,
-        'background-color',
-      ),
-  ),
 ];
 /** 品牌生成器公开输出十级 RGB 载体；固定模式尚未启用品牌时以默认蓝作编辑起点。 */
 const brandTokens: TokenDefinition[] = Array.from(
@@ -724,12 +878,21 @@ const brandTokens: TokenDefinition[] = Array.from(
 /** 全局目录不会混入组件属性，便于独立展示和导出。 */
 export const globalTokens: TokenDefinition[] = [
   ...brandTokens,
-  ...publicTokens,
+  ...publicTokens.filter(
+    (token) => !['--semi-color-white', '--semi-color-black'].includes(token.name),
+  ),
+  ...publicTokens.filter((token) =>
+    ['--semi-color-white', '--semi-color-black'].includes(token.name),
+  ),
   ...spacingTokens,
-  ...dieluBrandTokens,
-  ...dieluForegroundTokens,
-  ...dieluTypographyTokens,
-  ...dieluEffectsTokens,
+  ...presetTokens,
 ];
 /** 全目录用于导入校验、按名称定位和变更计数。 */
 export const tokens: TokenDefinition[] = [...globalTokens, ...componentTokens];
+/** 目录在构建时固定，名称查找复用同一索引。 */
+export const tokenByName = new Map(
+  tokens.map(
+    /** 保留完整 CSS 变量名称作为唯一键。 */
+    (token) => [token.name, token],
+  ),
+);

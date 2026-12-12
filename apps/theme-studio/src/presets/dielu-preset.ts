@@ -1,4 +1,4 @@
-import type { TokenDefinition } from './token-catalog';
+import type { TokenDefinition } from '../token-catalog';
 
 /** 2026-11-08 从 dielu/frontend/shared/styles/{common,light,dark}.css 迁入的品牌变量快照。
  * 只包含原色、primary/secondary 色阶；原始名称保留，便于继续编辑与导出。

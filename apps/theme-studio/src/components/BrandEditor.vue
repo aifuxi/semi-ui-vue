@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { Button, ColorPicker, Input, Select, type ColorValue } from '@aifuxi/semi-ui-vue';
 import { createColorTheme } from '@aifuxi/semi-theme-default/colors';
-import type { ThemeSettings } from '../studio';
+import { baselineBrand, type ThemeSettings } from '../studio';
 
 /** 直接修改指定边界；文字输入在有效时才提交为主题。 */
 const props = withDefaults(
@@ -68,8 +68,8 @@ function apply(value: string): void {
 /** 预设固定方案直接撤回颜色覆盖，其他选项通过同一校验入口提交。 */
 function choose(value: unknown): void {
   if (value === 'fixed') {
-    emit('change', { fixed: true });
-    syncDraft(props.theme.brand);
+    emit('change', { fixed: true, brand: baselineBrand });
+    syncDraft(baselineBrand);
   } else if (typeof value === 'string') apply(value);
 }
 /** 关闭 alpha 的颜色选择器仍通过公共边界校验无色相输入。 */
@@ -115,7 +115,9 @@ function pick(value: ColorValue): void {
     <p v-if="error" :id="`${label}-error`" class="field-error" role="alert">{{ error }}</p>
     <p v-else class="field-help">
       {{
-        theme.fixed ? '使用固定 Semi v2.105.2 默认色盘。' : 'primary、link 与 focus 随品牌更新。'
+        theme.fixed
+          ? '调整品牌色可生成深浅两套色阶。'
+          : '主色、链接和焦点随品牌更新，单项覆盖优先。'
       }}
     </p>
   </div>

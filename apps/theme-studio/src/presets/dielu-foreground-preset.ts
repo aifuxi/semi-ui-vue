@@ -1,5 +1,5 @@
 import type { ColorMode } from '@aifuxi/semi-theme-default/colors';
-import type { TokenDefinition } from './token-catalog';
+import type { TokenDefinition } from '../token-catalog';
 
 /** 源自迭鹿 shared/styles/common.css，字体由 Fontsource 5.3.0 本地打包；中文使用系统回退。 */
 export const dieluUiFont =
@@ -35,13 +35,7 @@ function foreground(
     source: 'studio',
     defaultValue: light,
     darkValue: dark,
-    bindings: selectors.map(
-      /** 排除嵌套的独立局部主题；伪元素前插入边界，保持 placeholder 选择器有效。 */
-      (selector) => ({
-        selector: selector.replace(/(::[\w-]+)?$/, ':not([data-semi-theme="studio-local"] *)$1'),
-        property,
-      }),
-    ),
+    bindings: selectors.map((selector) => ({ selector, property })),
   };
 }
 

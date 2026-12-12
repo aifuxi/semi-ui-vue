@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { InputNumber, Select } from '@aifuxi/semi-ui-vue';
 import { baselineFont, type TypographySettings } from '../studio';
-import { dieluUiFont } from '../dielu-foreground-preset';
+import { presetFonts } from '../presets';
 
-/** 编辑公开排版变量；迭鹿预设字体随本应用部署，其他字体由本机提供。 */
+/** 编辑公开排版变量；模板字体随本应用部署，其他字体由本机提供。 */
 defineProps<{ value: TypographySettings; label: string }>();
 /** 排版编辑只发出修改字段，由会话所有者统一应用。 */
 const emit = defineEmits<{ change: [value: Partial<TypographySettings>] }>();
 /** 本机回退和已本地打包的迭鹿字体都不请求外部字体 CDN。 */
 const fonts = [
   { label: 'Semi 默认字体栈', value: baselineFont },
-  { label: '迭鹿 / Space Grotesk', value: dieluUiFont },
+  ...presetFonts,
   { label: '宋体 / Serif', value: 'Georgia, "Songti SC", serif' },
   { label: '等宽 / Monospace', value: 'Menlo, Consolas, monospace' },
 ];

@@ -1,5 +1,5 @@
 import type { ColorMode } from '@aifuxi/semi-theme-default/colors';
-import type { TokenBinding, TokenDefinition } from './token-catalog';
+import type { TokenDefinition } from '../token-catalog';
 
 /** 来源的 Input/Select/TextArea 交互边界：排除禁用、无边框与组合选择器内部搜索，保留只读反馈。 */
 const controls = [
@@ -19,15 +19,6 @@ const controls = [
   },
 ];
 
-/** 阴影与过渡只选择预览/Portal 内的目标，独立局部主题继续自行管理外观。 */
-function bind(selector: string, property: string, media?: string): TokenBinding {
-  return {
-    selector: `${selector}:where(:not([data-semi-theme="studio-local"] *))`,
-    property,
-    ...(media ? { media } : {}),
-  };
-}
-
 /** CSS 值分别定义两种模式；实际配色引用当前主题，不复制来源背景或状态色盘。 */
 function effect(
   name: string,
@@ -46,10 +37,7 @@ function effect(
     source: 'studio',
     defaultValue: light,
     darkValue: dark,
-    bindings: selectors.map(
-      /** 拆分完整选择器，兼容当前作用域生成器。 */
-      (selector) => bind(selector, property),
-    ),
+    bindings: selectors.map((selector) => ({ selector, property })),
   };
 }
 
@@ -149,7 +137,11 @@ export const dieluEffectsTokens: TokenDefinition[] = [
     ...effect('reduced-duration', '减少动态效果时长', '0ms', '0ms', [], 'transition-duration'),
     bindings: animated.map(
       /** 系统偏好只移除本预设新增的过渡，不影响库的加载和弹层定位。 */
-      (selector) => bind(selector, 'transition-duration', '(prefers-reduced-motion: reduce)'),
+      (selector) => ({
+        selector,
+        property: 'transition-duration',
+        media: '(prefers-reduced-motion: reduce)',
+      }),
     ),
   },
 ];

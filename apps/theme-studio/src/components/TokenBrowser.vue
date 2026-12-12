@@ -1,32 +1,58 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Input, Switch, Button } from '@aifuxi/semi-ui-vue';
 import { IconSearch, IconLayers } from '@aifuxi/semi-icons-vue';
-import { categories, globalTokens } from '../token-catalog';
+import { componentTokens, type TokenDefinition } from '../token-catalog';
 import { useStudio } from '../studio';
 import { swatchColor } from '../token-utils';
 
 /** 浏览器与检查器共用主题状态，不创建重复主题副本。 */
 const studio = useStudio();
-/** 分类名称来自目录，局部主题使用独立配置面板。 */
-const title = computed(
+const props = defineProps<{ component: boolean }>();
+const emit = defineEmits<{ inspect: [token: TokenDefinition] }>();
+const query = computed(() => studio.selection.search.trim().toLowerCase());
+// 搜索和「仅已修改」可跨分类查找，避免用户必须先猜中变量所在的分类。
+const filtered = computed(() => {
+  const all = props.component ? componentTokens : studio.visibleGlobals.value;
+  return all.filter((token) => {
+    if (!query.value && !studio.selection.modifiedOnly) {
+      return props.component
+        ? token.component === studio.settings.component
+        : token.category === studio.settings.category;
+    }
+    return (
+      (!studio.selection.modifiedOnly || token.name in studio.currentOverrides.value) &&
+      `${token.name} ${token.label}`.toLowerCase().includes(query.value)
+    );
+  });
+});
+const isPalette = computed(
   () =>
-    categories.find(
-      /** 根据已选分类读取中文标题。 */
-      (item) => item.value === studio.settings.category,
-    )?.label ?? '局部主题',
+    !props.component &&
+    studio.settings.category === 'palette' &&
+    !query.value &&
+    !studio.selection.modifiedOnly,
 );
-/** 搜索同时匹配中文含义和变量全名；已修改筛选只检查当前模式。 */
-const filtered = computed(() =>
-  globalTokens.filter(
-    /** 导航、搜索和改动筛选共同约束列表。 */
-    (token) =>
-      token.category === studio.settings.category &&
-      `${token.name} ${token.label}`
-        .toLowerCase()
-        .includes(studio.selection.search.toLowerCase()) &&
-      (!studio.selection.modifiedOnly || token.name in studio.overrides[studio.global.mode]),
-  ),
+
+function selectToken(token: TokenDefinition): void {
+  if (
+    props.component
+      ? token.component !== studio.settings.component
+      : token.category !== studio.settings.category
+  ) {
+    emit('inspect', token);
+  } else {
+    studio.selection.name = token.name;
+  }
+}
+const browser = ref<HTMLElement>();
+watch(
+  () => studio.selection.name,
+  () => {
+    const active = browser.value?.querySelector<HTMLElement>('[aria-pressed=true]');
+    active?.scrollIntoView({ block: 'nearest' });
+  },
+  { flush: 'post' },
 );
 /** 基础色阶按色相成组，保留每一级可聚焦的独立按钮。 */
 const palettes = computed(() => {
@@ -34,9 +60,7 @@ const palettes = computed(() => {
   const groups = new Map<string, typeof filtered.value>();
   for (const token of filtered.value) {
     /** 非数值后缀如 black/white 仍拥有独立分组。 */
-    const group = token.name.startsWith('--dielu-brand-')
-      ? '迭鹿品牌原色'
-      : token.name.replace('--dielu-color-', '迭鹿 · ').replace('--semi-', '').replace(/-\d$/, '');
+    const group = token.name.replace(/^--(?:semi-)?/, '').replace(/-\d$/, '');
     groups.set(group, [...(groups.get(group) ?? []), token]);
   }
   return [...groups];
@@ -44,16 +68,13 @@ const palettes = computed(() => {
 </script>
 
 <template>
-  <section class="token-browser" aria-label="设计变量列表">
-    <div class="section-heading">
-      <h1>{{ title }}</h1>
-      <span>{{ filtered.length }} 个变量</span>
-    </div>
+  <section ref="browser" class="token-browser" aria-label="设计变量列表">
     <div class="token-search">
       <Input
         v-model="studio.selection.search"
         aria-label="搜索设计变量"
-        placeholder="搜索名称或 CSS 变量"
+        placeholder="搜索名称或变量"
+        show-clear
         ><template #prefix><IconSearch /></template
       ></Input>
       <label class="modified-filter"
@@ -63,7 +84,7 @@ const palettes = computed(() => {
           aria-label="仅显示已修改变量"
       /></label>
     </div>
-    <div v-if="studio.settings.category === 'palette'" class="palette-list">
+    <div v-if="isPalette" class="palette-list">
       <div v-for="[name, colors] in palettes" :key="name" class="palette-group">
         <div class="palette-group-heading">
           <strong>{{ name }}</strong
@@ -77,25 +98,30 @@ const palettes = computed(() => {
             :aria-pressed="studio.selection.name === token.name"
             :class="{ selected: studio.selection.name === token.name }"
             :style="{ background: swatchColor(studio, token) }"
-            @click="studio.selection.name = token.name"
+            @click="selectToken(token)"
           >
             <span>{{ token.name.split('-').at(-1) }}</span>
           </button>
         </div>
       </div>
     </div>
-    <div v-else class="variable-list">
+    <div
+      v-else-if="filtered.length"
+      :key="component ? studio.settings.component : studio.settings.category"
+      class="variable-list"
+    >
       <button
         v-for="token in filtered"
         :key="token.name"
         class="variable-row"
         :class="{ selected: studio.selection.name === token.name }"
         :aria-pressed="studio.selection.name === token.name"
-        :aria-label="token.name"
-        @click="studio.selection.name = token.name"
+        :aria-label="component ? `编辑${token.label}` : token.name"
+        :title="token.name"
+        @click="selectToken(token)"
       >
         <span
-          v-if="token.kind === 'color'"
+          v-if="token.kind === 'color' || token.category === 'color'"
           class="token-swatch"
           :style="{ background: swatchColor(studio, token) }"
         />
@@ -113,9 +139,11 @@ const palettes = computed(() => {
           ><strong>{{ token.label }}</strong
           ><code>{{ token.name }}</code></span
         >
-        <span class="variable-value">{{ studio.tokenValue(token) }}</span>
+        <span v-if="token.kind !== 'color' && token.category !== 'color'" class="variable-value">{{
+          studio.tokenValue(token)
+        }}</span>
         <span
-          v-if="token.name in studio.overrides[studio.global.mode]"
+          v-if="token.name in studio.currentOverrides.value"
           class="changed-dot"
           aria-label="已修改"
         />
