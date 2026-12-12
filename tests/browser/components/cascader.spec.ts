@@ -6,12 +6,49 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
   PARITY_APPLICATIONS,
   referenceSourceWasRequested,
 } from '../parity-harness';
+
+for (const direction of ['ltr', 'rtl'] as const) {
+  test(`Cascader 键盘跨列、搜索选择与焦点恢复（${direction}）`, async ({ page }) => {
+    await page.goto(
+      createVueScenarioUrl({ scenarioId: 'cascader', theme: 'light', direction, locale: 'zh-CN' }),
+    );
+    const trigger = page.getByRole('combobox', { name: 'Cascader' });
+    const option = (name: string) => page.getByRole('menuitem', { name, exact: true });
+    const forward = direction === 'ltr' ? 'ArrowRight' : 'ArrowLeft';
+    const back = direction === 'ltr' ? 'ArrowLeft' : 'ArrowRight';
+    await expect(option('北京')).toBeVisible();
+    await trigger.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.press('ArrowDown');
+    await expect(option('亚洲')).toBeFocused();
+    await page.keyboard.press(forward);
+    await expect(option('中国')).toBeFocused();
+    await page.keyboard.press(back);
+    await expect(option('亚洲')).toBeFocused();
+    await page.keyboard.press(forward);
+    await page.keyboard.press('ArrowDown');
+    await expect(option('日本')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(trigger).toContainText('亚洲 / 日本');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Enter');
+    const input = trigger.locator('input');
+    await input.fill('上海');
+    await input.press('ArrowDown');
+    await expect(option('亚洲 / 中国 / 上海')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(trigger).toContainText('亚洲 / 中国 / 上海');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+}
 
 test('Cascader 参考场景来自本地 v2.105.2 并保留触发器、级联列、选中与禁用项', async ({ page }) => {
   const requestedUrls: string[] = [];

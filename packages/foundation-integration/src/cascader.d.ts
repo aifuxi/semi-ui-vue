@@ -60,7 +60,7 @@ export class CascaderFoundation<Props, State> {
   blur(): void;
   updateSearching(searching: boolean): void;
   handleItemClick(event: MouseEvent | KeyboardEvent, item: Record<string, unknown>): void;
-  handleItemHover(event: MouseEvent, item: Record<string, unknown>): void;
+  handleItemHover(event: MouseEvent | KeyboardEvent, item: Record<string, unknown>): void;
   onItemCheckboxClick(item: Record<string, unknown>): void;
   handleClick(event: MouseEvent | KeyboardEvent): void;
   handleSelectionEnterPress(event: KeyboardEvent): void;

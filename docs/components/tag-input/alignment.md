@@ -60,7 +60,7 @@
 
 ## 键盘、焦点、ARIA、Portal、动效
 
-- 输入保留 `aria-label="input value"`；根保留调用方 aria-label、disabled/invalid；关闭标签与 clear 均可聚焦，Enter 激活。
+- 根与输入都保留调用方的 `aria-label`。未指定时，输入框默认读作「输入标签」。可关闭标签支持 Delete、Backspace、Enter 和空格，键盘移除后焦点回到输入框。禁用标签跳过 Tab。
 - `focus({ preventScroll })`、autoFocus 与前后缀点击聚焦；disabled 不聚焦、不增删。
 - 剩余标签浮层由 hover 触发，首次打开即挂入调用方稳定 `getPopupContainer`（或 ConfigProvider/body）；卸载不得残留 portal。
 - Popover/Tooltip 进入退出动画沿用固定 SCSS；截图在稳定动画时刻采集。
@@ -68,7 +68,7 @@
 ## RTL、国际化、SSR
 
 - RTL 由 ConfigProvider 的 `.semi-rtl` 祖先与固定 `tagInput/rtl.scss` 对齐，标签 margin 方向反转。
-- 组件没有内置 locale 文案；中英文场景使用相同数据合同分别验证可渲染性。
+- 输入、标签与清空按钮的默认读屏名称随 ConfigProvider 或 LocaleProvider 切换。
 - SSR 仅输出根、标签与输入；document、focus、测量、Portal 和点击外部监听只在客户端生命周期执行。
 
 ## 验收门禁

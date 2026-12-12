@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -21,6 +22,29 @@ async function expectChatReady(page: Page): Promise<void> {
   await expect(page.locator('.chat-scenario .semi-chat-inputBox-container')).toHaveCount(1);
   await waitForStableRendering(page);
 }
+
+test('Chat 键盘选择和移除附件后回到输入框', async ({ page }) => {
+  const url = new URL(
+    createVueScenarioUrl({
+      scenarioId: 'chat',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  url.searchParams.set('chatUpload', 'true');
+  await page.goto(url.toString());
+  const root = page.getByTestId('chat-vue');
+  const upload = root.locator('.semi-chat-inputBox-uploadButton');
+  await expect(upload).toHaveAccessibleName('上传文件');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), upload.press('Enter')]);
+  await chooser.setFiles({ name: '设计.txt', mimeType: 'text/plain', buffer: Buffer.from('test') });
+  const remove = root.getByRole('button', { name: '移除 设计.txt' });
+  await expect(remove).toBeVisible();
+  await remove.press('Space');
+  await expect(remove).toHaveCount(0);
+  await expect(root.locator('textarea')).toBeFocused();
+});
 
 test('Chat 参考场景来自本地 v2.105.2 且无运行时错误', async ({ page }) => {
   const requestedUrls: string[] = [];

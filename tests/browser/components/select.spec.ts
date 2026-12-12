@@ -83,6 +83,12 @@ test('Select React/Vue 基础状态、搜索、键盘与选择事件契约一致
     expect(pair.react.page.getByRole('status')).toHaveText('最近选择：korea'),
     expect(pair.vue.page.getByRole('status')).toHaveText('最近选择：korea'),
   ]);
+  const multiple = pair.vue.page.locator('[data-parity-target="select-multiple"]');
+  await expect(multiple.locator('[data-select-tag-index="0"]')).toHaveAccessibleName(
+    '可关闭标签：抖音',
+  );
+  await multiple.press('Backspace');
+  await expect(multiple.locator('[data-select-collapse-tag]')).toHaveCount(0);
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
 });

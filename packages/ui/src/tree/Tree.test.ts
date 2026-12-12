@@ -232,11 +232,71 @@ describe('Tree', () => {
     const wrapper = mount(Host, { attachTo: document.body });
     wrappers.push(wrapper);
     const asia = wrapper.get('[data-key="asia"]');
-    await asia.trigger('keypress', { key: 'Enter' });
+    await asia.trigger('keydown', { key: 'Enter' });
     expect(wrapper.find('[data-key="china"]').exists()).toBe(true);
     expect(asia.classes()).toContain('semi-tree-option-selected');
     expect(wrapper.find('.semi-tree-option-item-icon').exists()).toBe(true);
     expect(wrapper.find('.semi-tree-option-indent-show-line').exists()).toBe(true);
+  });
+
+  it('目录树受控展开等待回写，导航与选择独立，焦点回到可见节点', async () => {
+    const wrapper = mountTree({
+      ariaLabel: '文件夹和文档',
+      expandedKeys: [],
+      value: 'Beijing',
+      motion: false,
+    });
+    const tree = wrapper.get('[role="tree"]');
+    const asia = tree.get('[data-key="asia"]');
+    const toggle = asia.get('[role="button"]');
+    expect(tree.attributes('aria-label')).toBe('文件夹和文档');
+    expect(toggle.attributes('aria-label')).toBe('展开节点');
+    (wrapper.vm as unknown as TreeExposed).focus();
+    expect(document.activeElement).toBe(asia.element);
+    await asia.trigger('keydown', { key: 'ArrowRight' });
+    expect(wrapper.emitted('update:expandedKeys')).toEqual([[['asia']]]);
+    expect(asia.attributes('aria-expanded')).toBe('false');
+    await wrapper.setProps({ expandedKeys: ['asia', 'china'] });
+    expect(toggle.attributes('aria-label')).toBe('折叠节点');
+    await asia.trigger('keydown', { key: 'ArrowRight' });
+    const china = tree.get('[data-key="china"]');
+    expect(document.activeElement).toBe(china.element);
+    await china.trigger('keydown', { key: 'ArrowDown' });
+    const leaf = tree.get('[data-key="beijing"]');
+    expect(document.activeElement).toBe(leaf.element);
+    expect(leaf.attributes('aria-expanded')).toBeUndefined();
+    expect(tree.findAll('[tabindex="0"]')).toHaveLength(1);
+    expect(wrapper.emitted('select')).toBeUndefined();
+    await leaf.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('select')).toEqual([
+      ['beijing', true, data[0]!.children![0]!.children![0]],
+    ]);
+    await wrapper.setProps({ expandedKeys: [] });
+    await nextTick();
+    expect(document.activeElement).toBe(asia.element);
+  });
+
+  it('多选树仅一个 Tab 入口，空格只勾选一次，嵌套按钮保留自己的键盘操作', async () => {
+    const wrapper = mountTree(
+      { multiple: true, defaultExpandAll: true },
+      {
+        label: ({ label }) => h('button', String(label)),
+      },
+    );
+    const leaf = wrapper.get('[data-key="beijing"]');
+    expect(wrapper.findAll('input:not([tabindex="-1"])')).toHaveLength(0);
+    await leaf.get('button').trigger('keydown', { key: 'Enter' });
+    await leaf.get('button').trigger('keydown', { key: 'ArrowDown' });
+    expect(wrapper.emitted('select')).toBeUndefined();
+    expect(wrapper.get('[tabindex="0"]').attributes('data-key')).toBe('asia');
+    await leaf.trigger('keydown', { key: ' ' });
+    expect(wrapper.emitted('select')).toHaveLength(1);
+    expect(leaf.attributes('aria-checked')).toBe('true');
+    await wrapper.setProps({ disabled: true });
+    expect(wrapper.find('[tabindex="0"]').exists()).toBe(false);
+    expect(leaf.attributes('aria-disabled')).toBe('true');
+    await leaf.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('select')).toHaveLength(1);
   });
 
   it('展开收起以 200ms Collapsible 分组过渡，motion=false 立即更新', async () => {

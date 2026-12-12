@@ -71,6 +71,7 @@ const controlledValue = computed(() =>
 const controlledInput = computed(() => hasRawProp('inputValue'));
 const controlledInputValue = computed(() => props.inputValue);
 const input = computed(() => inputComponent.value?.input ?? null);
+const ariaLabel = computed(() => props.ariaLabel ?? (attrs['aria-label'] as string | undefined));
 const { focusWithin, handleFocusIn, handleFocusOut } = useFocusWithin();
 
 const { foundation, state } = useTagInputFoundation({
@@ -224,6 +225,18 @@ function handleClear(event: MouseEvent): void {
   if (restoreFocus) input.value?.focus({ preventScroll: props.preventScroll });
 }
 
+function handleTagClose(index: number, event: MouseEvent | KeyboardEvent): void {
+  const tag = event.currentTarget as HTMLElement;
+  const restoreFocus = tag.matches(':focus');
+  foundation.handleTagClose(index);
+  if (!restoreFocus) return;
+  void nextTick(() => {
+    if (!tag.isConnected && tag.ownerDocument.activeElement === tag.ownerDocument.body) {
+      input.value?.focus({ preventScroll: props.preventScroll });
+    }
+  });
+}
+
 function handleInputBlur(event: FocusEvent): void {
   // 在输入框与清空按钮之间移动焦点时，保留尚未添加的标签草稿。
   if (!clearButton.value || event.relatedTarget !== clearButton.value)
@@ -249,7 +262,7 @@ defineExpose<TagInputExposed>({ blur, focus });
     ref="root"
     :aria-disabled="props.disabled"
     :aria-invalid="props.validateStatus === 'error'"
-    :aria-label="props.ariaLabel ?? (attrs['aria-label'] as string | undefined)"
+    :aria-label="ariaLabel"
     :class="rootClasses"
     :style="[attrs.style, props.style]"
     @click="foundation.handleClick($event)"
@@ -297,7 +310,7 @@ defineExpose<TagInputExposed>({ blur, focus });
             :show-content-tooltip="props.showContentTooltip"
             :size="props.size"
             :value="entry.value"
-            @close="(index) => foundation.handleTagClose(index)"
+            @close="handleTagClose"
             @drag-start="dragIndex = $event"
             @dragend="dragIndex = null"
             @drop="handleDrop"
@@ -329,7 +342,7 @@ defineExpose<TagInputExposed>({ blur, focus });
               :show-content-tooltip="false"
               :size="props.size"
               :value="entry.value"
-              @close="(index) => foundation.handleTagClose(index)"
+              @close="handleTagClose"
             />
           </slot>
         </template>
@@ -346,7 +359,7 @@ defineExpose<TagInputExposed>({ blur, focus });
       <span ref="inputMirror" class="semi-tagInput-wrapper-inputMirror" />
       <Input
         ref="inputComponent"
-        aria-label="input value"
+        :aria-label="ariaLabel ?? actionLabels.tagInput"
         :class-name="inputClasses"
         :disabled="props.disabled"
         :placeholder="state.tagsArray.length === 0 ? props.placeholder : ''"

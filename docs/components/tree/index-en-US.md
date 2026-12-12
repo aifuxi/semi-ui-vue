@@ -1,6 +1,6 @@
 # Tree
 
-Tree presents hierarchical, expandable and selectable data. This Vue slice is pinned to Semi Design v2.102.0 and preserves the `.semi-tree-*` DOM/classes, theme tokens, selection relations, search, async loading, drag-and-drop, virtual scrolling, keyboard, ARIA and RTL contracts.
+Tree presents hierarchical, expandable and selectable data. This Vue slice is pinned to Semi Design v2.105.2 and preserves the `.semi-tree-*` DOM/classes, theme tokens, selection relations, search, async loading, drag-and-drop, virtual scrolling, keyboard, ARIA and RTL contracts.
 
 ## Basic usage
 
@@ -30,6 +30,12 @@ const treeData: TreeNodeData[] = [
 ```
 
 Use `multiple` with `checkRelation="related"` for parent/child checked and half-checked state, or `unRelated` for independent nodes. Search is enabled by `filterTreeNode`; `showFilteredOnly` limits output to matches, their ancestors and descendants.
+
+## Keyboard and screen readers
+
+Use `aria-label` to name the tree. Tab enters the default list at the last focused visible item, the selected item, or the first available item. Press Tab again to leave. Up and Down move focus. Home and End move to the first and last available items. Right expands a branch or enters its children. Left collapses a branch or returns to its parent. Enter and Space activate the item, including checking it in multiple mode. The expand button announces its next action.
+
+`focus()` focuses the built-in search field when present and otherwise focuses a tree item. A custom row supplied through `fullLabel` or `renderFullLabel` is responsible for its own focus, keyboard handling, and accessible name.
 
 ## Controlled and imperative APIs
 

@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -71,6 +72,31 @@ test('Transfer React/Vue DOM、样式、几何、键盘与选择行为一致', a
   }
   expect(pair.react.runtimeErrors).toEqual([]);
   expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Transfer 无需悬停即可用键盘移除选项并保持焦点', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'transfer',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  const root = page.getByTestId('transfer-vue');
+  const selected = root.getByRole('list', { name: '已选列表' });
+  const design = selected.getByRole('button', { name: '移除 Design' });
+  const product = selected.getByRole('button', { name: '移除 Product' });
+  await root.locator('.semi-transfer-right-header button').press('Tab');
+  await expect(design).toBeFocused();
+  await expect(design).toHaveCSS('opacity', '1');
+  await expect(design).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(design).toHaveCount(0);
+  await expect(product).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(selected).toHaveCount(0);
+  await expect(root.getByRole('textbox', { name: '筛选选项' })).toBeFocused();
 });
 
 for (const viewportName of ['desktop'] as const) {

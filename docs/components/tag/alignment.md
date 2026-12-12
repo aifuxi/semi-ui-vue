@@ -53,7 +53,7 @@
 - TagGroup 为 `.semi-tag-group`；最大数量添加 `-max` 与 size class；`+N` Tag 背景透明，并保留固定 `+{n}` 的两个 Text 节点：内容走 center 布局、aria-label 为空；restCount 与列表更新同步刷新数字。SplitTagGroup 为 `.semi-tag-split[role=group]`，不增加布局 wrapper。
 - 独立 `tag.css` 编译 theme/global/animation、Portal、Avatar、Popover/Tooltip、Tag 与 Icons；根 CSS 已含固定 Tag SCSS。
 - RTL 由 ConfigProvider 的 `.semi-rtl` 祖先触发固定 `rtl.scss`；关闭图标、Avatar margin、Group margin 反转。SplitTagGroup 固定源码没有独立 RTL 边角交换，按 v2.102.0 保留。
-- 组件无 Locale 文案；zh-CN/en-US 只验证 slot/data 内容可渲染。SSR import/render 不访问 window/document；Popover 未打开时无 Teleport 副作用。
+- 文字标签的读屏名称随 ConfigProvider 或 LocaleProvider 切换，简体中文使用「标签」或「可关闭标签」加内容。调用方的 `aria-label` 优先，关闭图标不参与命名。SSR import/render 不访问 window/document；Popover 未打开时无 Teleport 副作用。
 
 ## 测试与发布证据
 

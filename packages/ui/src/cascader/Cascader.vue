@@ -58,7 +58,6 @@ type NormalizedPanelNode = Exclude<VNodeChild, boolean | void>;
 defineOptions({ name: 'Cascader', inheritAttrs: false });
 const actionLabels = useActionLabels();
 const props = withDefaults(defineProps<CascaderProps>(), {
-  ariaLabel: 'Cascader',
   autoAdjustOverflow: true,
   autoClearSearchValue: true,
   autoMergeValue: true,
@@ -99,6 +98,8 @@ const slots = useSlots();
 const instance = getCurrentInstance();
 const triggerRef = useTemplateRef<HTMLDivElement>('trigger');
 const popupRef = useTemplateRef<HTMLDivElement>('popup');
+const panelRef = useTemplateRef<InstanceType<typeof CascaderPanel>>('panel');
+let pendingEdge: 'first' | 'last' | undefined;
 const inputRef = useTemplateRef<InputExposed>('input');
 const tagInputRef = useTemplateRef<TagInputExposed>('tagInput');
 const injectedConfig = inject(configContextKey, undefined);
@@ -363,6 +364,7 @@ const adapter: CascaderAdapter<FoundationProps, CascaderState> = {
   },
   closeMenu: (callback) => {
     if (!state.isOpen) return;
+    pendingEdge = undefined;
     state.isOpen = false;
     callback?.();
     emit('visibleChange', false);
@@ -633,6 +635,27 @@ function handleTriggerKeypress(event: KeyboardEvent): void {
   foundation.handleSelectionEnterPress(event);
 }
 function handleKeydown(event: KeyboardEvent): void {
+  if (event.isComposing || props.disabled) return;
+  const fromTrigger = event.currentTarget === triggerRef.value;
+  if (
+    fromTrigger &&
+    (event.target === event.currentTarget || event.target instanceof HTMLInputElement) &&
+    (event.key === 'ArrowDown' || event.key === 'ArrowUp')
+  ) {
+    event.preventDefault();
+    if (!state.isOpen) {
+      // 等待 Popover 定位并解除 inert，避免浏览器忽略首次聚焦。
+      pendingEdge = event.key === 'ArrowUp' ? 'last' : 'first';
+      foundation.handleClick(event);
+    } else panelRef.value?.focusEdge(event.key === 'ArrowUp');
+    return;
+  }
+  if (state.isOpen && (event.key === 'Escape' || (!fromTrigger && event.key === 'Tab'))) {
+    // 浮层经 Portal 挂载，Tab 从触发器所在位置继续页面顺序。
+    event.stopPropagation();
+    triggerRef.value?.focus({ preventScroll: props.preventScroll });
+    if (event.key === 'Tab') foundation.close(event);
+  }
   foundation.handleKeyDown(event);
 }
 function handleClear(event?: MouseEvent | KeyboardEvent): void {
@@ -645,6 +668,8 @@ function handleClearButtonClick(event: MouseEvent): void {
   if (restoreFocus) triggerRef.value?.focus({ preventScroll: props.preventScroll });
 }
 function handlePopoverVisibleChange(visible: boolean): void {
+  if (visible && pendingEdge && state.isOpen) panelRef.value?.focusEdge(pendingEdge === 'last');
+  pendingEdge = undefined;
   if (visible === state.isOpen) return;
   if (visible) foundation.open();
   else foundation.close();
@@ -654,8 +679,11 @@ function handleItemClick(
   item: CascaderEntity | CascaderFilterData,
 ): void {
   foundation.handleItemClick(event, item);
+  if (event instanceof KeyboardEvent && !state.isOpen) {
+    triggerRef.value?.focus({ preventScroll: props.preventScroll });
+  }
 }
-function handleItemHover(event: MouseEvent, item: CascaderEntity): void {
+function handleItemHover(event: MouseEvent | KeyboardEvent, item: CascaderEntity): void {
   foundation.handleItemHover(event, item);
 }
 function handleListScroll(event: Event, panelIndex: number): void {
@@ -737,6 +765,7 @@ onBeforeUnmount(() => foundation.destroy());
   <Popover
     v-bind="popoverOptionalProps"
     :auto-adjust-overflow="runtimeAutoAdjustOverflow"
+    disable-arrow-key-down
     :motion="runtimeMotion"
     :position="position ?? (config.direction === 'rtl' ? 'bottomRight' : 'bottomLeft')"
     :re-pos-key="state.rePosKey"
@@ -757,6 +786,7 @@ onBeforeUnmount(() => foundation.destroy());
       >
         <CascaderNodeRenderer v-if="topContent != null" :content="topContent" />
         <CascaderPanel
+          ref="panel"
           v-bind="panelOptionalProps"
           :active-keys="state.activeKeys"
           :checked-keys="state.checkedKeys"
@@ -792,12 +822,14 @@ onBeforeUnmount(() => foundation.destroy());
       :aria-disabled="disabled"
       :aria-errormessage="ariaErrormessage ?? (attrs['aria-errormessage'] as string | undefined)"
       :aria-invalid="ariaInvalid ?? (attrs['aria-invalid'] as boolean | undefined)"
-      :aria-label="ariaLabel ?? (attrs['aria-label'] as string | undefined) ?? 'Cascader'"
+      :aria-label="
+        ariaLabel ?? (attrs['aria-label'] as string | undefined) ?? actionLabels.cascader
+      "
       :aria-labelledby="ariaLabelledby ?? (attrs['aria-labelledby'] as string | undefined)"
       :aria-required="ariaRequired ?? (attrs['aria-required'] as boolean | undefined)"
       :class="triggerClasses"
       :style="[style, attrs.style]"
-      :tabindex="disabled ? undefined : 0"
+      :tabindex="disabled ? -1 : 0"
       @click="handleTriggerClick"
       @keydown="handleKeydown"
       @keypress="handleTriggerKeypress"
@@ -868,6 +900,7 @@ onBeforeUnmount(() => foundation.destroy());
               v-if="state.showInput"
               ref="input"
               class-name="semi-cascader-input"
+              :aria-label="ariaLabel ?? actionLabels.cascader"
               :disabled="disabled"
               :model-value="state.inputValue"
               :prevent-scroll="preventScroll"

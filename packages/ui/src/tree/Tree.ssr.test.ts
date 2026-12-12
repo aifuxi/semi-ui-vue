@@ -28,7 +28,9 @@ describe('Tree SSR', () => {
     expect(html).toContain('role="tree"');
     expect(html).toContain('role="treeitem"');
     expect(html).toContain('semi-checkbox');
-    expect(html).toContain('Filter Tree');
+    expect(html).toContain('aria-label="筛选树节点"');
+    expect(html).toContain('aria-label="折叠节点"');
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
     expect(html).not.toContain('vendor/semi-design');
   });
 });

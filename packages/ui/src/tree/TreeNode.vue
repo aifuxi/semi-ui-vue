@@ -13,6 +13,7 @@ import {
 import { IconFile, IconFolder, IconFolderOpen, IconTreeTriangleDown } from '@aifuxi/semi-icons-vue';
 
 import { Checkbox } from '../checkbox';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Spin } from '../spin';
 import TreeNodeRenderer from './TreeNodeRenderer';
 import type {
@@ -56,6 +57,8 @@ interface InternalTreeNodeProps {
     ((label?: VNodeChild, data?: TreeNodeData, searchWord?: string) => VNodeChild) | undefined;
   selected?: boolean;
   showLine?: boolean;
+  siblingCount?: number;
+  tabIndex?: number;
   style?: Record<string, string | number> | undefined;
   treeDisabled?: boolean;
   onCheck(event: MouseEvent | KeyboardEvent, node: Record<string, unknown>): void;
@@ -68,6 +71,8 @@ interface InternalTreeNodeProps {
   onDragStart(event: DragEvent, node: Record<string, unknown>): void;
   onDrop(event: DragEvent, node: Record<string, unknown>): void;
   onExpand(event: MouseEvent | KeyboardEvent, node: Record<string, unknown>): void;
+  onNavigate?(key: string, direction: string): void;
+  onNodeFocus?(key: string): void;
   onSelect(event: MouseEvent | KeyboardEvent, node: Record<string, unknown>): void;
 }
 
@@ -96,6 +101,7 @@ const props = withDefaults(defineProps<InternalTreeNodeProps>(), {
   treeDisabled: false,
 });
 const rootRef = shallowRef<HTMLElement | null>(null);
+const actionLabels = useActionLabels();
 const labelId = useId();
 const lastSelectAt = shallowRef(0);
 
@@ -103,9 +109,7 @@ function setRootRef(element: unknown): void {
   rootRef.value = element instanceof HTMLElement ? element : null;
 }
 
-const disabled = computed(() =>
-  props.disabled === false ? false : Boolean(props.treeDisabled || props.disabled),
-);
+const disabled = computed(() => props.treeDisabled || props.disabled);
 const children = computed(() => props.children);
 const leaf = computed(() => {
   if (props.isLeaf === false) return false;
@@ -184,7 +188,32 @@ function handleSelect(event: MouseEvent | KeyboardEvent): void {
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Enter') handleSelect(event);
+  if (
+    event.target !== event.currentTarget ||
+    disabled.value ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    return;
+  const { key } = event;
+  if (key === 'Enter' || key === ' ') {
+    event.preventDefault();
+    if (!event.repeat) handleSelect(event);
+    return;
+  }
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+  event.preventDefault();
+  if (
+    !leaf.value &&
+    (key === 'ArrowRight' ? !props.expanded : key === 'ArrowLeft' && props.expanded)
+  ) {
+    handleExpand(event);
+  } else {
+    props.onNavigate?.(props.eventKey, key);
+  }
 }
 
 function handleCheckboxKeydown(event: KeyboardEvent): void {
@@ -259,7 +288,10 @@ const defaultExpandIcon = computed<VNodeChild>(() => {
   }
   return h(IconTreeTriangleDown, {
     role: 'button',
-    ariaLabel: `${props.expanded ? 'Expand' : 'Collapse'} the tree item`,
+    'aria-label': props.expanded
+      ? actionLabels.value.collapseTreeItem
+      : actionLabels.value.expandTreeItem,
+    'aria-expanded': props.expanded,
     class: iconProps.className,
     size: 'small',
     onClick: handleExpand,
@@ -364,23 +396,25 @@ onBeforeUnmount(() => {
   <li
     v-else
     :ref="setRootRef"
-    :aria-checked="checked"
+    :aria-checked="multiple ? (halfChecked ? 'mixed' : checked) : undefined"
     :aria-disabled="disabled"
-    :aria-expanded="expanded"
+    :aria-expanded="leaf ? undefined : expanded"
     :aria-labelledby="labelId"
     :aria-level="level + 1"
     :aria-posinset="Number(String(nodePayload.pos ?? '').split('-')[level + 1] ?? 0) + 1"
     :aria-selected="selected"
-    :aria-setsize="children.length || undefined"
+    :aria-setsize="siblingCount"
     :class="nodeClasses"
     :data-key="eventKey"
     :draggable="!disabled && draggable ? true : undefined"
     role="treeitem"
+    :tabindex="tabIndex"
     :style="style"
     @click="handleSelect"
     @contextmenu="handleContextMenu"
     @dblclick="handleDoubleClick"
-    @keypress="handleKeydown"
+    @focus="onNodeFocus?.(eventKey)"
+    @keydown="handleKeydown"
     @dragstart="handleDrag('start', $event)"
     @dragenter="handleDrag('enter', $event)"
     @dragover="handleDrag('over', $event)"
@@ -412,6 +446,7 @@ onBeforeUnmount(() => {
           :checked="checked"
           :disabled="disabled"
           :indeterminate="halfChecked"
+          :tab-index="-1"
           :value="eventKey"
         />
       </div>

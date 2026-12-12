@@ -9,6 +9,7 @@ import {
   isVNode,
   markRaw,
   mergeProps,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   provide,
@@ -22,6 +23,7 @@ import { BreadcrumbFoundation, type BreadcrumbAdapter } from '@workspace/foundat
 import { IconMore } from '@aifuxi/semi-icons-vue';
 
 import { useRenderComputed } from '../_utils';
+import { useActionLabels } from '../locale/use-action-labels';
 import BreadcrumbItem from './BreadcrumbItem.vue';
 import BreadcrumbPopover from './BreadcrumbPopover.vue';
 import { breadcrumbContextKey } from './breadcrumb-context';
@@ -101,6 +103,7 @@ export default defineComponent({
   },
   setup(props, { attrs, emit, slots }) {
     const isCollapsed = shallowRef(true);
+    const actionLabels = useActionLabels();
     const adapter: BreadcrumbAdapter = {
       notifyClick: (itemInfo, event) => emit('click', itemInfo as BreadcrumbItemInfo, event),
       expandCollapsed: () => {
@@ -124,6 +127,29 @@ export default defineComponent({
 
     const expand = (event?: MouseEvent | KeyboardEvent): void => foundation.handleExpand(event);
 
+    async function handleExpandKeydown(event: KeyboardEvent): Promise<void> {
+      if (
+        event.target !== event.currentTarget ||
+        event.defaultPrevented ||
+        (event.key !== 'Enter' && event.key !== ' ')
+      )
+        return;
+
+      event.preventDefault();
+      const trigger = event.currentTarget as HTMLElement;
+      const first = trigger.closest('.semi-breadcrumb-collapse')?.previousElementSibling;
+      const wasFocused = trigger.matches(':focus');
+      expand(event);
+      if (!wasFocused) return;
+
+      // 省略按钮会被移除，将焦点接到原位置的第一项，普通文本不加入 Tab 顺序。
+      await nextTick();
+      const item = first?.nextElementSibling?.querySelector<HTMLElement>('.semi-breadcrumb-item');
+      if (!item) return;
+      if (!item.matches('a[href]')) item.tabIndex = -1;
+      item.focus();
+    }
+
     function renderRestContent(items: VNode[]): VNodeChild[] {
       const content: VNodeChild[] = [];
       items.forEach((item, index) => {
@@ -146,10 +172,10 @@ export default defineComponent({
         return h(
           BreadcrumbPopover,
           { content: renderRestContent(items) },
-          { default: () => h(IconMore) },
+          { default: () => h(IconMore, { 'aria-hidden': true }) },
         );
       }
-      return h(IconMore);
+      return h(IconMore, { 'aria-hidden': true });
     }
 
     function renderCollapse(items: VNode[], itemLength: number): VNode {
@@ -159,10 +185,10 @@ export default defineComponent({
           h(
             'span',
             {
-              'aria-label': 'Expand breadcrumb items',
+              'aria-label': actionLabels.value.expandBreadcrumb,
               class: ['semi-breadcrumb-item', 'semi-breadcrumb-item-more'],
-              onClick: (event: MouseEvent) => foundation.handleExpand(event),
-              onKeypress: (event: KeyboardEvent) => foundation.handleExpandEnterPress(event),
+              onClick: expand,
+              onKeydown: handleExpandKeydown,
               role: 'button',
               tabindex: 0,
             },
@@ -261,7 +287,7 @@ export default defineComponent({
       return h(
         'nav',
         mergeProps(rootAttrs, {
-          'aria-label': attrs['aria-label'] ?? 'Breadcrumb',
+          'aria-label': attrs['aria-label'] ?? actionLabels.value.breadcrumb,
           class: [
             'semi-breadcrumb-wrapper',
             props.compact ? 'semi-breadcrumb-wrapper-compact' : 'semi-breadcrumb-wrapper-loose',

@@ -4,6 +4,7 @@ import { useTemplateRef } from 'vue';
 
 import { Button } from '../button';
 import { TextArea, type TextAreaExposed } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Tooltip } from '../tooltip';
 import {
   Upload,
@@ -33,6 +34,7 @@ const emit = defineEmits<{
   clear: [event: MouseEvent];
 }>();
 const textarea = useTemplateRef<TextAreaExposed>('textarea');
+const actionLabels = useActionLabels();
 const upload = useTemplateRef<UploadExposed>('upload');
 
 defineExpose({
@@ -61,7 +63,7 @@ defineExpose({
           v-if="props.clickUpload && props.chatProps.uploadTipProps"
           v-bind="props.chatProps.uploadTipProps"
         >
-          <span>
+          <span tabindex="-1">
             <Upload
               v-bind="props.chatProps.uploadProps"
               ref="upload"
@@ -73,9 +75,12 @@ defineExpose({
               <Button
                 class="semi-chat-inputBox-uploadButton"
                 theme="borderless"
-                aria-label="upload attachment"
+                :aria-label="actionLabels.uploadFile"
+                :disabled="Boolean(props.chatProps.uploadProps?.disabled)"
               >
-                <template #icon><IconChainStroked size="extra-large" /></template>
+                <template #icon
+                  ><IconChainStroked size="extra-large" aria-hidden="true"
+                /></template>
               </Button>
             </Upload>
           </span>
@@ -92,9 +97,10 @@ defineExpose({
           <Button
             class="semi-chat-inputBox-uploadButton"
             theme="borderless"
-            aria-label="upload attachment"
+            :aria-label="actionLabels.uploadFile"
+            :disabled="Boolean(props.chatProps.uploadProps?.disabled)"
           >
-            <template #icon><IconChainStroked size="extra-large" /></template>
+            <template #icon><IconChainStroked size="extra-large" aria-hidden="true" /></template>
           </Button>
         </Upload>
         <div class="semi-chat-inputBox-inputArea" @paste="emit('paste', $event)">
@@ -112,6 +118,7 @@ defineExpose({
               v-for="file in props.attachment"
               :key="file.uid"
               :file="file"
+              :disabled="Boolean(props.chatProps.uploadProps?.disabled)"
               show-clear
               @clear="emit('remove', $event)"
             />

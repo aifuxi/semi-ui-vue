@@ -86,7 +86,7 @@
 
 ## Deviation
 
-- 无已接受的视觉或行为 deviation。
+- Vue 的内置收起按钮以 `aria-expanded` 表达当前状态，读屏名称描述下一步操作，装饰图标不参与命名。收起态优先使用自定义字符串，VNode 提示回退到本地化展开名称。按钮切换时保留原有键盘焦点。
 - `itemKey=0` 的 truthiness 限制来自固定 v2.102.0 Foundation，属于逐字对齐的上游限制而非 Vue deviation；迁移文档要求使用非空字符串或非零数字 key。
 - 固定源码虽然声明 `multiple`、`onDeselect` 与 SubNav `isOpen`，但 v2.102.0 Foundation/Adapter 没有把它们接成独立公开行为；Vue 仅保持类型迁移入口，不据此宣称额外能力。
 

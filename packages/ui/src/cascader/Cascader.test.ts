@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick, shallowRef } from 'vue';
 
+import { ConfigProvider } from '../config-provider';
 import { Popover } from '../popover';
 import DefaultCascader, { Cascader } from './index';
 import type { CascaderData, CascaderExposed } from './types';
@@ -29,6 +30,24 @@ async function open(wrapper: VueWrapper): Promise<void> {
   await wrapper.get('.semi-cascader').trigger('click');
   await nextTick();
   await flushPromises();
+}
+
+async function press(key: string): Promise<void> {
+  document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  await flushPromises();
+}
+
+async function enterPanel(trigger: HTMLElement): Promise<void> {
+  // 首次打开通过 Portal 的插入定时器完成定位，完成后才可聚焦选项。
+  vi.useFakeTimers();
+  try {
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    await nextTick();
+    await vi.runOnlyPendingTimersAsync();
+  } finally {
+    vi.useRealTimers();
+  }
 }
 
 afterEach(() => {
@@ -117,7 +136,7 @@ describe('Cascader', () => {
     ]);
   });
 
-  it('renders the upstream trigger and aria contract', () => {
+  it('使用中文默认名称并保留触发器 ARIA 契约', () => {
     const wrapper = mount(Cascader, {
       props: {
         treeData,
@@ -129,7 +148,7 @@ describe('Cascader', () => {
     });
     const trigger = wrapper.get('.semi-cascader');
     expect(trigger.attributes('role')).toBe('combobox');
-    expect(trigger.attributes('aria-label')).toBe('Cascader');
+    expect(trigger.attributes('aria-label')).toBe('级联选择');
     expect(trigger.attributes('aria-describedby')).toBe('help');
     expect(trigger.attributes('aria-required')).toBe('true');
     expect(trigger.classes()).toEqual(
@@ -139,6 +158,63 @@ describe('Cascader', () => {
         'semi-cascader-warning',
       ]),
     );
+  });
+
+  it('按语言切换默认名称，显式名称优先', () => {
+    const wrapper = mount(() =>
+      h(ConfigProvider, { locale: { code: 'en-US' } }, () => [
+        h(Cascader),
+        h(Cascader, { ariaLabel: 'Region' }),
+      ]),
+    );
+    expect(wrapper.findAll('[role=combobox]').map((node) => node.attributes('aria-label'))).toEqual(
+      ['Cascader', 'Region'],
+    );
+  });
+
+  it('方向键只展开路径，跳过禁用项，确认后焦点回到触发器', async () => {
+    const wrapper = mount(Cascader, {
+      attachTo: document.body,
+      props: { treeData, changeOnSelect: true, filterTreeNode: true, motion: false },
+    });
+    const trigger = wrapper.get<HTMLElement>('.semi-cascader').element;
+    await enterPanel(trigger);
+    expect(document.activeElement?.textContent).toBe('Asia');
+    await press('ArrowRight');
+    expect(document.activeElement?.textContent).toBe('China');
+    await press('ArrowLeft');
+    expect(document.activeElement?.textContent).toBe('Asia');
+    await press('ArrowRight');
+    await press('ArrowRight');
+    await press('ArrowDown');
+    expect(document.activeElement?.textContent).toBe('Beijing');
+    expect(document.activeElement?.hasAttribute('aria-expanded')).toBe(false);
+    expect(wrapper.emitted('change')).toBeUndefined();
+    await press('Enter');
+    expect(wrapper.emitted('change')).toEqual([[['asia', 'china', 'beijing']]]);
+    expect(document.activeElement).toBe(trigger);
+    wrapper.unmount();
+  });
+
+  it('多选键盘聚焦已命名的复选框，展开不触发 clickToSelect，Escape 返回触发器', async () => {
+    const wrapper = mount(Cascader, {
+      attachTo: document.body,
+      props: { treeData, multiple: true, clickToSelect: true, motion: false },
+    });
+    const trigger = wrapper.get<HTMLElement>('.semi-cascader').element;
+    await enterPanel(trigger);
+    await press('ArrowRight');
+    const input = document.activeElement as HTMLInputElement;
+    expect(input.type).toBe('checkbox');
+    expect(document.getElementById(input.getAttribute('aria-labelledby')!)?.textContent).toBe(
+      'China',
+    );
+    expect(wrapper.emitted('change')).toBeUndefined();
+    input.click();
+    expect(wrapper.emitted('change')).toEqual([[[['asia', 'china']]]]);
+    await press('Escape');
+    expect(document.activeElement).toBe(trigger);
+    wrapper.unmount();
   });
 
   it('禁用时仍保留 defaultOpen 的初始展开和焦点样式', async () => {
@@ -326,6 +402,13 @@ describe('Cascader', () => {
     list?.dispatchEvent(new Event('scroll'));
     await nextTick();
     expect(wrapper.emitted('listScroll')).toHaveLength(1);
+    wrapper.get<HTMLElement>('.semi-cascader').element.focus();
+    await press('ArrowDown');
+    expect(document.activeElement?.textContent).toBe('Item 0');
+    await press('End');
+    expect(document.activeElement?.textContent).toBe('Item 39');
+    await press(' ');
+    expect(wrapper.emitted('change')).toEqual([[['item-39']]]);
   });
 
   it.each([

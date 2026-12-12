@@ -283,6 +283,7 @@ defineExpose<CheckboxExposed>({
       <input
         ref="input"
         type="checkbox"
+        :tabindex="props.tabIndex === -1 ? -1 : undefined"
         :class="`${prefix}-input`"
         :checked="effectiveChecked"
         :disabled="effectiveDisabled"

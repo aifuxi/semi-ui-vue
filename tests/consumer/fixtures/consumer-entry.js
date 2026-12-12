@@ -18,6 +18,7 @@ import {
   TimePicker,
   Toast,
   Tooltip,
+  Tree,
   TreeSelect,
   Typography,
   Upload,
@@ -1646,8 +1647,50 @@ const overlayContainerRender = dropdownQuery.has('overlay-container')
   ? createPackedOverlayContainer()
   : undefined;
 
+// 受控目录由外部滚动容器承载，文件夹异步加载，打开文档只响应 select。
+const PackedDirectory = {
+  setup() {
+    const expanded = ref([]);
+    const current = ref('');
+    const folders = ref([{ key: 'folder', label: '项目资料', isLeaf: false }]);
+    return () =>
+      h('main', [
+        h('button', '目录选项'),
+        h('div', { style: { height: '120px', overflow: 'auto' } }, [
+          h(
+            Tree,
+            {
+              ariaLabel: '文件夹和文档',
+              treeData: folders.value,
+              expandedKeys: expanded.value,
+              'onUpdate:expandedKeys': (keys) => {
+                expanded.value = keys;
+              },
+              value: current.value,
+              motion: false,
+              loadData: async () => {
+                folders.value[0].children = Array.from({ length: 40 }, (_, i) => ({
+                  key: String(i + 1),
+                  label: '文档 ' + (i + 1),
+                  isLeaf: true,
+                }));
+              },
+              onSelect: (key) => {
+                current.value = key;
+              },
+            },
+            { label: ({ label }) => h('span', label) },
+          ),
+        ]),
+        h('button', '离开目录'),
+        h('output', current.value),
+      ]);
+  },
+};
+
 /** 交互专项通过查询参数选择场景，共用真实包服务。 */
 const interactionRender =
+  (dropdownQuery.has('directory') ? () => h(PackedDirectory) : undefined) ??
   (dropdownQuery.has('clear-control') ? () => h(PackedClearControls) : undefined) ??
   (dropdownQuery.has('modal-autofocus') ? renderPackedModalAutofocus : undefined) ??
   (dropdownQuery.has('textarea-autosize') ? () => h(PackedTextAreaAutosize) : undefined) ??

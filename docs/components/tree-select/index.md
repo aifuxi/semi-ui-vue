@@ -1,6 +1,6 @@
 # TreeSelect 树选择器
 
-TreeSelect 用于从多层级树数据中选择一个或多个节点。本实现以本地 Semi Design v2.102.0 为唯一对齐基线。
+TreeSelect 用于从多层级树数据中选择一个或多个节点。本实现以本地 Semi Design v2.105.2 为唯一对齐基线。
 
 ## 基本用法
 
@@ -82,6 +82,8 @@ const treeData: TreeNodeData[] = [
 事件：`change`、`select`、`search`、`expand`、`load`、`clear`、`focus`、`blur`、`visibleChange`、`update:value`、`update:modelValue`、`update:expandedKeys`。组件 ref 暴露 `close()` 与 `search(value)`。
 
 ## 无障碍、主题与 SSR
+
+在触发器或搜索框按向下键进入树。上下键移动焦点，左右键展开、折叠或在父子节点间移动。按 Enter 或空格选择，按 Escape 取消。键盘选择或取消使浮层关闭时，焦点回到触发器。
 
 默认树节点的读屏名称取自节点标签。是否展开和选中由树节点自身表达，展开按钮保留独立的操作名称。
 

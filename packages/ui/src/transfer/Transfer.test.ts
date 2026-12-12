@@ -42,9 +42,9 @@ describe('Transfer', () => {
     );
     expect(wrapper.attributes('data-kind')).toBe('members');
     expect((wrapper.element as HTMLElement).style.width).toBe('560px');
-    expect(wrapper.get('[role="search"]').attributes('aria-label')).toBe('Transfer filter');
-    expect(wrapper.get('[aria-label="Option list"]').attributes('role')).toBe('list');
-    expect(wrapper.get('[aria-label="Selected list"]').attributes('role')).toBe('list');
+    expect(wrapper.get('[role="search"]').attributes('aria-label')).toBe('筛选选项');
+    expect(wrapper.get('[aria-label="可选列表"]').attributes('role')).toBe('list');
+    expect(wrapper.get('[aria-label="已选列表"]').attributes('role')).toBe('list');
     expect(wrapper.findAll('.semi-transfer-right-item')).toHaveLength(1);
     expect(wrapper.get('.semi-transfer-right-item').text()).toContain('Alpha');
 
@@ -58,6 +58,38 @@ describe('Transfer', () => {
     expect(order).toEqual(['select', 'change', 'change']);
     expect(wrapper.emitted('deselect')).toHaveLength(1);
   });
+
+  it.each([false, true])(
+    '移除按钮键盘操作仅触发一次，禁用项不参与 Tab，虚拟列表=%s',
+    async (virtual) => {
+      const wrapper = mount(Transfer, {
+        props: {
+          dataSource: items,
+          defaultValue: ['alpha', 'beta', 'gamma'],
+          ...(virtual ? { virtualize: { height: 108, itemSize: 36 } } : {}),
+        },
+      });
+      const alpha = wrapper.get('[aria-label="移除 Alpha"]');
+      expect(alpha.attributes()).toMatchObject({ role: 'button', tabindex: '0' });
+      const gamma = wrapper.get('[aria-label="移除 Gamma"]');
+      expect(gamma.attributes()).toMatchObject({ 'aria-disabled': 'true', tabindex: '-1' });
+      await gamma.trigger('keydown', { key: 'Enter' });
+      expect(wrapper.emitted('change')).toBeUndefined();
+      await alpha.trigger('keydown', { key: 'Enter' });
+      const beta = wrapper.get('[aria-label="移除 Beta"]');
+      await wrapper.setProps({ disabled: true });
+      expect(beta.attributes()).toMatchObject({ 'aria-disabled': 'true', tabindex: '-1' });
+      await beta.trigger('keydown', { key: 'Enter' });
+      await wrapper.setProps({ disabled: false });
+      await beta.trigger('keydown', { key: ' ' });
+      expect(wrapper.emitted('change')).toHaveLength(1);
+      await beta.trigger('keyup', { key: ' ' });
+      expect(wrapper.emitted('change')?.map(([values]) => values)).toEqual([
+        ['beta', 'gamma'],
+        ['gamma'],
+      ]);
+    },
+  );
 
   it('value/modelValue 显式出现时受控，只发事件并等待父级提交', async () => {
     const wrapper = mount(Transfer, { props: { dataSource: items, value: ['alpha'] } });
@@ -158,6 +190,16 @@ describe('Transfer', () => {
     });
     expect(wrapper.findComponent(Tree).exists()).toBe(true);
     expect(wrapper.text()).toContain('Asia > Shanghai');
+    expect(wrapper.get('[role="tree"]').attributes('aria-label')).toBe('可选列表');
+    expect(wrapper.get('.semi-transfer-item-close-icon').attributes('aria-label')).toBe(
+      '移除 Asia > Shanghai',
+    );
+    await wrapper.setProps({
+      treeProps: { ariaLabel: '城市树' },
+      inputProps: { ariaLabel: '筛选城市' },
+    });
+    expect(wrapper.get('[role="tree"]').attributes('aria-label')).toBe('城市树');
+    expect(wrapper.get('.semi-transfer-filter input').attributes('aria-label')).toBe('筛选城市');
     wrapper.findComponent(Tree).vm.$emit('change', []);
     await nextTick();
     const itemsArg = wrapper.emitted('change')?.[0]?.[1] as TransferDataItem[];
@@ -317,6 +359,7 @@ describe('Transfer', () => {
     expect(wrapper.find('.semi-rtl').exists()).toBe(true);
     expect(wrapper.get('.semi-transfer').classes()).toContain('semi-transfer-disabled');
     expect(wrapper.get('input').attributes('placeholder')).toBe('Find');
+    expect(wrapper.get('input').attributes('aria-label')).toBe('Transfer filter');
     expect(wrapper.text()).toContain('Nothing left');
 
     const loading = mount(Transfer, {

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 
 import { semiGlobal } from '../config-provider';
+import { Upload } from '../upload';
 import DefaultChat, {
   CHAT_ALIGNS,
   CHAT_MESSAGE_STATUSES,
@@ -164,6 +165,33 @@ describe('Chat', () => {
         .exists(),
     ).toBe(false);
   });
+
+  it.each([false, true])(
+    '默认上传和附件移除使用本地名称并跟随禁用状态，提示=%s',
+    async (tooltip) => {
+      const file = { uid: 'a', name: '设计.pdf', status: 'success', size: 42 };
+      const wrapper = mount(Chat, {
+        attachTo: document.body,
+        props: {
+          chats: [],
+          uploadProps: { showUploadList: false },
+          ...(tooltip ? { uploadTipProps: { content: '上传' } } : {}),
+        },
+      });
+      const upload = wrapper.get('button[aria-label="上传文件"]');
+      wrapper.getComponent(Upload).vm.$emit('change', { currentFile: file, fileList: [file] });
+      await nextTick();
+      const remove = wrapper.get('button[aria-label="移除 设计.pdf"]');
+      await wrapper.setProps({ uploadProps: { disabled: true, showUploadList: false } });
+      expect(upload.attributes('disabled')).toBeDefined();
+      expect(remove.attributes('disabled')).toBeDefined();
+      await wrapper.setProps({ uploadProps: { disabled: false, showUploadList: false } });
+      await remove.trigger('click');
+      expect(wrapper.find('.semi-chat-attachment-clear').exists()).toBe(false);
+      expect(document.activeElement).toBe(wrapper.get('textarea').element);
+      wrapper.unmount();
+    },
+  );
 
   it('全局默认只影响缺省值，显式 prop 优先', () => {
     semiGlobal.config.overrideDefaultProps = { Chat: { mode: 'noBubble', enableUpload: false } };

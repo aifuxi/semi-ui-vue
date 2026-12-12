@@ -92,6 +92,42 @@ test('TreeSelect React/Vue DOM、样式、几何、ARIA、搜索与选择行为�
   expect(pair.vue.runtimeErrors).toEqual([]);
 });
 
+test('TreeSelect 触发器与搜索框均能用方向键进入树，选中或取消后恢复焦点', async ({ context }) => {
+  const pair = await openParityPages(context, {
+    scenarioId: 'tree-select',
+    theme: 'light',
+    direction: 'ltr',
+    locale: 'zh-CN',
+  });
+  const page = pair.vue.page;
+  const trigger = page.getByRole('combobox', { name: '树选择' });
+  await page.getByRole('textbox', { name: '筛选树选项' }).press('ArrowDown');
+  const china = page.getByRole('treeitem', { name: '中国' });
+  await expect(china).toBeFocused();
+  await expect(china.getByRole('button')).toHaveAccessibleName('折叠节点');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole('tree')).toHaveCount(0);
+  await page.keyboard.press('ArrowDown');
+  await expect(china).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('treeitem', { name: '北京' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(trigger).toContainText('北京');
+  await expect(trigger).toBeFocused();
+  await expect(page.getByRole('tree')).toHaveCount(0);
+  await page.keyboard.press('ArrowDown');
+  const beijing = page.getByRole('treeitem', { name: '北京' });
+  await expect(beijing).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('textbox', { name: '筛选树选项' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(beijing).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('tree')).toHaveCount(0);
+  expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
 for (const viewportName of ['desktop'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     test(`TreeSelect React/Vue 基线截图：${viewportName}/${theme}`, async ({ context }) => {

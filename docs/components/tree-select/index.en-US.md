@@ -1,6 +1,6 @@
 # TreeSelect
 
-TreeSelect selects one or more nodes from hierarchical data. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+TreeSelect selects one or more nodes from hierarchical data. The pinned local Semi Design v2.105.2 source is the sole parity baseline.
 
 ## Basic usage
 
@@ -74,6 +74,8 @@ Prefer the `#label`, `#fullLabel`, `#selectedItem`, `#search`, `#trigger`, `#out
 Events: `change`, `select`, `search`, `expand`, `load`, `clear`, `focus`, `blur`, `visibleChange`, `update:value`, `update:modelValue`, and `update:expandedKeys`. The component ref exposes `close()` and `search(value)`.
 
 ## Accessibility, theme, and SSR
+
+Press Down on the trigger or in the search field to enter the tree. Up and Down move focus. Left and Right navigate between levels or collapse and expand branches. Enter and Space select an item. When selection or Escape closes the popup, focus returns to the trigger.
 
 The default tree item takes its accessible name from its label. The tree item conveys expanded and selected states, and the expand button keeps its own action name.
 

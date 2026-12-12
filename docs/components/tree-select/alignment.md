@@ -1,4 +1,4 @@
-# TreeSelect v2.102.0 对齐矩阵
+# TreeSelect v2.105.2 对齐矩阵
 
 状态：`ready`。
 
@@ -19,7 +19,7 @@
 
 ## API、默认值与 Vue 映射
 
-| React v2.102.0                                        | Vue 契约                                                                             | 默认值/说明                                                                                |
+| React v2.105.2                                        | Vue 契约                                                                             | 默认值/说明                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
 | `value` / `defaultValue`                              | `value`、`modelValue` / `defaultValue`，同时发出 `update:value`、`update:modelValue` | 单选 primitive/object；多选数组；显式 `value` 优先于 `modelValue` 以外仅 `modelValue` 优先 |
 | `multiple`                                            | `multiple`                                                                           | `false`                                                                                    |
@@ -59,7 +59,7 @@
 
 - trigger 根为 `role="combobox"`；Adapter 源码声明的 `aria-haspopup="tree"` 在最终运行时由 Popover 语义增强为 `dialog`，并保留 `.semi-tree-select` 及 single/multiple/focus/disabled/size/status/borderless/with-prefix/with-suffix 状态类。
 - popup 保留 `.semi-tree-select-popover > .semi-tree-wrapper > .semi-tree-option-list`；列表为 `role="tree"`，节点语义复用已对齐 Tree。
-- trigger 设置 `aria-label="TreeSelect"` 默认值，并透传 `aria-describedby/errormessage/invalid/labelledby/required`。
+- trigger 的名称优先取调用方提供的 `aria-label`，默认按语言显示「树选择」等名称。透传 `aria-describedby/errormessage/invalid/labelledby/required`。
 - clear 为可聚焦 `role="button"`，Enter 与点击等价；trigger Enter 打开，Escape 关闭。
 - light/dark 依赖 token；RTL 同时由 ConfigProvider direction、Popover placement 与上游 `rtl.scss` 驱动。
 - computed style 精确比较 trigger/popup/tree option；几何各轴差值不超过 `0.5 CSS px`。
@@ -81,7 +81,7 @@
 
 ## Deviation
 
-没有 accepted deviation。React/Vue 触发器与浮层的独立 PNG 在桌面/移动 light/dark 及桌面 RTL 场景均直接字节相等；单元/SSR、主题、根与子路径导入、真实 tarball consumer 门禁均已通过。
+Vue 补充触发器与搜索框的本地化名称和向下键入口，交由 Tree 在节点间导航。键盘选择或 Escape 关闭浮层后恢复触发器焦点，禁用触发器跳过 Tab。
 
 ## Vue 多选插槽刷新修复（2026-11-11）
 

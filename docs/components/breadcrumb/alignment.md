@@ -38,10 +38,10 @@
 | `showTooltip`                                   | `{ width: 150, ellipsisPos: 'end' }` | `false/true/对象`；字符串 Item 交给 Typography 单行省略和 Tooltip，VNode 内容不强制截断                      |
 | `autoCollapse`                                  | `true`                               | 缺省/false/true 分别验证；仅 item 数量大于 `maxItemCount` 且仍处于 collapsed 时折叠                          |
 | `maxItemCount`                                  | `4`                                  | 保留上游 slice/splice 算法与首项、末尾项分配                                                                 |
-| `moreType`                                      | `'default'`                          | `'default' \| 'popover'`；default 点击/Enter 后永久展开，popover 在浮层展示隐藏项                            |
+| `moreType`                                      | `'default'`                          | `'default' \| 'popover'`，点击、Enter 或空格展开，popover 额外支持悬浮预览                                   |
 | `renderItem(route)`                             | 无                                   | 兼容 `renderItem` prop，并优先提供 `#item="{ route, index }"` slot                                           |
 | `renderMore(restItem)`                          | 无                                   | 兼容 `renderMore` prop，并提供 `#more="{ items, expand }"` slot；两者存在时按上游阻止隐藏项分隔符            |
-| `className` / `style` / `aria-label` / `data-*` | 空 / `'Breadcrumb'`                  | 兼容 prop、Vue class/style 与 attrs 合并到 `nav`                                                             |
+| `className` / `style` / `aria-label` / `data-*` | 空 / 本地化名称                      | 兼容 prop、Vue class/style 与 attrs 合并到 `nav`                                                             |
 | `onClick(route, event)`                         | noop                                 | `click(route, event)`；Item 自身 `click` 先于父 Breadcrumb `click`                                           |
 | `Breadcrumb.Item href/icon/noLink/separator`    | 空 / false                           | 保留同名 props；icon/default/separator slots；最后项或无 href 渲染 span，否则渲染 a                          |
 | React `children` / cloneElement                 | —                                    | Vue 默认 slot；只克隆直接 BreadcrumbItem VNode，注入 active 与 shouldRenderSeparator，保留调用方 props/slots |
@@ -49,7 +49,7 @@
 ## 状态、事件与折叠顺序
 
 - 初始 `isCollapsed=true`；默认折叠把第二项至末尾保留项之前的内容替换为一个 collapse 项。
-- `moreType="default"` 的省略项 click 或 Enter 先由固定 BreadcrumbFoundation 调用 `expandCollapsed`，再同步渲染完整列表；其它按键不展开。
+- 点击省略项或按 Enter、空格，由 BreadcrumbFoundation 调用 `expandCollapsed` 并渲染完整列表。
 - Item 点击先调用自身 `click(itemInfo, event)`，再调用父 Breadcrumb `click(itemInfo, event)`。route 模式传回原始对象；children 模式传回 `{ name, href? }`。
 - `activeIndex` 存在时按索引设置；否则最后一项 active。active 项即使有 href 也渲染 span，并设置 `aria-current="page"`。
 - 当自定义 more 或 popover 隐藏中间项时，隐藏 Item 不输出会重复的 separator；Popover 内容按父 separator 串联。
@@ -72,10 +72,8 @@
 
 ## 键盘、焦点、ARIA、国际化、SSR
 
-- 根缺省 `aria-label="Breadcrumb"`；active Item wrapper 设置 `aria-current="page"`。
-- collapse 省略项使用 `role="button"` 与 `tabindex="0"`；固定上游只响应 Enter keypress，不增加 Space/方向键行为。
-- 普通 Item 沿用上游 click 语义，不擅自为无 href span 增加 tabindex/role；链接由原生 a 提供键盘能力。
-- 组件没有 Locale 文案；缺省英文 aria-label 来自固定 Adapter。zh-CN/en-US 只改变调用方内容。
+- 根节点优先使用业务传入的 `aria-label`，缺省名称和省略按钮名称随语言切换。简体中文为「面包屑导航」和「展开面包屑路径」。当前项保留 `aria-current="page"`。
+- 省略项使用 `role="button"` 和 `tabindex="0"`。键盘展开后，焦点移到第一项新显示的路径。链接由原生 a 提供键盘能力，普通文本使用 `tabindex="-1"` 接收焦点，不增加 Tab 停靠点。
 - SSR 输出静态 nav/item/collapse DOM；不解析 Portal 容器、不读取 window/document，也不创建 Tooltip Portal。根与 `breadcrumb` 子路径均须 SSR-safe import。
 
 ## 验收门禁
@@ -87,6 +85,7 @@
 
 ## Deviation
 
+- Vue 为根节点和省略按钮提供本地化名称，在固定基线的 Enter 操作上增加空格和展开后的焦点转移。
 - React `children`、`renderItem`、`renderMore` 与 ReactNode 映射为 Vue slots/VNodeChild，同时保留可自然调用的函数 prop。VNode 克隆仅用于固定父级注入，用户可实现能力和 DOM 插入点不变。
 - Breadcrumb 内置 `moreType="popover"` 通过已完成 Tooltip 的定位/Portal 内核复现固定 Popover 默认值与 DOM/class；本切片不提前公开完整 Popover API。该内部复用不改变 Breadcrumb 的公开能力。
 
@@ -97,4 +96,3 @@
 - Chromium：7 项 Breadcrumb 专项通过；React 参考请求直接来自本地 `vendor/semi-design` v2.102.0，事件、Enter 展开、Popover、4 个 computed-style/geometry 目标、desktop/mobile light/dark 与 RTL 均对齐。
 - 视觉：desktop/mobile light/dark 和 RTL 的 React/Vue 场景裁剪图逐字节相等；Popover 共享裁剪基线在 `threshold=0.1`、`maxDiffPixelRatio=0.001` 下通过；全部 bounding rect 轴差不超过 `0.5 CSS px`。
 - 发布：工作区完整门禁覆盖 root/`breadcrumb` ESM 与声明、`breadcrumb.css`、SSR-safe import、真实 tarball 离线安装、许可证与 SBOM；产物扫描不含 `vendor` 或私有 workspace 运行时路径。
-- 接受的 deviation 仅为上节记录的 Vue slot/VNode 公开语义映射与内部 Tooltip 定位内核复用；无未实现公开能力。

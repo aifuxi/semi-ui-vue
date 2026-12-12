@@ -25,6 +25,30 @@ async function expectAIChatInputReady(page: Page): Promise<void> {
   await waitForStableRendering(page);
 }
 
+test('AIChatInput 从引用移除按钮 Tab 到附件，并在键盘移除附件后回到编辑器', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'ai-chat-input',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  const root = page.getByTestId('ai-chat-input-vue');
+  await expect(root.locator('.semi-aiChatInput-footer-action-upload')).toHaveAccessibleName(
+    '上传文件',
+  );
+  const reference = root.getByRole('button', { name: '移除引用 产品规范' });
+  const remove = root.getByRole('button', { name: '移除 roadmap.pdf' });
+  await reference.press('Tab');
+  await expect(remove).toBeFocused();
+  await expect(remove).toHaveCSS('opacity', '1');
+  await expect(remove).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Space');
+  await expect(remove).toHaveCount(0);
+  await expect(root.locator('.ProseMirror')).toBeFocused();
+});
+
 test('AIChatInput 在表单内左右滚动附件时不提交表单', async ({ page }) => {
   const url = new URL(
     createVueScenarioUrl({

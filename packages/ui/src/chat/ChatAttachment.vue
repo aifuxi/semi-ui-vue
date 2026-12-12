@@ -3,6 +3,7 @@ import { IconAlertCircle, IconBriefStroked, IconClear } from '@aifuxi/semi-icons
 import { computed } from 'vue';
 
 import { Image } from '../image';
+import { useActionLabels } from '../locale/use-action-labels';
 import { Progress } from '../progress';
 import type { UploadFileItem } from '../upload';
 
@@ -19,10 +20,12 @@ const props = withDefaults(
           fileInstance?: File;
         };
     showClear?: boolean;
+    disabled?: boolean;
   }>(),
   { showClear: false },
 );
 const emit = defineEmits<{ clear: [file: UploadFileItem] }>();
+const actionLabels = useActionLabels();
 const suffix = computed(() => props.file.name.split('.').pop() ?? 'file');
 const isImage = computed(
   () =>
@@ -49,7 +52,7 @@ const percent = computed(() => ('percent' in props.file ? (props.file.percent ??
       target="_blank"
       rel="noreferrer"
     >
-      <IconBriefStroked class="semi-chat-attachment-file-icon" />
+      <IconBriefStroked class="semi-chat-attachment-file-icon" aria-hidden="true" />
       <span class="semi-chat-attachment-file-info">
         <span class="semi-chat-attachment-file-title">{{ props.file.name }}</span>
         <span class="semi-chat-attachment-file-metadata">
@@ -61,6 +64,7 @@ const percent = computed(() => ('percent' in props.file ? (props.file.percent ??
     <Progress
       v-if="props.file.status === 'uploading'"
       class="semi-chat-attachment-process"
+      :aria-label="actionLabels.uploadProgress"
       type="circle"
       size="small"
       :percent="percent"
@@ -73,10 +77,11 @@ const percent = computed(() => ('percent' in props.file ? (props.file.percent ??
       v-if="props.showClear"
       type="button"
       class="semi-chat-attachment-clear"
-      aria-label="remove attachment"
+      :aria-label="actionLabels.removeItem(props.file.name)"
+      :disabled="props.disabled"
       @click="emit('clear', props.file as UploadFileItem)"
     >
-      <IconClear />
+      <IconClear aria-hidden="true" />
     </button>
   </span>
 </template>

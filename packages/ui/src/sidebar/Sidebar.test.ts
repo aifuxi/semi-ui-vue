@@ -3,6 +3,8 @@ import { defineComponent, h, nextTick, ref } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Input } from '../input';
+import { LocaleProvider } from '../locale';
+import enUS from '../locale/source/en_US';
 
 import DefaultSidebar, {
   Annotation as SidebarAnnotation,
@@ -115,6 +117,7 @@ describe('Sidebar', () => {
     const onActiveOptionChange = vi.fn();
     const onBackWard = vi.fn();
     const wrapper = mount(Sidebar, {
+      attachTo: document.body,
       props: {
         visible: true,
         motion: false,
@@ -135,9 +138,20 @@ describe('Sidebar', () => {
       mode: 'code',
       detailContent: { name: 'index.ts', content: 'const ready = true', language: 'ts' },
     });
-    await wrapper.get('[aria-label="back"]').trigger('click');
+    const copy = wrapper.get<HTMLButtonElement>('button[aria-label="复制"]');
+    vi.spyOn(HTMLTextAreaElement.prototype, 'select').mockImplementation(function (
+      this: HTMLTextAreaElement,
+    ) {
+      this.focus();
+    });
+    copy.element.focus();
+    await copy.trigger('click');
+    expect(document.activeElement).toBe(copy.element);
+    expect(wrapper.emitted('detail-content-copy')?.[0]?.[1]).toBe('const ready = true');
+    await wrapper.get('[aria-label="返回"]').trigger('click');
     expect(onBackWard.mock.calls[0]?.[1]).toBe('main');
     expect(wrapper.find('.semi-sidebar-code-content').exists()).toBe(true);
+    wrapper.unmount();
   });
 
   it('主视图退出并重开时重新挂载有状态插槽内容', async () => {
@@ -223,9 +237,20 @@ describe('Sidebar', () => {
       { key: 'main', name: 'main.ts', content: 'const ready = true', language: 'typescript' },
     ];
     const wrapper = mount(SidebarCodeContent, { props: { activeKey: 'main', codes } });
-    await wrapper.get('.semi-sidebar-collapse-header-expand-btn').trigger('click');
+    const expand = wrapper.get('.semi-sidebar-collapse-header-expand-btn');
+    expect(expand.attributes('aria-label')).toBe('展开详情');
+    await expand.trigger('click');
     expect(wrapper.emitted('expand')?.[0]?.slice(1)).toEqual([codes[0], 'code']);
     expect(wrapper.text()).toContain('ready');
+
+    const english = mount(LocaleProvider, {
+      props: { locale: enUS },
+      slots: { default: () => h(SidebarCodeContent, { codes }) },
+    });
+    expect(english.get('.semi-sidebar-collapse-header-expand-btn').attributes('aria-label')).toBe(
+      'Expand details',
+    );
+    english.unmount();
 
     const json = shallowMount(SidebarCodeItem, {
       props: { isJson: true, content: '{"ready":true}' },
