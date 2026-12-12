@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, watch, onBeforeUnmount } from 'vue';
+import { scaleName, scaleLabel, channelsToHex } from '../palette';
+import ScaleStrip from './ScaleStrip.vue';
 import { Tag } from '@aifuxi/semi-ui-vue';
 import { useStudio } from '../studio';
 import { tokenByName, type TokenDefinition } from '../token-catalog';
@@ -78,10 +80,14 @@ const roles = ['primary', 'secondary', 'success', 'warning', 'danger', 'info'].m
   tokenByName.get(`--semi-color-${role}`)!,
 );
 // 色阶与检查器共享解析后的值，逐级调整不会被原始生成色盘遮蔽。
+const selectedScale = computed(() => scaleName(studio.selection.name));
+const modes = ['light', 'dark'] as const;
 const scale = computed(() => {
   const source = studio.tokenValue(roles[0]!).match(/var\((--[\w-]+-)\d\)/)?.[1];
-  const prefix = source ?? (studio.global.fixed ? '--semi-blue-' : '--semi-brand-');
-  return Array.from({ length: 10 }, (_, level) => tokenByName.get(prefix + level)).filter(
+  const prefix = selectedScale.value
+    ? `--semi-${selectedScale.value}-`
+    : (source ?? (studio.global.fixed ? '--semi-blue-' : '--semi-brand-'));
+  return Array.from({ length: 10 }, (_, level) => studio.findToken(prefix + level)).filter(
     (item): item is TokenDefinition => item?.category === 'palette',
   );
 });
@@ -90,7 +96,7 @@ const scale = computed(() => {
 <template>
   <div
     class="preview-canvas"
-    :class="{ picking }"
+    :class="{ picking, 'palette-preview': selectedScale && !scene && !component }"
     @mouseover="picking && highlight(target($event))"
     @mouseleave="highlight(null)"
     @mousedown.capture="picking && $event.preventDefault()"
@@ -157,18 +163,42 @@ const scale = computed(() => {
           <span :style="{ background: swatchColor(studio, token) }" />{{ token.label }}
         </button>
       </div>
-      <div v-if="scale.length === 10" class="palette-strip" aria-label="当前基础色阶">
-        <button
-          v-for="(token, index) in scale"
-          :key="token.name"
-          :style="{ background: swatchColor(studio, token) }"
-          :title="`${token.name} · ${studio.tokenValue(token)}`"
-          :aria-label="`编辑色阶 ${index}`"
-          @click="emit('inspect', token)"
-        >
-          <span>{{ index }}</span>
-        </button>
+      <div
+        v-if="selectedScale && scale.length === 10"
+        class="scale-comparison"
+        aria-label="深浅色阶对照"
+      >
+        <div class="panel-heading">
+          <h2>{{ scaleLabel(selectedScale) }} · 色阶对照</h2>
+          <span v-if="studio.selectedToken.value"
+            >{{ studio.selection.name }} ·
+            {{ channelsToHex(studio.tokenValue(studio.selectedToken.value)).toUpperCase() }}</span
+          >
+        </div>
+        <template v-for="mode in modes" :key="mode">
+          <span :class="{ 'active-mode': mode === studio.global.mode }">{{
+            mode === 'light' ? '浅色' : '深色'
+          }}</span>
+          <ScaleStrip
+            :aria-label="mode === 'light' ? '浅色色阶' : '深色色阶'"
+            :colors="scale"
+            :mode="mode"
+            preview
+            @select="
+              studio.global.mode = mode;
+              emit('inspect', $event);
+            "
+          />
+        </template>
       </div>
+      <ScaleStrip
+        v-else-if="scale.length === 10"
+        aria-label="当前基础色阶"
+        :colors="scale"
+        :mode="studio.global.mode"
+        preview
+        @select="emit('inspect', $event)"
+      />
     </section>
   </div>
 </template>

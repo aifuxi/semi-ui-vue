@@ -34,9 +34,9 @@ function apply(value: string): void {
   draft.value = value;
   try {
     /** 仅使用返回的规范化 HEX，不对无效颜色做隐式回退。 */
-    const theme = createColorTheme({ brand: value });
+    const theme = createColorTheme({ brand: value, sourceMode: props.theme.mode });
     editedBrand = theme.brand;
-    emit('change', { brand: theme.brand, fixed: theme.brand === baselineBrand });
+    emit('change', { brand: theme.brand, fixed: false, sourceMode: props.theme.mode });
     error.value = '';
   } catch (cause) {
     if (!(cause instanceof TypeError || cause instanceof RangeError)) throw cause;
@@ -48,7 +48,7 @@ function apply(value: string): void {
 }
 function resetBrand(): void {
   syncDraft(baselineBrand);
-  emit('change', { fixed: true, brand: baselineBrand });
+  emit('change', { fixed: true, brand: baselineBrand, sourceMode: undefined });
 }
 /** 关闭 alpha 的颜色选择器仍通过公共边界校验无色相输入。 */
 function pick(value: ColorValue): void {
@@ -97,7 +97,11 @@ function pick(value: ColorValue): void {
       {{
         isDefault
           ? '默认沿用 Semi 基线，改色后生成深浅色阶。'
-          : '主色、链接和焦点同步更新，单项覆盖优先。'
+          : theme.sourceMode === 'dark'
+            ? '按深色模式生成，浅色色阶反转排列。'
+            : theme.sourceMode === 'light'
+              ? '按浅色模式生成，深色色阶反转排列。'
+              : '主色、链接和焦点同步更新，单项覆盖优先。'
       }}
     </p>
   </div>

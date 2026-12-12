@@ -1,4 +1,4 @@
-import { tokenByName, type TokenDefinition } from './token-catalog';
+import type { TokenDefinition } from './token-catalog';
 import type { Studio } from './studio';
 
 /** 在当前主题文档中解析 CSS 引用，仅用于变量色样和引用检查。 */
@@ -15,7 +15,7 @@ export function resolveToken(
     /** 引用关系只用于展示，不改写用户保存的原始表达式。 */
     (_match, name: string) => {
       /** 全名查找，无法解析的变量保留空值而不伪造默认色。 */
-      const target = tokenByName.get(name);
+      const target = studio.findToken(name);
       return target ? resolveToken(studio, target, new Set(seen)) : '';
     },
   );

@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Input, Switch, Button } from '@aifuxi/semi-ui-vue';
+import { Input, Switch, Button, ColorPicker } from '@aifuxi/semi-ui-vue';
 import { IconSearch, IconLayers } from '@aifuxi/semi-icons-vue';
 import { componentTokens, type TokenDefinition } from '../token-catalog';
 import { useStudio } from '../studio';
 import { swatchColor } from '../token-utils';
+import { scaleLabel, scaleName } from '../palette';
+import AddScale from './AddScale.vue';
+import ScaleStrip from './ScaleStrip.vue';
 
 /** 浏览器与检查器共用主题状态，不创建重复主题副本。 */
 const studio = useStudio();
@@ -20,9 +23,15 @@ const filtered = computed(() => {
         ? token.component === studio.settings.component
         : token.category === studio.settings.category;
     }
+    const group = scaleName(token.name);
+    const modified =
+      token.name in studio.currentOverrides.value ||
+      (group && (group in studio.scaleBases.value || (group === 'brand' && !studio.global.fixed)));
     return (
-      (!studio.selection.modifiedOnly || token.name in studio.currentOverrides.value) &&
-      `${token.name} ${token.label}`.toLowerCase().includes(query.value)
+      (!studio.selection.modifiedOnly || modified) &&
+      `${token.name} ${token.label} ${group ? scaleLabel(group) : ''}`
+        .toLowerCase()
+        .includes(query.value)
     );
   });
 });
@@ -47,24 +56,36 @@ function selectToken(token: TokenDefinition): void {
 }
 const browser = ref<HTMLElement>();
 watch(
-  () => studio.selection.name,
+  [() => studio.selection.name, isPalette],
   () => {
     const active = browser.value?.querySelector<HTMLElement>('[aria-pressed=true]');
     active?.scrollIntoView({ block: 'nearest' });
   },
   { flush: 'post' },
 );
-/** 基础色阶按色相成组，保留每一级可聚焦的独立按钮。 */
+// 品牌色优先，其次是用户新建的色组，渐变、黑白等特殊变量保留独立编辑入口。
 const palettes = computed(() => {
-  /** 保留目录顺序而不按颜色值重新排序。 */
-  const groups = new Map<string, typeof filtered.value>();
+  const groups = new Map<string, TokenDefinition[]>();
   for (const token of filtered.value) {
-    /** 非数值后缀如 black/white 仍拥有独立分组。 */
-    const group = token.name.replace(/^--(?:semi-)?/, '').replace(/-\d$/, '');
-    groups.set(group, [...(groups.get(group) ?? []), token]);
+    const name = token.name.replace(/^--(?:semi-)?/, '').replace(/-\d$/, '');
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name)!.push(token);
   }
-  return [...groups];
+  return Array.from(groups, ([name, colors]) => {
+    const scalable = !!scaleName(colors[0]!.name);
+    const base = scalable ? studio.scaleBase(name) : '';
+    const order = name === 'brand' ? 0 : name.startsWith('custom-') ? 1 : scalable ? 2 : 3;
+    return { name, colors, base, order };
+  }).sort((a, b) => a.order - b.order);
 });
+function changeBase(name: string, hex: string): void {
+  try {
+    studio.setScaleBase(name, hex);
+  } catch (cause) {
+    studio.message.value =
+      cause instanceof RangeError ? '品牌色需要非零饱和度。' : (cause as Error).message;
+  }
+}
 </script>
 
 <template>
@@ -85,24 +106,35 @@ const palettes = computed(() => {
       /></label>
     </div>
     <div v-if="isPalette" class="palette-list">
-      <div v-for="[name, colors] in palettes" :key="name" class="palette-group">
+      <div v-for="{ name, colors, base } in palettes" :key="name" class="palette-group">
         <div class="palette-group-heading">
-          <strong>{{ name }}</strong
-          ><span>{{ colors.length }} 色阶</span>
-        </div>
-        <div class="color-scale">
-          <button
-            v-for="token in colors"
-            :key="token.name"
-            :aria-label="token.name"
-            :aria-pressed="studio.selection.name === token.name"
-            :class="{ selected: studio.selection.name === token.name }"
-            :style="{ background: swatchColor(studio, token) }"
-            @click="selectToken(token)"
+          <strong
+            >{{ scaleLabel(name) }}
+            <small v-if="base && !name.startsWith('custom-')">{{ name }}</small></strong
           >
-            <span>{{ token.name.split('-').at(-1) }}</span>
-          </button>
+          <span v-if="base">{{ base.toUpperCase() }}</span>
         </div>
+        <div class="scale-row">
+          <ColorPicker
+            v-if="base"
+            :value="ColorPicker.colorStringToValue(base)"
+            :alpha="false"
+            :eye-dropper="false"
+            use-popover
+            :popover-props="{ trigger: 'click', position: 'rightTop', showArrow: false }"
+            @change="changeBase(name, $event.hex)"
+          >
+            <button
+              class="scale-base"
+              :style="{ background: base }"
+              :aria-label="`调整${scaleLabel(name)}的基准色`"
+              :title="`调整${scaleLabel(name)}的基准色 · ${base}`"
+              @click="selectToken(colors[studio.global.mode === 'dark' ? 4 : 5]!)"
+            />
+          </ColorPicker>
+          <ScaleStrip :colors="colors" :mode="studio.global.mode" @select="selectToken" />
+        </div>
+        <AddScale v-if="name === 'brand'" />
       </div>
     </div>
     <div

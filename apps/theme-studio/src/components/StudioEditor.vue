@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue';
+import { scaleName } from '../palette';
+import ScaleEditor from './ScaleEditor.vue';
 import { InputNumber, Switch } from '@aifuxi/semi-ui-vue';
 import { useStudio } from '../studio';
 import type { TokenDefinition } from '../token-catalog';
@@ -11,6 +14,7 @@ defineProps<{ route: string }>();
 const emit = defineEmits<{ inspect: [token: TokenDefinition] }>();
 /** 编辑器与导航、预览共用工作台主题。 */
 const studio = useStudio();
+const group = computed(() => scaleName(studio.selection.name));
 /** 清空 InputNumber 的临时字符串不进入主题文件，保留上次有效数值。 */
 function updateButtonNumber(
   key: 'buttonSize' | 'buttonWeight' | 'buttonLineHeight',
@@ -91,10 +95,8 @@ function updateButtonNumber(
       </div>
     </template>
     <template v-else>
-      <section
-        v-if="['color', 'palette'].includes(studio.settings.category)"
-        class="brand-settings"
-      >
+      <ScaleEditor v-if="group" :key="group" :name="group" />
+      <section v-else-if="studio.settings.category === 'color'" class="brand-settings">
         <BrandEditor
           :theme="studio.global"
           label="全局"

@@ -38,8 +38,8 @@ export interface ComponentDefinition {
 }
 /** 分类值供导航、搜索和编辑面板共用。 */
 export const categories: { value: TokenCategory; label: string }[] = [
-  { value: 'color', label: '色盘' },
   { value: 'palette', label: '基础色阶' },
+  { value: 'color', label: '色盘' },
   { value: 'typography', label: '字体排版' },
   { value: 'radius', label: '圆角' },
   { value: 'spacing', label: '间距' },

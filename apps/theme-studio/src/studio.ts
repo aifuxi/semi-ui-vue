@@ -6,6 +6,14 @@ import {
   componentTokens,
   type TokenDefinition,
 } from './token-catalog';
+import {
+  channelsToHex,
+  generateScales,
+  linkBrandLevels,
+  parseScaleBases,
+  scaleName,
+  type ScaleBases,
+} from './palette';
 import { presetTokens, releasePresetBrand, type ThemePreset } from './presets';
 import { compileThemeCss, type ExportOptions } from './theme-css';
 import { createColorTheme, type ColorMode } from '@aifuxi/semi-theme-default/colors';
@@ -33,6 +41,8 @@ export interface TypographySettings {
 /** 每个边界显式管理模式；fixed 为真时仅使用编译后的固定基线色盘。 */
 export interface ThemeSettings {
   brand: string;
+  /** 记录调色时的模式，切换预览不能重算色轮。旧版 JSON 缺省时仍按旧算法载入。 */
+  sourceMode?: ColorMode | undefined;
   fixed: boolean;
   mode: ColorMode;
   typography: TypographySettings;
@@ -69,7 +79,17 @@ export function typographyVariables(value: TypographySettings): Record<string, s
 }
 /** 初始加载和复原共用 Semi 基线，局部预览默认展示深色。 */
 function defaultTheme(mode: ColorMode): ThemeSettings {
-  return { brand: baselineBrand, fixed: true, mode, typography: defaultTypography() };
+  return {
+    brand: baselineBrand,
+    sourceMode: undefined,
+    fixed: true,
+    mode,
+    typography: defaultTypography(),
+  };
+}
+function themeColors({ brand, sourceMode, fixed }: ThemeSettings) {
+  if (fixed) return null;
+  return createColorTheme(sourceMode ? { brand, sourceMode } : { brand });
 }
 /** 创建应用自身编辑会话；只有显式保存/恢复才访问本地草稿。 */
 export function createStudio() {
@@ -78,7 +98,7 @@ export function createStudio() {
   /** 关闭时同时移除边界、颜色、排版和模式，恢复自然继承。 */
   const settings = reactive({
     localEnabled: true,
-    category: 'color',
+    category: 'palette',
     component: 'button',
     componentEnabled: false,
     buttonSize: 14,
@@ -87,25 +107,35 @@ export function createStudio() {
     revision: 0,
   });
   /** 仅自定义品牌调用生成器；默认色盘始终来自已编译 CSS。 */
-  const globalTheme = computed(() =>
-    global.fixed ? null : createColorTheme({ brand: global.brand }),
-  );
+  const globalTheme = computed(() => themeColors(global));
   /** 局部品牌拥有自己的双模式色盘，启停由预览的主题边界控制。 */
-  const localTheme = computed(() =>
-    local.fixed ? null : createColorTheme({ brand: local.brand }),
-  );
+  const localTheme = computed(() => themeColors(local));
   /** 深浅模式分别保存覆盖；目录中的原值始终保留用于单项复原。 */
   const overrides = reactive<Record<ColorMode, Record<string, string>>>({ light: {}, dark: {} });
+  const scaleBases = ref<ScaleBases>({});
+  const scales = computed(() => generateScales(scaleBases.value));
+  function findToken(name: string): TokenDefinition | undefined {
+    return tokenByName.get(name) ?? scales.value.custom.get(name);
+  }
+  const scaleVariables = computed(() => {
+    const { variables } = scales.value;
+    if (!global.fixed) return variables;
+    return {
+      light: { ...variables.light, ...linkBrandLevels('light', overrides.light) },
+      dark: { ...variables.dark, ...linkBrandLevels('dark', overrides.dark) },
+    };
+  });
   /** 当前检查的变量和检索条件属于编辑导航，不进入主题文件。 */
-  const selection = reactive({ name: '--semi-color-primary', search: '', modifiedOnly: false });
-  const selectedToken = computed(() => tokenByName.get(selection.name));
+  const selection = reactive({ name: '--semi-brand-5', search: '', modifiedOnly: false });
+  const selectedToken = computed(() => findToken(selection.name));
   // 模板专属变量只随已应用或导入的主题出现，校验仍认识所有旧文件中的变量。
-  const visibleGlobals = computed(() =>
-    globalTokens.filter(
+  const visibleGlobals = computed(() => [
+    ...scales.value.custom.values(),
+    ...globalTokens.filter(
       (token) =>
         !templateNames.has(token.name) || modes.some((mode) => token.name in overrides[mode]),
     ),
-  );
+  ]);
   const visibleTokens = computed(() => [...visibleGlobals.value, ...componentTokens]);
   const currentOverrides = computed(() => overrides[global.mode]);
   /** 本地保存与文件操作的反馈，不参与撤销历史。 */
@@ -114,6 +144,7 @@ export function createStudio() {
   function documentValue() {
     return {
       version: 1,
+      ...(Object.keys(scaleBases.value).length && { scaleBases: { ...scaleBases.value } }),
       global: { ...global, typography: { ...global.typography } },
       local: { ...local, typography: { ...local.typography } },
       settings: {
@@ -173,8 +204,9 @@ export function createStudio() {
   function applyDocument(value: StudioDocument): void {
     endDrag();
     message.value = '';
-    Object.assign(global, value.global);
-    Object.assign(local, value.local);
+    scaleBases.value = { ...value.scaleBases };
+    Object.assign(global, { sourceMode: undefined }, value.global);
+    Object.assign(local, { sourceMode: undefined }, value.local);
     Object.assign(settings, value.settings);
     overrides.light = { ...value.overrides.light };
     overrides.dark = { ...value.overrides.dark };
@@ -190,18 +222,78 @@ export function createStudio() {
     applyDocument(JSON.parse(restoring) as StudioDocument);
   }
   const typeValues = computed(() => typographyVariables(global.typography));
-  /** 读取当前模式覆盖，否则读取固定目录默认值。 */
   function tokenValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
+    return overrides[mode][token.name] ?? inheritedValue(token, mode);
+  }
+  /** 单级复原只退回当前基准色算出的值，保留整组设置。 */
+  function inheritedValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
     return (
-      overrides[mode][token.name] ??
       buttonStyle.value[token.name] ??
       typeValues.value[token.name] ??
+      scaleVariables.value[mode][token.name] ??
       globalTheme.value?.variables[mode][token.name] ??
       (mode === 'dark' ? (token.darkValue ?? token.defaultValue) : token.defaultValue)
     );
   }
+  function isGenerated(token: TokenDefinition): boolean {
+    const group = scaleName(token.name);
+    return (
+      !!group &&
+      (group in scaleBases.value ||
+        (!!globalTheme.value && group in globalTheme.value.palette.light))
+    );
+  }
+  function scaleBase(name: string): string {
+    if (name === 'brand') return globalTheme.value?.palette.light.brand[5] ?? global.brand;
+    if (name.startsWith('custom-')) return scaleBases.value[name] ?? baselineBrand;
+    return (
+      scaleBases.value[name] ??
+      channelsToHex(
+        globalTheme.value?.variables.light[`--semi-${name}-5`] ??
+          baselineVariables.light[`--semi-${name}-5`]!,
+      )
+    );
+  }
+  function setScaleBase(name: string, hex: string): void {
+    if (name === 'brand') {
+      const { brand } = createColorTheme({ brand: hex, sourceMode: global.mode });
+      updateGlobalTheme({ brand, fixed: false, sourceMode: global.mode });
+      return;
+    }
+    const next = parseScaleBases({ [name]: hex });
+    scaleBases.value = { ...scaleBases.value, ...next };
+    message.value = '';
+  }
+  /** 删除自建色阶时不允许悬空引用；内置色阶复原基准色时保留单级覆盖。 */
+  function resetScaleBase(name: string): void {
+    const next = { ...scaleBases.value };
+    delete next[name];
+    if (name.startsWith('custom-')) {
+      const prefix = `--semi-${name}-`;
+      const keys = Array.from({ length: 10 }, (_, i) => prefix + i);
+      for (const mode of modes) {
+        for (const [token, value] of Object.entries(overrides[mode])) {
+          if (
+            Array.from(value.matchAll(/var\(\s*(--[\w-]+)/g)).some((match) =>
+              keys.includes(match[1]!),
+            )
+          )
+            throw new Error(
+              `${mode === 'light' ? '浅色' : '深色'}的 ${token} 仍在引用此色阶，请先解除引用。`,
+            );
+        }
+      }
+      for (const mode of modes) for (const key of keys) delete overrides[mode][key];
+    }
+    scaleBases.value = next;
+    message.value = '';
+  }
   /** 校验 CSS 值，拒绝声明注入和外部资源；变量引用必须来自本目录。 */
-  function validateToken(token: TokenDefinition, value: string): void {
+  function validateToken(
+    token: TokenDefinition,
+    value: string,
+    custom: Map<string, TokenDefinition>,
+  ): void {
     if (!value.trim() || /[;{}@\\]|url\s*\(|!\s*important|\/\*/i.test(value))
       throw new Error('请输入有效的 CSS 变量值。');
     /** 复合值也用目标 CSS 属性验证，避免保存后被浏览器静默忽略。 */
@@ -224,7 +316,8 @@ export function createStudio() {
                     : undefined);
     if (property && !CSS.supports(property, value)) throw new Error('该值不能用于此样式属性。');
     for (const match of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      if (!tokenByName.has(match[1]!)) throw new Error(`找不到引用变量 ${match[1]}。`);
+      if (!tokenByName.has(match[1]!) && !custom.has(match[1]!))
+        throw new Error(`找不到引用变量 ${match[1]}。`);
       if (match[1] === token.name) throw new Error('变量不能引用自身。');
     }
     /** RGB 通道 token 需要三个 0–255 通道，不能当作完整 HEX 写入。 */
@@ -283,6 +376,7 @@ export function createStudio() {
     mode: ColorMode,
     theme = globalTheme.value,
     typography = global.typography,
+    palette = scales.value,
   ): void {
     /** 导入时使用候选文档自身的字体与色盘。 */
     const typeValues = typographyVariables(typography);
@@ -293,17 +387,18 @@ export function createStudio() {
       if (path.has(name)) throw new Error('变量引用形成循环，请选择其他变量。');
       if (resolved.has(name)) return resolved.get(name)!;
       /** 目录保证每个进入此函数的变量都已存在。 */
-      const definition = tokenByName.get(name);
+      const definition = tokenByName.get(name) ?? palette.custom.get(name);
       if (!definition) throw new Error(`找不到引用变量 ${name}。`);
       /** 当前文档覆盖优先于品牌生成结果和固定默认值。 */
       const current =
         values[name] ??
         typeValues[name] ??
+        palette.variables[mode][name] ??
         theme?.variables[mode][name] ??
         (mode === 'dark'
           ? (definition.darkValue ?? definition.defaultValue)
           : definition.defaultValue);
-      validateToken(definition, current);
+      validateToken(definition, current, palette.custom);
       /** 路径分别复制，兄弟分支共享同一引用不算循环。 */
       const nextPath = new Set(path).add(name);
       for (const match of current.matchAll(/var\(\s*(--[\w-]+)/g)) visit(match[1]!, nextPath);
@@ -313,7 +408,7 @@ export function createStudio() {
         /** 子路径已完成循环检测，返回同模式的解析结果。 */
         (_match, target: string) => resolved.get(target)!,
       );
-      if (output !== current) validateToken(definition, output);
+      if (output !== current) validateToken(definition, output, palette.custom);
       resolved.set(name, output);
       return output;
     }
@@ -348,6 +443,7 @@ export function createStudio() {
       releasePresetBrand(next.overrides);
       next.global.brand = preset.brand;
       next.global.fixed = preset.fixed ?? false;
+      next.global.sourceMode = next.global.fixed ? undefined : next.global.mode;
     }
     if (preset.typography) {
       next.global.typography = { ...preset.typography };
@@ -361,6 +457,7 @@ export function createStudio() {
     return compileThemeCss(
       {
         globalTheme: globalTheme.value,
+        scaleVariables: scaleVariables.value,
         localTheme: localTheme.value,
         typography: { ...typeValues.value, ...buttonStyle.value },
         localTypography: typographyVariables(local.typography),
@@ -406,6 +503,9 @@ export function createStudio() {
         !isRecord(theme) ||
         typeof theme.brand !== 'string' ||
         typeof theme.fixed !== 'boolean' ||
+        (theme.sourceMode !== undefined &&
+          theme.sourceMode !== 'dark' &&
+          theme.sourceMode !== 'light') ||
         (theme.mode !== 'light' && theme.mode !== 'dark') ||
         !isRecord(theme.typography)
       )
@@ -457,27 +557,34 @@ export function createStudio() {
     }
     if (!isRecord(value.overrides)) throw new Error('缺少模式变量配置。');
     const validated = value as unknown as StudioDocument;
-    const theme = validated.global.fixed
-      ? null
-      : createColorTheme({ brand: validated.global.brand });
+    const bases = parseScaleBases(value.scaleBases);
+    const palette = generateScales(bases);
+    const theme = themeColors(validated.global);
     for (const mode of modes) {
       /** 覆盖仅能写目录中的变量，防止任意选择器或声明进入样式。 */
       const items = value.overrides[mode];
       if (!isRecord(items)) throw new Error('模式变量配置无效。');
       for (const [name, cssValue] of Object.entries(items)) {
         /** 文件只能包含本工具实际支持的变量。 */
-        const token = tokenByName.get(name);
+        const token = tokenByName.get(name) ?? palette.custom.get(name);
         if (!token || typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
         // 旧主题文件保留同一外观，但默认排版不再锁死后续全局编辑。
         if (cssValue === token.legacyPresetValue) items[name] = token.defaultValue;
       }
-      validateReferences(items as Record<string, string>, mode, theme, validated.global.typography);
+      validateReferences(
+        items as Record<string, string>,
+        mode,
+        theme,
+        validated.global.typography,
+        palette,
+      );
     }
     /** 按已校验字段建立干净主题，字体栈不会附带对象原型或额外配置。 */
     function cleanTheme(theme: ThemeSettings): ThemeSettings {
       return {
         // 旧版默认主题记录的是生成器起始色，实际使用的仍是 Semi 基线。
         brand: theme.fixed && theme.brand === '#0077fa' ? baselineBrand : theme.brand,
+        sourceMode: theme.sourceMode,
         fixed: theme.fixed,
         mode: theme.mode,
         typography: {
@@ -493,6 +600,7 @@ export function createStudio() {
     }
     return {
       version: 1,
+      ...(Object.keys(bases).length && { scaleBases: bases }),
       global: cleanTheme(validated.global),
       local: cleanTheme(validated.local),
       settings: {
@@ -555,6 +663,7 @@ export function createStudio() {
       buttonWeight: 600,
       buttonLineHeight: 20,
     });
+    scaleBases.value = {};
     overrides.light = {};
     overrides.dark = {};
     // 即使合法主题值未变，也丢弃编辑器尚未提交的无效草稿。
@@ -579,6 +688,13 @@ export function createStudio() {
     overrides,
     selection,
     tokenValue,
+    findToken,
+    inheritedValue,
+    isGenerated,
+    scaleBase,
+    scaleBases,
+    setScaleBase,
+    resetScaleBase,
     setToken,
     resetToken,
     updateGlobalTheme,

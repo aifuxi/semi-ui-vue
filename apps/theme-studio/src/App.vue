@@ -54,6 +54,9 @@ const activeScene = computed(() => {
   return undefined;
 });
 const changes = computed(() => Object.keys(studio.currentOverrides.value).length);
+const scaleChanges = computed(
+  () => Object.keys(studio.scaleBases.value).length + Number(!global.fixed),
+);
 const center = ref<HTMLElement>();
 watch([route, activeScene, activeComponent], () => center.value?.scrollTo(0, 0));
 const themeAttrs = computed(() => ({
@@ -78,7 +81,7 @@ function chooseCategory(value: string): void {
   settings.category = value;
   clearFilters();
   const first = studio.visibleGlobals.value.find((token) => token.category === value);
-  if (first) selection.name = first.name;
+  if (first) selection.name = value === 'palette' ? '--semi-brand-5' : first.name;
 }
 function chooseComponent(value: string): void {
   settings.component = value;
@@ -210,7 +213,10 @@ function focusWorkspace(): void {
       id="studio-content"
       tabindex="-1"
       class="studio-main"
-      :class="{ 'preview-only': route === 'preview' }"
+      :class="{
+        'preview-only': route === 'preview',
+        'editing-palette': route === 'tokens' && settings.category === 'palette',
+      }"
     >
       <nav class="mobile-jump" aria-label="工作区定位">
         <button @click="jumpTo('studio-catalog')">目录</button>
@@ -222,7 +228,12 @@ function focusWorkspace(): void {
           <h1>
             {{ route === 'preview' ? '预览场景' : route === 'tokens' ? '设计变量' : '组件样式' }}
           </h1>
-          <span v-if="route !== 'preview'">{{ changes ? `${changes} 项覆盖` : '无单项覆盖' }}</span>
+          <span v-if="route === 'tokens' && settings.category === 'palette' && scaleChanges"
+            >{{ scaleChanges }} 组基准色 · {{ changes }} 项覆盖</span
+          >
+          <span v-else-if="route !== 'preview'">{{
+            changes ? `${changes} 项覆盖` : '无单项覆盖'
+          }}</span>
         </div>
         <nav v-if="route === 'tokens'" class="category-grid" aria-label="设计变量分类">
           <button

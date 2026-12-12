@@ -19,6 +19,7 @@ interface ThemeCssSource {
   typography: Variables;
   localTypography: Variables;
   settings: { localEnabled: boolean };
+  scaleVariables?: Record<ColorMode, Variables>;
   overrides: Record<ColorMode, Variables>;
 }
 
@@ -74,7 +75,8 @@ function withReferences(
           mode === 'dark'
             ? (definition.darkValue ?? definition.defaultValue)
             : definition.defaultValue;
-        if (definition.source === 'public')
+        // 固定基线不声明 brand 通道，只有实际引用时才补齐对应模式的默认 RGB。
+        if (definition.source === 'public' && definition.category !== 'palette')
           return end === ',' ? expression : `var(${name}, ${fallback})`;
         values[name] = fallback;
         values[name] = include(fallback);
@@ -113,16 +115,20 @@ function boundaryCss(
   theme: ColorTheme | null,
   common: Variables,
   overrides: Record<ColorMode, Variables> = { light: {}, dark: {} },
+  scaleVariables?: Record<ColorMode, Variables>,
 ): string {
   const selectors = modeSelectors(scope);
   const both = `:is(${selectors.light}, ${selectors.dark})`;
   const rules = [rule(both, { ...common, 'font-family': 'var(--semi-font-family-regular)' })];
   const palette = theme?.variables ?? baselineColors;
-  const colors = { light: { ...palette.light }, dark: { ...palette.dark } };
+  const colors = {
+    light: { ...palette.light, ...scaleVariables?.light },
+    dark: { ...palette.dark, ...scaleVariables?.dark },
+  };
   for (const mode of modes) {
     const values = withReferences(overrides[mode], mode, colors[mode], common);
     for (const [name, value] of Object.entries(values)) {
-      if (name in colors[mode]) {
+      if (name in colors[mode] || tokenByName.get(name)?.category === 'palette') {
         colors[mode][name] = value;
         delete values[name];
       }
@@ -130,7 +136,11 @@ function boundaryCss(
     if (Object.keys(values).length) rules.push(rule(selectors[mode], values));
     rules.push(...componentRules(selectors[mode], overrides[mode]));
   }
-  if (theme) {
+  // 公开序列化器只重定向内置色阶引用。自定义通道与语义色需在强制模式节点一起计算。
+  const usesCustomScale = modes.some((mode) =>
+    Object.values(colors[mode]).some((value) => value.includes('--semi-custom-')),
+  );
+  if (theme && !usesCustomScale) {
     // 单项颜色覆盖也进入公开序列化器，让强制深浅模式和默认 Portal 使用最终色盘。
     rules.push(colorThemeToCss({ ...theme, variables: colors }, { selectors }));
   } else {
@@ -162,7 +172,7 @@ export function compileThemeCss(
         : '容器设置 data-semi-theme="theme-studio-theme" 和 theme-mode="light" 或 "dark"。';
     sections.push(`/* 先加载 @aifuxi/semi-theme-default/index.css。${usage} */`);
   }
-  sections.push(boundaryCss(scope, globalTheme, typography, overrides));
+  sections.push(boundaryCss(scope, globalTheme, typography, overrides, source.scaleVariables));
   if (settings.localEnabled && (target === 'preview' || target.includeLocal)) {
     const localScope = target === 'preview' ? 'studio-local' : 'theme-studio-local';
     if (target !== 'preview')
