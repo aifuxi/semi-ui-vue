@@ -25,6 +25,10 @@ export interface TokenDefinition {
   bindings?: TokenBinding[];
   source?: 'public' | 'studio';
 }
+/** 全局和组件按样式用途共用，不能按默认值是否相同判断（如黑白色）。 */
+export function isSharedToken(token: TokenDefinition): boolean {
+  return ['typography', 'radius', 'spacing', 'motion'].includes(token.category);
+}
 /** 每个组件编辑器只展示已有映射能实际消费的变量。 */
 export interface ComponentDefinition {
   value: string;

@@ -2,7 +2,7 @@
 import { computed, ref, watch, onBeforeUnmount } from 'vue';
 import { Button, ColorPicker, Input, Select, Switch, type ColorValue } from '@aifuxi/semi-ui-vue';
 import { IconRefresh } from '@aifuxi/semi-icons-vue';
-import type { TokenDefinition } from '../token-catalog';
+import { isSharedToken, type TokenDefinition } from '../token-catalog';
 import { channelsToHex, hexToChannels } from '../palette';
 import { useStudio } from '../studio';
 import { contrastRatio, swatchColor, resolveToken } from '../token-utils';
@@ -11,6 +11,7 @@ import { contrastRatio, swatchColor, resolveToken } from '../token-utils';
 const studio = useStudio();
 const emit = defineEmits<{ inspect: [token: TokenDefinition] }>();
 const token = studio.selectedToken;
+const shared = computed(() => !!token.value && isSharedToken(token.value));
 const both = ref(false);
 const rgbLevel = computed(
   () => token.value?.category === 'palette' && token.value.channels && !token.value.alphaChannel,
@@ -80,13 +81,13 @@ function syncDraft(): void {
   draft.value = rgbLevel.value && !value.includes('.') ? channelsToHex(value) : value;
   error.value = '';
 }
-// 模式、复原或撤销会更新草稿，清除上一项的错误。
+// 切换预览模式时保留共用变量尚未提交的输入。
 watch(
-  /** 当前值变化也需同步，例如通过撤销恢复同一变量。 */
-  () =>
-    token.value
-      ? `${studio.global.mode}:${token.value.name}\n${studio.tokenValue(token.value)}`
-      : '',
+  [
+    () => token.value?.name,
+    () => (shared.value ? 'shared' : studio.global.mode),
+    () => token.value && studio.tokenValue(token.value),
+  ],
   syncDraft,
   { immediate: true },
 );
@@ -306,7 +307,8 @@ function pick(value: ColorValue): void {
     <p v-if="error" id="inspector-error" class="field-error" role="alert">{{ error }}</p>
     <div class="inspector-apply">
       <Button theme="solid" @click="apply">应用变量</Button>
-      <label class="sync-control"
+      <span v-if="shared">深浅色共用</span>
+      <label v-else class="sync-control"
         >同步深浅色<Switch v-model="both" size="small" aria-label="同步深浅色"
       /></label>
     </div>

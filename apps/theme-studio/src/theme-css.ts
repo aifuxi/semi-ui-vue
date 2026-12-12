@@ -4,10 +4,11 @@ import {
   type ColorTheme,
 } from '@aifuxi/semi-theme-default/colors';
 import { glowBindings, type ControlGlow } from './control-glow';
-import { baselineVariables, tokenByName, tokens } from './token-catalog';
+import { baselineVariables, isSharedToken, tokenByName, tokens } from './token-catalog';
 
 type Variables = Record<string, string>;
 type Selectors = Record<ColorMode, string>;
+export type TokenOverrides = Record<ColorMode | 'shared', Variables>;
 
 export interface ExportOptions {
   scope?: 'container' | 'body';
@@ -22,7 +23,7 @@ interface ThemeCssSource {
   localTypography: Variables;
   settings: { localEnabled: boolean };
   scaleVariables?: Record<ColorMode, Variables>;
-  overrides: Record<ColorMode, Variables>;
+  overrides: TokenOverrides;
 }
 
 const modes = ['light', 'dark'] as const;
@@ -49,8 +50,8 @@ function rule(selector: string, values: Variables): string {
 function fixedColors(mode: ColorMode): Variables {
   return Object.fromEntries(
     Object.entries(baselineVariables[mode]).filter(([name]) => {
-      const category = tokenByName.get(name)?.category;
-      return category === 'palette' || category === 'color' || category === 'shadow';
+      const token = tokenByName.get(name);
+      return token && !isSharedToken(token);
     }),
   );
 }
@@ -115,20 +116,29 @@ function boundaryCss(
   scope: string,
   theme: ColorTheme | null,
   common: Variables,
-  overrides: Record<ColorMode, Variables> = { light: {}, dark: {} },
+  overrides: TokenOverrides = { shared: {}, light: {}, dark: {} },
   scaleVariables?: Record<ColorMode, Variables>,
   glow?: ControlGlow,
 ): string {
   const selectors = modeSelectors(scope);
   const both = `:is(${selectors.light}, ${selectors.dark})`;
-  const rules = [rule(both, { ...common, 'font-family': 'var(--semi-font-family-regular)' })];
   const palette = theme?.variables ?? baselineColors;
   const colors = {
     light: { ...palette.light, ...scaleVariables?.light },
     dark: { ...palette.dark, ...scaleVariables?.dark },
   };
+  // 共用属性在两个模式的基线一致，引用的私有变量也只需补齐一次。
+  const shared = { ...common, ...withReferences(overrides.shared, 'light', colors.light, common) };
+  const rules = [rule(both, { ...shared, 'font-family': 'var(--semi-font-family-regular)' })];
+  // Semi 会在强制模式节点重新声明圆角，让这些节点沿用所属主题的自定义值。
+  const radii = Object.keys(shared).filter((name) => name.startsWith('--semi-border-radius-'));
+  if (radii.length) {
+    const forced = descendant(both, ':is(.semi-always-light, .semi-always-dark)');
+    rules.push(rule(forced, Object.fromEntries(radii.map((name) => [name, 'inherit']))));
+  }
+  rules.push(...componentRules(both, overrides.shared));
   for (const mode of modes) {
-    const values = withReferences(overrides[mode], mode, colors[mode], common);
+    const values = withReferences(overrides[mode], mode, colors[mode], shared);
     for (const [name, value] of Object.entries(values)) {
       if (name in colors[mode] || tokenByName.get(name)?.category === 'palette') {
         colors[mode][name] = value;

@@ -1,6 +1,7 @@
 import { computed, inject, reactive, ref, watch, type InjectionKey } from 'vue';
 import {
   baselineVariables,
+  isSharedToken,
   tokenByName,
   globalTokens,
   componentTokens,
@@ -15,7 +16,7 @@ import {
   type ScaleBases,
 } from './palette';
 import { defaultGlow, readGlow } from './control-glow';
-import { compileThemeCss, type ExportOptions } from './theme-css';
+import { compileThemeCss, type ExportOptions, type TokenOverrides } from './theme-css';
 import { createColorTheme, type ColorMode } from '@aifuxi/semi-theme-default/colors';
 
 const modes = ['light', 'dark'] as const;
@@ -110,8 +111,7 @@ export function createStudio() {
   const globalTheme = computed(() => themeColors(global));
   /** 局部品牌拥有自己的双模式色盘，启停由预览的主题边界控制。 */
   const localTheme = computed(() => themeColors(local));
-  /** 深浅模式分别保存覆盖；目录中的原值始终保留用于单项复原。 */
-  const overrides = reactive<Record<ColorMode, Record<string, string>>>({ light: {}, dark: {} });
+  const overrides = reactive<TokenOverrides>({ shared: {}, light: {}, dark: {} });
   const scaleBases = ref<ScaleBases>({});
   const scales = computed(() => generateScales(scaleBases.value));
   function findToken(name: string): TokenDefinition | undefined {
@@ -130,7 +130,7 @@ export function createStudio() {
   const selectedToken = computed(() => findToken(selection.name));
   const visibleGlobals = computed(() => [...scales.value.custom.values(), ...globalTokens]);
   const visibleTokens = computed(() => [...visibleGlobals.value, ...componentTokens]);
-  const currentOverrides = computed(() => overrides[global.mode]);
+  const currentOverrides = computed(() => ({ ...overrides.shared, ...overrides[global.mode] }));
   /** 本地保存与文件操作的反馈，不参与撤销历史。 */
   const message = ref('');
   /** JSON 文件中的设置只保留实际主题能力，不包含面板导航。 */
@@ -148,7 +148,11 @@ export function createStudio() {
         buttonWeight: settings.buttonWeight,
         buttonLineHeight: settings.buttonLineHeight,
       },
-      overrides: { light: { ...overrides.light }, dark: { ...overrides.dark } },
+      overrides: {
+        shared: { ...overrides.shared },
+        light: { ...overrides.light },
+        dark: { ...overrides.dark },
+      },
     };
   }
   /** 便捷设置和逐项编辑共享同一组真实变量。 */
@@ -203,6 +207,7 @@ export function createStudio() {
     Object.assign(local, { sourceMode: undefined }, value.local);
     Object.assign(settings, value.settings);
     Object.assign(glow, value.glow);
+    overrides.shared = { ...value.overrides.shared };
     overrides.light = { ...value.overrides.light };
     overrides.dark = { ...value.overrides.dark };
     settings.revision += 1;
@@ -218,7 +223,9 @@ export function createStudio() {
   }
   const typeValues = computed(() => typographyVariables(global.typography));
   function tokenValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
-    return overrides[mode][token.name] ?? inheritedValue(token, mode);
+    return (
+      overrides.shared[token.name] ?? overrides[mode][token.name] ?? inheritedValue(token, mode)
+    );
   }
   /** 单级复原只退回当前基准色算出的值，保留整组设置。 */
   function inheritedValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
@@ -311,8 +318,10 @@ export function createStudio() {
                     : undefined);
     if (property && !CSS.supports(property, value)) throw new Error('该值不能用于此样式属性。');
     for (const match of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      if (!tokenByName.has(match[1]!) && !custom.has(match[1]!))
-        throw new Error(`找不到引用变量 ${match[1]}。`);
+      const target = tokenByName.get(match[1]!) ?? custom.get(match[1]!);
+      if (!target) throw new Error(`找不到引用变量 ${match[1]}。`);
+      if (isSharedToken(token) && !isSharedToken(target))
+        throw new Error('深浅色共用的样式只能引用共用变量。');
       if (match[1] === token.name) throw new Error('变量不能引用自身。');
     }
     /** RGB 通道 token 需要三个 0–255 通道，不能当作完整 HEX 写入。 */
@@ -356,13 +365,19 @@ export function createStudio() {
       }
     }
   }
-  /** 两种模式先分别验证，任一失败都保留当前主题；一次联动只生成一条历史。 */
-  function setToken(token: TokenDefinition, value: string, both = false): void {
-    const targets = both ? modes : [global.mode];
-    const next = value.trim();
-    for (const mode of targets)
-      validateReferences({ ...overrides[mode], [token.name]: next }, mode);
-    for (const mode of targets) overrides[mode][token.name] = next;
+  /** 修改或复原共用变量都只写一份，先校验两边的引用链再一起提交。 */
+  function setToken(token: TokenDefinition, value: string | undefined, both = false): void {
+    const shared = isSharedToken(token);
+    const targets = shared || both ? modes : [global.mode];
+    const next = { ...overrides };
+    for (const scope of shared ? (['shared'] as const) : targets) {
+      const items = { ...overrides[scope] };
+      if (value === undefined) delete items[token.name];
+      else items[token.name] = value.trim();
+      next[scope] = items;
+    }
+    for (const mode of targets) validateReferences({ ...next.shared, ...next[mode] }, mode);
+    Object.assign(overrides, next);
     message.value = '';
   }
   /** CSS 变量循环会让整个引用链失效，因此在文档进入预览之前检查依赖图。 */
@@ -409,16 +424,8 @@ export function createStudio() {
     }
     for (const name of Object.keys(values)) visit(name);
   }
-  /** 复原可能重新接回默认引用。逐模式验证后再一起撤回覆盖。 */
   function resetToken(token: TokenDefinition, both = false): void {
-    const targets = both ? modes : [global.mode];
-    for (const mode of targets) {
-      const candidate = { ...overrides[mode] };
-      delete candidate[token.name];
-      validateReferences(candidate, mode);
-    }
-    for (const mode of targets) delete overrides[mode][token.name];
-    message.value = '';
+    setToken(token, undefined, both);
   }
   function updateGlobalTheme(value: Partial<ThemeSettings>): void {
     Object.assign(global, value);
@@ -550,9 +557,12 @@ export function createStudio() {
     const bases = parseScaleBases(value.scaleBases);
     const palette = generateScales(bases);
     const theme = themeColors(validated.global);
-    for (const mode of modes) {
+    const imported: TokenOverrides = { shared: {}, light: {}, dark: {} };
+    let conflict = false;
+    for (const scope of ['shared', ...modes] as const) {
       /** 覆盖仅能写目录中的变量，防止任意选择器或声明进入样式。 */
-      const items = value.overrides[mode];
+      const items = value.overrides[scope];
+      if (scope === 'shared' && items === undefined) continue;
       if (!isRecord(items)) throw new Error('模式变量配置无效。');
       for (const [name, cssValue] of Object.entries(items)) {
         if (typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
@@ -560,16 +570,37 @@ export function createStudio() {
         if (/^--(?:studio-)?dielu-/.test(name) || /var\(\s*--(?:studio-)?dielu-/.test(cssValue)) {
           if (value.glow === undefined && /^--studio-dielu-effect-.*-glow$/.test(name))
             importedGlow.enabled = true;
-          delete items[name];
           migrated = true;
           continue;
         }
         /** 文件只能包含本工具实际支持的变量。 */
         const token = tokenByName.get(name) ?? palette.custom.get(name);
         if (!token) throw new Error(`不支持的变量 ${name}。`);
+        if (!isSharedToken(token)) {
+          if (scope === 'shared') throw new Error(`变量 ${name} 需要按深浅模式保存。`);
+          imported[scope][name] = cssValue;
+          continue;
+        }
+        // 旧文件可能只在一侧改过圆角等变量。两侧冲突时沿用文件保存时的预览模式。
+        const previous = imported.shared[name];
+        if (previous !== undefined && previous !== cssValue) {
+          if (validated.overrides.shared?.[name] !== undefined)
+            throw new Error(`共用变量 ${name} 的配置重复且不一致。`);
+          // 合并后只会校验保留的值，另一侧的非法输入也要在导入时拦截。
+          validateToken(
+            token,
+            scope === validated.global.mode ? previous : cssValue,
+            palette.custom,
+          );
+          conflict = true;
+          if (scope !== validated.global.mode) continue;
+        }
+        imported.shared[name] = cssValue;
       }
+    }
+    for (const mode of modes) {
       validateReferences(
-        items as Record<string, string>,
+        { ...imported.shared, ...imported[mode] },
         mode,
         theme,
         validated.global.typography,
@@ -608,16 +639,22 @@ export function createStudio() {
         buttonWeight: validated.settings.buttonWeight,
         buttonLineHeight: validated.settings.buttonLineHeight,
       },
-      overrides: { light: { ...validated.overrides.light }, dark: { ...validated.overrides.dark } },
+      overrides: imported,
     };
-    return { document, migrated };
+    return { document, migrated, conflict };
   }
   /** 导入失败不修改当前主题，错误反馈给文件操作区域。 */
   function importJson(text: string): void {
     try {
-      const { document, migrated } = parseDocument(text);
+      const { document, migrated, conflict } = parseDocument(text);
       applyDocument(document);
-      message.value = migrated ? '已导入主题，已跳过旧版迭鹿模板专属样式。' : '已导入主题';
+      const notices = ['已导入主题'];
+      if (migrated) notices.push('已跳过旧版迭鹿模板专属样式');
+      if (conflict)
+        notices.push(
+          `共用样式有差异，已采用保存时的${document.global.mode === 'dark' ? '深色' : '浅色'}值`,
+        );
+      message.value = notices.join('，');
     } catch (cause) {
       message.value =
         cause instanceof SyntaxError
@@ -665,6 +702,7 @@ export function createStudio() {
     });
     Object.assign(glow, defaultGlow);
     scaleBases.value = {};
+    overrides.shared = {};
     overrides.light = {};
     overrides.dark = {};
     // 即使合法主题值未变，也丢弃编辑器尚未提交的无效草稿。
