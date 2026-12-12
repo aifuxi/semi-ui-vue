@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from 'vue';
 import { Button, Switch } from '@aifuxi/semi-ui-vue';
-import { defaultGlow, glowFields, glowShadow } from '../control-glow';
+import { defaultGlow, glowFields, glowShadow, hoverBorderColor } from '../control-glow';
 import { useStudio } from '../studio';
 import { swatchColor } from '../token-utils';
 
@@ -86,7 +86,10 @@ onBeforeUnmount(studio.endDrag);
             v-for="sample in samples"
             :key="sample.role"
             :style="{
-              borderColor: group.key === 'hover' ? 'transparent' : color(sample.role),
+              borderColor:
+                group.key === 'hover'
+                  ? hoverBorderColor(glow, global.mode, color(sample.role))
+                  : color(sample.role),
               color: color('text-0'),
               boxShadow: glowShadow(glow, global.mode, color(sample.role), group.key),
             }"

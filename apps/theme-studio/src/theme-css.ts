@@ -137,8 +137,16 @@ function boundaryCss(
     }
     if (Object.keys(values).length) rules.push(rule(selectors[mode], values));
     if (glow?.enabled) {
-      for (const { selector, shadow } of glowBindings(glow, mode))
+      for (const { selector, shadow, borderColor } of glowBindings(glow, mode)) {
         rules.push(rule(descendant(selectors[mode], selector), { 'box-shadow': shadow }));
+        if (borderColor) {
+          // 带前后附加项的输入框由内部元素描边，组合控件保留自身的分隔线。
+          const field =
+            selector +
+            ':not(.semi-input-wrapper__with-prepend, .semi-input-wrapper__with-append, .semi-input-group *)';
+          rules.push(rule(descendant(selectors[mode], field), { 'border-color': borderColor }));
+        }
+      }
     }
     rules.push(...componentRules(selectors[mode], overrides[mode]));
   }

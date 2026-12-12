@@ -12,16 +12,15 @@ export interface ControlGlow {
   hoverDark: number;
 }
 
-// 迭鹿控件使用单层、无模糊的外扩光晕。默认关闭，保持 Semi 的初始外观。
+// 两种状态默认共用相同的外圈，点击时只加深已有边框。编辑后各自独立。
+const focusGlow = { width: 4, light: 10, dark: 18 };
 export const defaultGlow: ControlGlow = {
   enabled: false,
   trigger: 'both',
-  width: 4,
-  light: 10,
-  dark: 18,
-  hoverWidth: 3,
-  hoverLight: 24,
-  hoverDark: 32,
+  ...focusGlow,
+  hoverWidth: focusGlow.width,
+  hoverLight: focusGlow.light,
+  hoverDark: focusGlow.dark,
 };
 
 export const glowFields = {
@@ -72,6 +71,12 @@ export function glowShadow(
   return `0 0 0 ${glow[keys.width]}px color-mix(in srgb, ${color} ${glow[keys[mode]]}%, transparent)`;
 }
 
+// 在控件已有边框上预示聚焦位置。取光晕透明度的平方根，让边缘比外圈清晰、比聚焦描边轻。
+export function hoverBorderColor(glow: ControlGlow, mode: ColorMode, color: string): string {
+  const opacity = glow[glowFields.hover[mode]] / 100;
+  return `color-mix(in srgb, ${color} ${Math.round(Math.sqrt(opacity) * 100)}%, transparent)`;
+}
+
 // 组合选择器及其独立弹层中的搜索框不重复绘制光晕。只读控件保留反馈。
 const controls = [
   '.semi-input-wrapper:not(.semi-input-borderless, .semi-input-wrapper-disabled, .semi-select *, .semi-tree-select *, .semi-cascader *, .semi-select-dropdown-search-wrapper *, .semi-tree-select-popover .semi-tree-search-wrapper *)',
@@ -88,14 +93,20 @@ export function glowBindings(glow: ControlGlow, mode: ColorMode) {
   const states: GlowState[] = glow.trigger === 'both' ? ['hover', 'focus'] : [glow.trigger];
   return states.flatMap((state) => {
     const target = `:is(${controls.join(', ')})${triggers[state]}`;
-    const shadow = (role: string) => glowShadow(glow, mode, `var(--semi-color-${role})`, state);
-    const bindings = [{ selector: target, shadow: shadow('focus-border') }];
+    function appearance(role: string) {
+      const color = `var(--semi-color-${role})`;
+      return {
+        shadow: glowShadow(glow, mode, color, state),
+        ...(state === 'hover' && { borderColor: hoverBorderColor(glow, mode, color) }),
+      };
+    }
+    const bindings = [{ selector: target, ...appearance('focus-border') }];
     for (const status of ['error', 'warning'] as const) {
       const role = status === 'error' ? 'danger' : 'warning';
       const textarea = `.semi-input-textarea-wrapper-${status}`;
       bindings.push({
         selector: `${target}:is(.semi-input-wrapper-${status}, .semi-select-${status}${state === 'hover' ? ', ' + textarea : ''})`,
-        shadow: shadow(role),
+        ...appearance(role),
       });
       // 聚焦时多行输入保留原有的校验浅色，悬浮则和其他控件共用语义色。
       if (state === 'focus') {
