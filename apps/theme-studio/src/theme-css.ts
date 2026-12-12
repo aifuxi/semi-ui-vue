@@ -3,6 +3,7 @@ import {
   type ColorMode,
   type ColorTheme,
 } from '@aifuxi/semi-theme-default/colors';
+import { glowBindings, type ControlGlow } from './control-glow';
 import { baselineVariables, tokenByName, tokens } from './token-catalog';
 
 type Variables = Record<string, string>;
@@ -15,6 +16,7 @@ export interface ExportOptions {
 
 interface ThemeCssSource {
   globalTheme: ColorTheme | null;
+  glow: ControlGlow;
   localTheme: ColorTheme | null;
   typography: Variables;
   localTypography: Variables;
@@ -96,15 +98,14 @@ function descendant(scope: string, selector: string): string {
 
 function componentRules(scope: string, overrides: Variables): string[] {
   const rules: string[] = [];
-  // 目录顺序保证组件单项绑定排在共享间距、排版和预设规则之后，不依赖编辑先后。
+  // 目录顺序保证组件单项绑定排在共享间距、排版规则之后，不依赖编辑先后。
   for (const token of tokens) {
     if (!(token.name in overrides) || !token.bindings) continue;
     for (const binding of token.bindings) {
       const selectors = binding.selector
         .split(',')
         .map((selector) => descendant(scope, selector.trim()));
-      const css = `${selectors.join(',\n')} { ${binding.property}: var(${token.name}); }`;
-      rules.push(binding.media ? `@media ${binding.media} { ${css} }` : css);
+      rules.push(`${selectors.join(',\n')} { ${binding.property}: var(${token.name}); }`);
     }
   }
   return rules;
@@ -116,6 +117,7 @@ function boundaryCss(
   common: Variables,
   overrides: Record<ColorMode, Variables> = { light: {}, dark: {} },
   scaleVariables?: Record<ColorMode, Variables>,
+  glow?: ControlGlow,
 ): string {
   const selectors = modeSelectors(scope);
   const both = `:is(${selectors.light}, ${selectors.dark})`;
@@ -134,6 +136,10 @@ function boundaryCss(
       }
     }
     if (Object.keys(values).length) rules.push(rule(selectors[mode], values));
+    if (glow?.enabled) {
+      for (const { selector, shadow } of glowBindings(glow, mode))
+        rules.push(rule(descendant(selectors[mode], selector), { 'box-shadow': shadow }));
+    }
     rules.push(...componentRules(selectors[mode], overrides[mode]));
   }
   // 公开序列化器只重定向内置色阶引用。自定义通道与语义色需在强制模式节点一起计算。
@@ -152,7 +158,7 @@ function boundaryCss(
   return rules.join('\n\n');
 }
 
-/** 预览与文件仅替换主题边界，组件选择器、变量优先级和媒体查询使用同一份规则。 */
+/** 预览与文件仅替换主题边界，组件选择器和变量优先级使用同一份规则。 */
 export function compileThemeCss(
   source: ThemeCssSource,
   target: 'preview' | ExportOptions = {},
@@ -172,7 +178,9 @@ export function compileThemeCss(
         : '容器设置 data-semi-theme="theme-studio-theme" 和 theme-mode="light" 或 "dark"。';
     sections.push(`/* 先加载 @aifuxi/semi-theme-default/index.css。${usage} */`);
   }
-  sections.push(boundaryCss(scope, globalTheme, typography, overrides, source.scaleVariables));
+  sections.push(
+    boundaryCss(scope, globalTheme, typography, overrides, source.scaleVariables, source.glow),
+  );
   if (settings.localEnabled && (target === 'preview' || target.includeLocal)) {
     const localScope = target === 'preview' ? 'studio-local' : 'theme-studio-local';
     if (target !== 'preview')

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { scaleName } from '../palette';
+import ControlGlow from './ControlGlow.vue';
 import ScaleEditor from './ScaleEditor.vue';
 import { InputNumber, Switch } from '@aifuxi/semi-ui-vue';
 import { useStudio } from '../studio';
@@ -95,6 +96,7 @@ function updateButtonNumber(
       </div>
     </template>
     <template v-else>
+      <ControlGlow v-if="studio.settings.category === 'shadow'" />
       <ScaleEditor v-if="group" :key="group" :name="group" />
       <section v-else-if="studio.settings.category === 'color'" class="brand-settings">
         <BrandEditor

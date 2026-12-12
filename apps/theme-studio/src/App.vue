@@ -50,6 +50,7 @@ const activeScene = computed(() => {
   if (route.value === 'preview') return scene.value;
   if (route.value === 'tokens' && settings.category === 'local') return 'scopes';
   if (editingScene.value) return editingScene.value;
+  if (route.value === 'tokens' && settings.category === 'shadow') return 'effects';
   if (route.value === 'tokens' && settings.category === 'typography') return 'typography';
   return undefined;
 });

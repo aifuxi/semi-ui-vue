@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { Button, Modal, Switch } from '@aifuxi/semi-ui-vue';
-import {
-  IconCopy,
-  IconDownload,
-  IconUpload,
-  IconSave,
-  IconTemplateStroked,
-} from '@aifuxi/semi-icons-vue';
-import { themePresets } from '../presets';
+import { IconCopy, IconDownload, IconUpload, IconSave } from '@aifuxi/semi-icons-vue';
 import { useStudio } from '../studio';
 
 const studio = useStudio();
-const dialog = ref<'templates' | 'export'>();
+const showExport = ref(false);
+function closeExport(): void {
+  showExport.value = false;
+}
 const fileInput = ref<HTMLInputElement>();
 const scope = ref<'container' | 'body'>('container');
 const includeLocal = ref(false);
@@ -56,9 +52,6 @@ async function copyCss(): Promise<void> {
 </script>
 
 <template>
-  <Button type="tertiary" title="主题模板" aria-label="主题模板" @click="dialog = 'templates'">
-    <template #icon><IconTemplateStroked class="file-action-icon" /></template>模板
-  </Button>
   <Button
     type="tertiary"
     title="导入主题 JSON"
@@ -70,7 +63,7 @@ async function copyCss(): Promise<void> {
   <Button type="tertiary" title="保存草稿到此浏览器" aria-label="保存草稿" @click="studio.save">
     <template #icon><IconSave class="file-action-icon" /></template>保存草稿
   </Button>
-  <Button theme="solid" aria-label="导出" @click="dialog = 'export'">
+  <Button theme="solid" aria-label="导出" @click="showExport = true">
     <template #icon><IconDownload class="file-action-icon" /></template>导出
   </Button>
   <input
@@ -82,54 +75,14 @@ async function copyCss(): Promise<void> {
     @change="importFile"
   />
   <Modal
-    :visible="dialog === 'templates'"
-    title="主题模板"
-    :motion="false"
-    :footer="null"
-    width="min(520px, calc(100vw - 32px))"
-    @cancel="dialog = undefined"
-  >
-    <div class="preset-list">
-      <p class="field-help">同时应用到浅色和深色模式。只替换模板涉及的样式，可随时撤销。</p>
-      <button
-        v-for="preset in themePresets"
-        :key="preset.id"
-        type="button"
-        :aria-label="preset.label"
-        @click="
-          studio.applyPreset(preset);
-          dialog = undefined;
-        "
-      >
-        <span
-          v-if="preset.brand"
-          class="preset-sample"
-          :style="{ background: preset.variables.light['--semi-color-bg-1'] ?? '#eff0ff' }"
-        >
-          <span
-            :style="{
-              background: preset.brand,
-              borderRadius: preset.variables.light['--semi-border-radius-small'],
-            }"
-          />
-        </span>
-        <span v-else class="preset-sample">{{ preset.typography ? 'Aa' : '◫' }}</span>
-        <span
-          ><strong>{{ preset.label }}</strong
-          ><small>{{ preset.description }}</small></span
-        >
-      </button>
-    </div>
-  </Modal>
-  <Modal
-    :visible="dialog === 'export'"
+    :visible="showExport"
     title="导出主题"
     :motion="false"
     :footer="null"
     width="min(620px, calc(100vw - 32px))"
-    @cancel="dialog = undefined"
+    @cancel="closeExport"
   >
-    <div v-if="dialog === 'export'" class="export-options">
+    <div v-if="showExport" class="export-options">
       <div class="panel-heading">
         <h3>CSS 作用范围</h3>
         <div class="scope-options">
@@ -162,12 +115,6 @@ async function copyCss(): Promise<void> {
       </p>
       <pre class="usage-code" aria-label="入口文件">{{ usage }}</pre>
       <pre v-if="markup" class="usage-code" aria-label="Vue 模板">{{ markup }}</pre>
-      <p
-        v-if="css.includes('Space Grotesk Variable') || css.includes('JetBrains Mono Variable')"
-        class="field-help"
-      >
-        CSS 只包含字体栈。项目需自行加载所选字体，否则使用系统回退。
-      </p>
       <textarea
         ref="preview"
         :value="css"

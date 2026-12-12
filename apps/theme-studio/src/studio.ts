@@ -14,7 +14,7 @@ import {
   scaleName,
   type ScaleBases,
 } from './palette';
-import { presetTokens, releasePresetBrand, type ThemePreset } from './presets';
+import { defaultGlow, readGlow } from './control-glow';
 import { compileThemeCss, type ExportOptions } from './theme-css';
 import { createColorTheme, type ColorMode } from '@aifuxi/semi-theme-default/colors';
 
@@ -24,7 +24,6 @@ export const baselineBrand =
   baselineVariables.light['--semi-blue-5']!.split(',')
     .map((channel) => Number(channel).toString(16).padStart(2, '0'))
     .join('');
-const templateNames = new Set(presetTokens.map((token) => token.name));
 /** 固定 Semi v2.105.2 的公开字体栈，不从颜色生成器推导默认主题。 */
 export const baselineFont =
   '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -95,6 +94,7 @@ function themeColors({ brand, sourceMode, fixed }: ThemeSettings) {
 export function createStudio() {
   const global = reactive(defaultTheme('light'));
   const local = reactive(defaultTheme('dark'));
+  const glow = reactive({ ...defaultGlow });
   /** 关闭时同时移除边界、颜色、排版和模式，恢复自然继承。 */
   const settings = reactive({
     localEnabled: true,
@@ -128,14 +128,7 @@ export function createStudio() {
   /** 当前检查的变量和检索条件属于编辑导航，不进入主题文件。 */
   const selection = reactive({ name: '--semi-brand-5', search: '', modifiedOnly: false });
   const selectedToken = computed(() => findToken(selection.name));
-  // 模板专属变量只随已应用或导入的主题出现，校验仍认识所有旧文件中的变量。
-  const visibleGlobals = computed(() => [
-    ...scales.value.custom.values(),
-    ...globalTokens.filter(
-      (token) =>
-        !templateNames.has(token.name) || modes.some((mode) => token.name in overrides[mode]),
-    ),
-  ]);
+  const visibleGlobals = computed(() => [...scales.value.custom.values(), ...globalTokens]);
   const visibleTokens = computed(() => [...visibleGlobals.value, ...componentTokens]);
   const currentOverrides = computed(() => overrides[global.mode]);
   /** 本地保存与文件操作的反馈，不参与撤销历史。 */
@@ -144,6 +137,7 @@ export function createStudio() {
   function documentValue() {
     return {
       version: 1,
+      glow: { ...glow },
       ...(Object.keys(scaleBases.value).length && { scaleBases: { ...scaleBases.value } }),
       global: { ...global, typography: { ...global.typography } },
       local: { ...local, typography: { ...local.typography } },
@@ -208,6 +202,7 @@ export function createStudio() {
     Object.assign(global, { sourceMode: undefined }, value.global);
     Object.assign(local, { sourceMode: undefined }, value.local);
     Object.assign(settings, value.settings);
+    Object.assign(glow, value.glow);
     overrides.light = { ...value.overrides.light };
     overrides.dark = { ...value.overrides.dark };
     settings.revision += 1;
@@ -425,38 +420,15 @@ export function createStudio() {
     for (const mode of targets) delete overrides[mode][token.name];
     message.value = '';
   }
-  /** 品牌调整保留用户的独立覆盖，仅释放模板仍持有的主色映射。 */
   function updateGlobalTheme(value: Partial<ThemeSettings>): void {
-    if (
-      value.brand !== undefined &&
-      (value.brand !== global.brand || (global.fixed && !value.fixed))
-    ) {
-      releasePresetBrand(overrides);
-    }
     Object.assign(global, value);
     message.value = '';
-  }
-  /** 模板走和文件导入相同的完整校验，不允许部分合并留下失效的变量引用。 */
-  function applyPreset(preset: ThemePreset): void {
-    const next = documentValue();
-    if (preset.brand) {
-      releasePresetBrand(next.overrides);
-      next.global.brand = preset.brand;
-      next.global.fixed = preset.fixed ?? false;
-      next.global.sourceMode = next.global.fixed ? undefined : next.global.mode;
-    }
-    if (preset.typography) {
-      next.global.typography = { ...preset.typography };
-      for (const name of Object.keys(typographyVariables(preset.typography)))
-        for (const mode of modes) delete next.overrides[mode][name];
-    }
-    for (const mode of modes) Object.assign(next.overrides[mode], preset.variables[mode]);
-    importJson(JSON.stringify(next), preset.message);
   }
   function compile(options: 'preview' | ExportOptions): string {
     return compileThemeCss(
       {
         globalTheme: globalTheme.value,
+        glow,
         scaleVariables: scaleVariables.value,
         localTheme: localTheme.value,
         typography: { ...typeValues.value, ...buttonStyle.value },
@@ -491,7 +463,7 @@ export function createStudio() {
     message.value = `已导出 ${kind.toUpperCase()}`;
   }
   /** 外部 JSON 必须为受支持版本，所有主题值均在边界重新验证。 */
-  function parseDocument(text: string): StudioDocument {
+  function parseDocument(text: string) {
     /** JSON.parse 的结果在完成下列检查之前始终是不可信输入。 */
     const value: unknown = JSON.parse(text);
     if (!isRecord(value) || value.version !== 1)
@@ -556,7 +528,25 @@ export function createStudio() {
         throw new Error('按钮数值超出编辑范围。');
     }
     if (!isRecord(value.overrides)) throw new Error('缺少模式变量配置。');
+    const importedGlow = readGlow(value.glow);
     const validated = value as unknown as StudioDocument;
+    let migrated = false;
+    // 旧模板把品牌记作固定基线，实际颜色来自私有色阶。转为普通品牌色后仍可继续调色。
+    const light = value.overrides.light;
+    if (isRecord(light) && typeof light['--dielu-brand-primary'] === 'string') {
+      if (validated.global.fixed && validated.global.brand === light['--dielu-brand-primary']) {
+        validated.global.fixed = false;
+        validated.global.sourceMode = 'light';
+      }
+      for (const mode of modes) {
+        const items = value.overrides[mode];
+        if (!isRecord(items)) continue;
+        for (const [state, level] of Object.entries({ default: 5, hover: 6, active: 7 })) {
+          const key = `--studio-color-button-primary-bg-${state}`;
+          if (items[key] === light[`--dielu-color-primary-${level}`]) delete items[key];
+        }
+      }
+    }
     const bases = parseScaleBases(value.scaleBases);
     const palette = generateScales(bases);
     const theme = themeColors(validated.global);
@@ -565,11 +555,18 @@ export function createStudio() {
       const items = value.overrides[mode];
       if (!isRecord(items)) throw new Error('模式变量配置无效。');
       for (const [name, cssValue] of Object.entries(items)) {
+        if (typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
+        // 旧草稿把各状态光晕和其他样式一起写进覆盖。只识别原有开关，不执行旧模板的声明。
+        if (/^--(?:studio-)?dielu-/.test(name) || /var\(\s*--(?:studio-)?dielu-/.test(cssValue)) {
+          if (value.glow === undefined && /^--studio-dielu-effect-.*-glow$/.test(name))
+            importedGlow.enabled = true;
+          delete items[name];
+          migrated = true;
+          continue;
+        }
         /** 文件只能包含本工具实际支持的变量。 */
         const token = tokenByName.get(name) ?? palette.custom.get(name);
-        if (!token || typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
-        // 旧主题文件保留同一外观，但默认排版不再锁死后续全局编辑。
-        if (cssValue === token.legacyPresetValue) items[name] = token.defaultValue;
+        if (!token) throw new Error(`不支持的变量 ${name}。`);
       }
       validateReferences(
         items as Record<string, string>,
@@ -598,8 +595,9 @@ export function createStudio() {
         },
       };
     }
-    return {
+    const document: StudioDocument = {
       version: 1,
+      glow: importedGlow,
       ...(Object.keys(bases).length && { scaleBases: bases }),
       global: cleanTheme(validated.global),
       local: cleanTheme(validated.local),
@@ -612,12 +610,14 @@ export function createStudio() {
       },
       overrides: { light: { ...validated.overrides.light }, dark: { ...validated.overrides.dark } },
     };
+    return { document, migrated };
   }
   /** 导入失败不修改当前主题，错误反馈给文件操作区域。 */
-  function importJson(text: string, success = '已导入主题'): void {
+  function importJson(text: string): void {
     try {
-      applyDocument(parseDocument(text));
-      message.value = success;
+      const { document, migrated } = parseDocument(text);
+      applyDocument(document);
+      message.value = migrated ? '已导入主题，已跳过旧版迭鹿模板专属样式。' : '已导入主题';
     } catch (cause) {
       message.value =
         cause instanceof SyntaxError
@@ -663,6 +663,7 @@ export function createStudio() {
       buttonWeight: 600,
       buttonLineHeight: 20,
     });
+    Object.assign(glow, defaultGlow);
     scaleBases.value = {};
     overrides.light = {};
     overrides.dark = {};
@@ -698,7 +699,7 @@ export function createStudio() {
     setToken,
     resetToken,
     updateGlobalTheme,
-    applyPreset,
+    glow,
     exportJson,
     startDrag,
     endDrag,

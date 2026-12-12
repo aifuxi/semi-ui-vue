@@ -1,5 +1,4 @@
 import baselineCss from '@aifuxi/semi-theme-default/base.css?raw';
-import { presetTokens } from './presets';
 
 /** 工作台按固定基线的样式职责组织变量。 */
 export type TokenCategory =
@@ -8,8 +7,6 @@ export type TokenCategory =
 export interface TokenBinding {
   selector: string;
   property: string;
-  /** 响应式角色与普通覆盖共用生成器，导出时保留同一断点。 */
-  media?: string;
 }
 /** defaultValue / darkValue 均是可直接输出的 CSS 值；RGB 通道保持 Semi 原始格式。 */
 export interface TokenDefinition {
@@ -18,8 +15,6 @@ export interface TokenDefinition {
   category: TokenCategory;
   defaultValue: string;
   darkValue?: string;
-  /** 旧版生成预设的精确值，用于导入时升级为等价的主题引用；手工编辑值保留。 */
-  legacyPresetValue?: string;
   kind: 'color' | 'number' | 'text';
   unit?: string;
   min?: number;
@@ -43,7 +38,7 @@ export const categories: { value: TokenCategory; label: string }[] = [
   { value: 'typography', label: '字体排版' },
   { value: 'radius', label: '圆角' },
   { value: 'spacing', label: '间距' },
-  { value: 'shadow', label: '阴影' },
+  { value: 'shadow', label: '阴影与光晕' },
   { value: 'motion', label: '动效属性' },
 ];
 /** 目录里的每个组件都有可交互的预览和对应样式绑定。 */
@@ -885,7 +880,6 @@ export const globalTokens: TokenDefinition[] = [
     ['--semi-color-white', '--semi-color-black'].includes(token.name),
   ),
   ...spacingTokens,
-  ...presetTokens,
 ];
 /** 全目录用于导入校验、按名称定位和变更计数。 */
 export const tokens: TokenDefinition[] = [...globalTokens, ...componentTokens];
