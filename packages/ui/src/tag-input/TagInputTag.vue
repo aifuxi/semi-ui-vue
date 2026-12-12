@@ -2,6 +2,7 @@
 import { IconClose, IconHandle } from '@aifuxi/semi-icons-vue';
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { useActionLabels } from '../locale/use-action-labels';
 import Tooltip from '../tooltip/Tooltip.vue';
 import type { TooltipProps } from '../tooltip/types';
 import type { TagInputSize, TagInputTooltipOptions } from './types';
@@ -18,12 +19,14 @@ const props = withDefaults(
   { disabled: false, draggable: false, showContentTooltip: true, size: 'default' },
 );
 const emit = defineEmits<{
-  close: [index: number];
+  close: [index: number, event: MouseEvent | KeyboardEvent];
   dragEnd: [];
   dragStart: [index: number];
   drop: [index: number];
 }>();
 const contentElement = useTemplateRef<HTMLElement>('content');
+const actionLabels = useActionLabels();
+const ariaLabel = computed(() => actionLabels.value.tagLabel(props.value, !props.disabled));
 const overflowing = shallowRef(false);
 
 const tagClasses = computed(() => [
@@ -68,13 +71,14 @@ watch(
 
 function close(event: MouseEvent | KeyboardEvent): void {
   event.stopPropagation();
-  if (!props.disabled) emit('close', props.index);
+  if (!props.disabled) emit('close', props.index, event);
 }
 
 function handleKeydown(event: KeyboardEvent): void {
-  if ((event.key === 'Backspace' || event.key === 'Delete') && !props.disabled) {
+  if (props.disabled || event.isComposing) return;
+  if (['Backspace', 'Delete', 'Enter', ' '].includes(event.key)) {
     event.preventDefault();
-    emit('close', props.index);
+    close(event);
   } else if (event.key === 'Escape') {
     (event.currentTarget as HTMLElement).blur();
   }
@@ -84,11 +88,12 @@ function handleKeydown(event: KeyboardEvent): void {
 <template>
   <Tooltip v-if="props.showContentTooltip" v-bind="tooltipProps">
     <div
-      :aria-label="`${props.disabled ? '' : 'Closable '}Tag: ${props.value}`"
+      :aria-label="ariaLabel"
+      :aria-disabled="props.disabled"
       :class="tagClasses"
       :draggable="props.draggable"
       role="button"
-      :tabindex="props.disabled ? undefined : 0"
+      :tabindex="props.disabled ? -1 : 0"
       @dragend="emit('dragEnd')"
       @dragstart="emit('dragStart', props.index)"
       @dragover.prevent
@@ -111,18 +116,19 @@ function handleKeydown(event: KeyboardEvent): void {
         >
       </div>
       <div v-if="!props.disabled" class="semi-tag-close" @click="close">
-        <IconClose size="small" />
+        <IconClose aria-hidden="true" size="small" />
       </div>
     </div>
   </Tooltip>
 
   <div
     v-else
-    :aria-label="`${props.disabled ? '' : 'Closable '}Tag: ${props.value}`"
+    :aria-label="ariaLabel"
+    :aria-disabled="props.disabled"
     :class="tagClasses"
     :draggable="props.draggable"
     role="button"
-    :tabindex="props.disabled ? undefined : 0"
+    :tabindex="props.disabled ? -1 : 0"
     @dragend="emit('dragEnd')"
     @dragstart="emit('dragStart', props.index)"
     @dragover.prevent
@@ -143,7 +149,7 @@ function handleKeydown(event: KeyboardEvent): void {
       >
     </div>
     <div v-if="!props.disabled" class="semi-tag-close" @click="close">
-      <IconClose size="small" />
+      <IconClose aria-hidden="true" size="small" />
     </div>
   </div>
 </template>

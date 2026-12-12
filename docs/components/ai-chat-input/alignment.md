@@ -65,7 +65,8 @@ Vue render prop 使用 scoped slots；同时保留函数 prop 作为迁移兼容
 
 ## 键盘、焦点、ARIA、Portal 与清理
 
-- 富文本区使用真实 `contenteditable`；发送、停止、上传、模板、删除均为可聚焦 button，并提供本地化 `aria-label`。
+- 富文本区使用真实 `contenteditable`。默认上传、进度、移除附件和移除引用的名称随语言切换，移除按钮名称包含文件名或引用文字。
+- 默认附件和引用的移除按钮可用 Tab 聚焦、Enter 或空格激活。附件移除保留 `uploadProps.disabled` 和异步 `beforeRemove` 约束，禁用时跳过 Tab。仅在当前聚焦的按钮实际卸载且焦点未转移时回到编辑器。自定义上传、引用和操作区继续由调用方渲染。
 - 建议/技能浮层使用 `role=listbox`，item 使用 `role=option` 与 `aria-selected`，触发编辑器使用 `aria-controls/aria-expanded`。
 - composing 阶段不发送、不改写 inline input slot；compositionend 后清理零宽字符且保留输入。
 - 稳定 `getPopupContainer` 在首次打开前解析；Teleport 到该容器，卸载/关闭后移除 document mousedown、ResizeObserver、RAF/timer 与 editor。

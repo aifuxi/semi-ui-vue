@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IconHome } from '@aifuxi/semi-icons-vue';
 
 import { ConfigProvider } from '../config-provider';
+import enUS from '../locale/source/en_US';
+import zhTW from '../locale/source/zh_TW';
 import { Text } from '../typography';
 
 import DefaultBreadcrumb, { Breadcrumb, BreadcrumbItem, type BreadcrumbItemInfo } from './index';
@@ -50,7 +52,7 @@ describe('Breadcrumb', () => {
       style: { color: 'red' },
     });
     expect(defaultWrapper.attributes()).toMatchObject({
-      'aria-label': 'Breadcrumb',
+      'aria-label': '面包屑导航',
       'data-owner': 'docs',
     });
     expect(defaultWrapper.classes()).toEqual(
@@ -170,9 +172,11 @@ describe('Breadcrumb', () => {
     collapsed.get('.semi-breadcrumb-collapse');
     expect(collapsed.text()).not.toContain('二');
 
-    await collapsed.get('.semi-breadcrumb-item-more').trigger('keypress', { key: 'Space' });
+    const more = collapsed.get('.semi-breadcrumb-item-more');
+    expect(more.attributes('aria-label')).toBe('展开面包屑路径');
+    await more.trigger('keydown', { key: 'ArrowRight' });
     expect(collapsed.findAll('.semi-breadcrumb-item-wrap')).toHaveLength(5);
-    await collapsed.get('.semi-breadcrumb-item-more').trigger('keypress', { key: 'Enter' });
+    await more.trigger('keydown', { key: 'Enter' });
     expect(collapsed.findAll('.semi-breadcrumb-item-wrap')).toHaveLength(6);
 
     const byClick = mountBreadcrumb({ autoCollapse: true }, items);
@@ -181,6 +185,26 @@ describe('Breadcrumb', () => {
     expect(
       mountBreadcrumb({ autoCollapse: false }, items).findAll('.semi-breadcrumb-item-wrap'),
     ).toHaveLength(6);
+  });
+
+  it('省略按钮跟随语言，空格展开后焦点落到第一个隐藏链接', async () => {
+    const wrapper = mount(ConfigProvider, {
+      attachTo: document.body,
+      props: { locale: enUS },
+      slots: {
+        default: () => h(Breadcrumb, { routes: ['A', { name: 'B', href: '#b' }, 'C', 'D', 'E'] }),
+      },
+    });
+    mountedWrappers.push(wrapper);
+    const more = wrapper.get<HTMLElement>('[role="button"]');
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('Breadcrumb');
+    expect(more.attributes('aria-label')).toBe('Expand breadcrumb items');
+    await wrapper.setProps({ locale: zhTW });
+    expect(wrapper.get('nav').attributes('aria-label')).toBe('麵包屑導覽');
+    expect(more.attributes('aria-label')).toBe('展開麵包屑路徑');
+    more.element.focus();
+    await more.trigger('keydown', { key: ' ' });
+    expect(document.activeElement).toBe(wrapper.get('a[href="#b"]').element);
   });
 
   it('renderMore/more slot 接收隐藏 Item，并抑制隐藏项 separator', () => {

@@ -77,4 +77,6 @@ const treeData: CascaderData[] = [
 
 ## 无障碍、主题与 SSR
 
-触发器使用 `role=combobox`，弹层使用 `role=listbox`，列和选项保留上游 menu/menuitem、ARIA 关系与键盘语义。light/dark、移动端、RTL 与 zh-CN/en-US 场景均由固定 Chromium 对照验证；根入口及 `@aifuxi/semi-ui-vue/cascader` 子路径支持 SSR-safe import。
+触发器使用 `role=combobox`，默认读屏名称随语言切换，可通过 `aria-label` 自定义。Tab 聚焦触发器后按 ↓ 进入候选。上下方向键、Home 和 End 在列内移动，→ 进入子列，← 返回父项，RTL 下左右相反。单选时按 Enter 或空格确认，多选时按空格切换复选框。Escape 关闭弹层并返回触发器。上下方向键也可从搜索框进入内置搜索结果。
+
+弹层使用 `role=listbox`，列和选项使用 menu/menuitem。根入口及 `@aifuxi/semi-ui-vue/cascader` 子路径支持 SSR-safe import。

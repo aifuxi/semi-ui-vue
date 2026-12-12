@@ -192,6 +192,9 @@ describe('Select', () => {
     });
     await nextTick();
     expect(wrapper.findAll('.semi-tag')).toHaveLength(2);
+    expect(wrapper.get('[data-select-tag-index]').attributes('aria-label')).toBe(
+      '可关闭标签：抖音',
+    );
     expect(
       wrapper.findAll('.semi-tag').every((tag) => tag.classes().includes('semi-tag-square')),
     ).toBe(true);
@@ -209,6 +212,20 @@ describe('Select', () => {
     (wrapper.vm as unknown as SelectExposed).deselectAll();
     await nextTick();
     expect(wrapper.emitted('change')?.at(-1)).toEqual([[]]);
+  });
+
+  it('多选保留组合框键盘入口，禁用标签不会被误报或移除', async () => {
+    const wrapper = mount(Select, {
+      attachTo: document.body,
+      props: { defaultValue: ['douyin', 'jianying'], multiple: true, motion: false },
+      slots: options(),
+    });
+    const trigger = wrapper.get('[role="combobox"]');
+    await trigger.trigger('focus');
+    expect(wrapper.get('[data-select-tag-index="1"]').attributes('aria-label')).toBe('标签：剪映');
+    await trigger.trigger('keydown', { key: 'Backspace', keyCode: 8 });
+    expect(wrapper.emitted('change')?.[0]).toEqual([['jianying']]);
+    wrapper.unmount();
   });
 
   it('过滤、分组、创建项和键盘焦点均走公开 DOM 契约', async () => {
@@ -254,7 +271,7 @@ describe('Select', () => {
     await wrapper.get('input').setValue('Japan');
     await nextTick();
     const createItem = document.body.querySelector<HTMLElement>(
-      '[role="button"][aria-label="Use the input box to create an optional item"]',
+      '[role="button"][aria-label="创建 Japan"]',
     );
     expect(createItem?.textContent).toBe('focused:Japan');
     createItem?.click();

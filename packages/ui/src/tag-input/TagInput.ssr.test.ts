@@ -30,7 +30,8 @@ describe('TagInput SSR', () => {
     expect(html).toContain('semi-tagInput-disabled');
     expect(html).toContain('semi-tagInput-error');
     expect(html).toContain('<strong>disabled</strong>');
-    expect(html).toContain('aria-label="input value"');
+    expect(html).toContain('aria-label="输入标签"');
+    expect(html).toContain('aria-label="可关闭标签：Semi"');
     expect(html).not.toContain('semi-portal');
     expect(html).not.toContain('vendor/semi-design');
   });

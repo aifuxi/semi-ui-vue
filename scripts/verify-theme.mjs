@@ -26,6 +26,8 @@ const formFieldOverflowImport = './internal/form-field-overflow';
 const clearButtonImport = './internal/clear-button';
 const uploadKeyboardImport = './internal/upload-keyboard';
 const carouselKeyboardImport = './internal/carousel-keyboard';
+const transferKeyboardImport = './internal/transfer-keyboard';
+const aiChatInputKeyboardImport = './internal/ai-chat-input-keyboard';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
@@ -65,6 +67,8 @@ expectedImports.push(
   clearButtonImport,
   uploadKeyboardImport,
   carouselKeyboardImport,
+  transferKeyboardImport,
+  aiChatInputKeyboardImport,
 );
 
 const entrySource = await readFile(themeSource('index.scss'), 'utf8');
@@ -885,6 +889,7 @@ const expectedTransferImports = [
   vendorImport('semi-foundation/pagination/pagination.scss'),
   vendorImport('semi-foundation/transfer/transfer.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
+  transferKeyboardImport,
 ];
 const transferEntrySource = await readFile(themeSource('transfer.scss'), 'utf8');
 const actualTransferImports = [...transferEntrySource.matchAll(/@import\s+['"]([^'"]+)['"];/g)].map(
@@ -1428,6 +1433,7 @@ const expectedAIChatInputImports = [
   vendorImport('semi-foundation/popover/popover.scss'),
   vendorImport('semi-foundation/aiChatInput/aiChatInput.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
+  aiChatInputKeyboardImport,
 ];
 const aiChatInputEntrySource = await readFile(themeSource('ai-chat-input.scss'), 'utf8');
 const actualAIChatInputImports = [

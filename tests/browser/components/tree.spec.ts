@@ -98,7 +98,7 @@ test('Tree React/Vue 选择、禁用、搜索、键盘、样式与几何一致',
   const vueSearch = pair.vue.page.locator('[data-parity-target="tree-search"]');
   await Promise.all([
     reactSearch.getByRole('textbox', { name: 'Filter Tree' }).fill('北京'),
-    vueSearch.getByRole('textbox', { name: 'Filter Tree' }).fill('北京'),
+    vueSearch.getByRole('textbox', { name: '筛选树节点' }).fill('北京'),
   ]);
   await Promise.all([
     expect(reactSearch.locator('.semi-tree-option-highlight')).toHaveText('北京'),
@@ -109,15 +109,83 @@ test('Tree React/Vue 选择、禁用、搜索、键盘、样式与几何一致',
     reactBasic
       .locator('[data-key="america"]')
       .dispatchEvent('keypress', { charCode: 13, key: 'Enter', keyCode: 13 }),
-    vueBasic
-      .locator('[data-key="america"]')
-      .dispatchEvent('keypress', { charCode: 13, key: 'Enter', keyCode: 13 }),
+    vueBasic.locator('[data-key="america"]').press('Enter'),
   ]);
   await Promise.all([
     expect(pair.react.page.getByRole('status')).toHaveText('选择：America'),
     expect(pair.vue.page.getByRole('status')).toHaveText('选择：America'),
   ]);
   expect(pair.react.runtimeErrors).toEqual([]);
+  expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Tree 从搜索框 Tab 进入目录，键盘展开、跳过禁用项并选择', async ({ context }) => {
+  const pair = await openParityPages(context, {
+    scenarioId: 'tree',
+    theme: 'light',
+    direction: 'ltr',
+    locale: 'zh-CN',
+  });
+  const page = pair.vue.page;
+  const search = page.locator('[data-parity-target="tree-search"]');
+  const directory = page.locator('[data-parity-target="tree-directory"]');
+  await search.getByRole('textbox').focus();
+  await page.keyboard.press('Tab');
+  await expect(search.getByRole('treeitem', { name: '亚洲' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const asia = directory.getByRole('treeitem', { name: '亚洲' });
+  const china = directory.getByRole('treeitem', { name: '中国' });
+  await expect(asia).toBeFocused();
+  await expect(asia).not.toHaveCSS('outline-style', 'none');
+  await expect(asia.getByRole('button')).toHaveAccessibleName('折叠节点');
+  await page.keyboard.press('ArrowLeft');
+  await expect(asia.getByRole('button')).toHaveAccessibleName('展开节点');
+  await expect(asia).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(china).toBeFocused();
+  await expect(directory.locator('.semi-collapsible-wrapper')).toHaveCount(0);
+  await expect(china).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(directory.getByRole('treeitem', { name: '北京' })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  const japan = directory.getByRole('treeitem', { name: '日本' });
+  await expect(japan).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(japan).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('ArrowLeft');
+  await expect(asia).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(search.getByRole('treeitem', { name: '亚洲' })).toBeFocused();
+  expect(pair.vue.runtimeErrors).toEqual([]);
+});
+
+test('Tree 多选复选框不重复停靠，虚拟树 Home 和 End 跨窗口移动', async ({ context }) => {
+  const pair = await openParityPages(context, {
+    scenarioId: 'tree',
+    theme: 'light',
+    direction: 'ltr',
+    locale: 'zh-CN',
+  });
+  const page = pair.vue.page;
+  const url = new URL(page.url());
+  url.searchParams.set('reviewTree', 'virtual');
+  await page.goto(url.toString());
+  const basic = page.locator('[data-parity-target="tree-basic"]');
+  await basic.getByRole('treeitem', { name: '节点 01' }).press('End');
+  const last = basic.getByRole('treeitem', { name: '节点 80' });
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport();
+  await page.keyboard.press('Home');
+  await expect(basic.getByRole('treeitem', { name: '节点 01' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  const multiple = page.locator('[data-parity-target="tree-multiple"]');
+  await expect(multiple.locator('[role=treeitem]:focus')).toHaveCount(1);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Space');
+  await expect(multiple.getByRole('checkbox', { name: '北美洲' })).toBeChecked();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('textbox', { name: '筛选树节点' })).toBeFocused();
   expect(pair.vue.runtimeErrors).toEqual([]);
 });
 

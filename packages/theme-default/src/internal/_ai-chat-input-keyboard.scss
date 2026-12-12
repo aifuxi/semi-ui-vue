@@ -1,0 +1,32 @@
+// 基线仅在悬停时显示附件移除按钮。未悬停时保留可聚焦的布局框。
+.semi-aiChatInput-attachment:not(:hover) > .semi-aiChatInput-attachment-delete[tabindex='0'] {
+  display: flex;
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 0;
+  pointer-events: none;
+
+  &:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    width: $width-aiChatInput_attachment_delete;
+    height: $width-aiChatInput_attachment_delete;
+    border-radius: 50%;
+    color: $color-aiChatInput_attachment_delete-icon;
+    background: $color-aiChatInput_attachment_delete-bg;
+    font-size: $font-aiChatInput_attachment_content_delete-fontSize;
+  }
+}
+
+.semi-aiChatInput-attachment:hover > .semi-aiChatInput-attachment-delete[aria-disabled='true'] {
+  display: none;
+}
+
+.semi-aiChatInput
+  :is(.semi-aiChatInput-reference-delete, .semi-aiChatInput-attachment-delete):focus-visible {
+  outline: 2px solid var(--semi-color-focus-border);
+  outline-offset: -2px;
+}

@@ -6,6 +6,7 @@ import {
   REFERENCE_SOURCE_PATHS,
 } from '../../../packages/test-infra/src';
 import {
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -40,6 +41,24 @@ test('Navigation 参考场景来自本地 v2.105.2 并保留公开结构', async
   await expect(scenario.locator('.semi-navigation-item-disabled')).toContainText('设置');
   await expect(scenario.locator('.semi-navigation-collapse-btn')).toHaveCount(1);
   expect(runtimeErrors).toEqual([]);
+});
+
+test('Navigation 折叠按钮的读屏名称指向下一步操作，切换后仍持有焦点', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'navigation',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  const footer = page.locator('.semi-navigation-collapse-btn');
+  const collapse = footer.getByRole('button', { name: '收起侧边栏', exact: true, expanded: true });
+  const expand = footer.getByRole('button', { name: '展开侧边栏', exact: true, expanded: false });
+  await collapse.press('Enter');
+  await expect(expand).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(collapse).toBeFocused();
 });
 
 test('Navigation React/Vue DOM、样式、几何与 ARIA 一致', async ({ context }) => {

@@ -5,6 +5,7 @@ import { computed, getCurrentInstance, onBeforeUnmount, useSlots, useTemplateRef
 import { Button } from '../button';
 import { semiGlobal } from '../config-provider';
 import { LocaleConsumer } from '../locale';
+import { useActionLabels } from '../locale/use-action-labels';
 import { ToastFactory } from '../toast';
 import SidebarCodeItem from './SidebarCodeItem.vue';
 import SidebarContainer from './SidebarContainer.vue';
@@ -25,6 +26,7 @@ const props = defineProps<SidebarProps>();
 const emit = defineEmits<SidebarEmits>();
 defineSlots<SidebarSlots>();
 const slots = useSlots();
+const actionLabels = useActionLabels();
 const instance = getCurrentInstance();
 const containerComponent = useTemplateRef<SidebarContainerExposed>('containerComponent');
 const toast = ToastFactory.create({
@@ -154,7 +156,10 @@ function writeToClipboard(content: string): boolean {
 }
 function handleCopy(event: MouseEvent, locale: SidebarLocale | undefined): void {
   const content = String((props.detailContent as { content?: unknown } | undefined)?.content ?? '');
+  const trigger = event.currentTarget;
+  const restoreFocus = trigger instanceof HTMLElement && trigger.matches(':focus');
   const result = writeToClipboard(content);
+  if (restoreFocus) trigger.focus({ preventScroll: true });
   if (result) toast.success({ content: locale?.copySuccess ?? 'Copied' });
   emit('detail-content-copy', event, content, result);
 }
@@ -184,8 +189,12 @@ onBeforeUnmount(() => toast.destroyAll());
           <SidebarNodeRenderer v-if="detailHeader" :content="detailHeader" />
           <div v-else class="semi-sidebar-detail-header">
             <span class="semi-sidebar-detail-header-left">
-              <Button theme="borderless" type="tertiary" aria-label="back" @click="handleBack"
-                ><template #icon><IconClose /></template
+              <Button
+                theme="borderless"
+                type="tertiary"
+                :aria-label="actionLabels.back"
+                @click="handleBack"
+                ><template #icon><IconClose aria-hidden="true" /></template
               ></Button>
               <span class="semi-sidebar-detail-header-title">
                 {{ (props.detailContent as { name?: string } | undefined)?.name }}
@@ -195,9 +204,9 @@ onBeforeUnmount(() => toast.destroyAll());
               <Button
                 theme="borderless"
                 type="tertiary"
-                aria-label="copy"
+                :aria-label="actionLabels.copy"
                 @click="handleCopy($event, localeData as SidebarLocale | undefined)"
-                ><template #icon><IconCopyStroked /></template
+                ><template #icon><IconCopyStroked aria-hidden="true" /></template
               ></Button>
             </span>
           </div>

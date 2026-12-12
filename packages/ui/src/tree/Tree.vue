@@ -36,6 +36,7 @@ import {
 import { configContextKey, type ConfigContextValue } from '../config-provider';
 import { CheckboxGroup } from '../checkbox';
 import { Input, type InputExposed } from '../input';
+import { useActionLabels } from '../locale/use-action-labels';
 import { useRenderComputed } from '../_utils';
 import TreeNode from './TreeNode.vue';
 import TreeNodeMotion from './TreeNodeMotion.vue';
@@ -102,6 +103,8 @@ const attrs = useAttrs();
 const slots = useSlots();
 const instance = getCurrentInstance();
 const inputRef = useTemplateRef<InputExposed>('input');
+const listRef = useTemplateRef<HTMLElement>('list');
+const actionLabels = useActionLabels();
 const virtualListRef = useTemplateRef<HTMLElement>('virtualList');
 /** 固定 AutoSizer 保留默认高度的包装层，并观察其父列表的可用高度。 */
 const virtualWrapperRef = useTemplateRef<HTMLElement>('virtualWrapper');
@@ -184,6 +187,8 @@ interface TreeEntity extends Record<string, unknown> {
 
 interface TreeFlattenNode extends Record<string, unknown> {
   data: TreeNodeData;
+  disabled?: boolean;
+  parent?: TreeFlattenNode | null;
   icon?: VNodeChild;
   key: string;
   label?: VNodeChild;
@@ -514,6 +519,10 @@ function normalizedNode(node: TreeFlattenNode): Record<string, unknown> | null {
     icon: node.icon,
     showLine: props.showLine,
     directory: props.directory,
+    tabIndex: tabKey.value === String(node.key) ? 0 : -1,
+    siblingCount: node.parent ? childData(node.parent).length : state.treeData.length,
+    onNavigate: navigate,
+    onNodeFocus: rememberFocus,
     multiple: props.multiple,
     treeDisabled: props.disabled,
     draggable: props.draggable,
@@ -652,8 +661,72 @@ function scrollTo(data: {
         : top - (list.clientHeight - itemSize.value) / 2;
   virtualScrollTop.value = list.scrollTop;
 }
+const focusedKey = shallowRef<string>();
+function rememberFocus(key: string): void {
+  focusedKey.value = key;
+}
+function canFocus(node: TreeFlattenNode): boolean {
+  return !node.disabled && !state.disabledKeys.has(String(node.key));
+}
+// 虚拟窗口可能不包含上次的焦点或选中项，优先保证当前渲染范围有一个 Tab 入口。
+const tabKey = computed(() => {
+  if (props.disabled || noData.value) return;
+  const nodes = visibleNodes.value;
+  const checked = props.checkRelation === 'related' ? state.checkedKeys : state.realCheckedKeys;
+  const target =
+    nodes.find((node) => String(node.key) === focusedKey.value && canFocus(node)) ??
+    nodes.find(
+      (node) =>
+        canFocus(node) &&
+        (props.multiple
+          ? checked.has(String(node.key))
+          : state.selectedKeys.includes(String(node.key))),
+    ) ??
+    nodes.find(canFocus);
+  return target && String(target.key);
+});
+
+function focusItem(): void {
+  listRef.value?.querySelector<HTMLElement>('[role="treeitem"][tabindex="0"]')?.focus();
+}
+
+function navigate(key: string, direction: string): void {
+  const nodes = state.flattenNodes;
+  const index = nodes.findIndex((node) => String(node.key) === key);
+  const current = nodes[index];
+  if (!current) return;
+  let target: TreeFlattenNode | null | undefined;
+  if (direction === 'ArrowLeft') {
+    target = current.parent;
+    while (target && !canFocus(target)) target = target.parent;
+  } else if (direction === 'ArrowRight') {
+    target = nodes.find((node) => node.parent === current && canFocus(node));
+  } else {
+    const step = direction === 'ArrowUp' || direction === 'End' ? -1 : 1;
+    let next = direction === 'Home' ? 0 : direction === 'End' ? nodes.length - 1 : index + step;
+    while (nodes[next] && !canFocus(nodes[next]!)) next += step;
+    target = nodes[next];
+  }
+  if (!target) return;
+  focusedKey.value = String(target.key);
+  scrollTo({ key: focusedKey.value, align: 'auto' });
+  void nextTick(focusItem);
+}
+
+// 动效分组结束和受控折叠会替换节点。仅在原焦点被移除时恢复，避免抢走用户已移出的焦点。
+watch([() => state.motionKeys, () => state.flattenNodes], () => {
+  const list = listRef.value;
+  const active = list?.ownerDocument.activeElement;
+  if (!active?.matches('[role="treeitem"]') || !list?.contains(active)) return;
+  void nextTick(() => {
+    if (!active.isConnected && list.ownerDocument.activeElement === list.ownerDocument.body)
+      focusItem();
+  });
+});
+
 function focus(): void {
-  inputRef.value?.focus();
+  if (inputRef.value) inputRef.value.focus();
+  else focusItem();
 }
 defineExpose<TreeExposed>({ search, scrollTo, focus });
 
@@ -753,7 +826,7 @@ onBeforeUnmount(() => foundation.destroy());
       <Input
         v-else
         ref="input"
-        aria-label="Filter Tree"
+        :aria-label="actionLabels.filterTree"
         class-name="semi-tree-input"
         :model-value="state.inputValue"
         :placeholder="searchPlaceholder"
@@ -765,6 +838,8 @@ onBeforeUnmount(() => foundation.destroy());
       </Input>
     </div>
     <div
+      ref="list"
+      :aria-label="noData ? undefined : (ariaLabel ?? (attrs['aria-label'] as string | undefined))"
       :aria-multiselectable="noData ? undefined : multiple"
       :class="listClasses"
       :role="noData ? 'none' : 'tree'"

@@ -1,9 +1,9 @@
-# Tree v2.102.0 对齐矩阵
+# Tree v2.105.2 对齐矩阵
 
 ## 路线与固定证据
 
 - 当前路线：最近完成 Tabs；Tree 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 固定基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - Adapter/类型/DOM：`packages/semi-ui/tree/index.tsx`、`treeNode.tsx`、`nodeList.tsx`、`indent.tsx`、`interface.ts`。
 - 状态机/工具/样式：`packages/semi-foundation/tree/foundation.ts`、`treeUtil.ts`、`constants.ts`、`tree.scss`、`animation.scss`、`rtl.scss`。
 - 文档与公开 API：`content/navigation/tree/index.md`、`index-en-US.md` 及 `packages/semi-ui/tree/__test__/`。
@@ -18,7 +18,7 @@
 
 ## API、默认值与 Vue 映射
 
-| Semi React v2.102.0                                                                 | 默认值                                 | Vue 契约                                                                             | 对齐门禁                                                     |
+| Semi React v2.105.2                                                                 | 默认值                                 | Vue 契约                                                                             | 对齐门禁                                                     |
 | ----------------------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | `treeData` / `treeDataSimpleJson` / `keyMaps`                                       | `[]` / `{}` / 标准字段                 | 同名 typed props；`TreeNodeData.label/icon` 接受 `VNodeChild`                        | 数据、简单 JSON、自定义字段与动态更新                        |
 | `value` / `defaultValue`                                                            | `undefined`                            | 同名 props，加 `v-model`；受控时不提交内部选择                                       | 单选/多选、primitive/object、缺失 key                        |
@@ -31,7 +31,7 @@
 | `loadData` / `loadedKeys`                                                           | `undefined`                            | 同名 props；`load` emit；受控 loadedKeys 不写回                                      | loading、重复守卫、resolve 后事件顺序、卸载清理              |
 | `draggable` 与拖拽回调                                                              | `false`                                | 同名 prop；原回调映射为 emits                                                        | start/enter/over/leave/drop/end、dropPosition、后代拒绝      |
 | `virtualize`                                                                        | `undefined`                            | `{height,width,itemSize}`；保持 `.semi-tree-virtual-list` 和 `scrollTo`              | viewport 裁剪、对齐滚动、响应数据                            |
-| `aria-label` / `preventScroll`                                                      | `undefined`                            | `ariaLabel` 与原生 attrs；公开 `focus({preventScroll})`                              | tree/treeitem/checkbox ARIA、键盘与焦点                      |
+| `aria-label` / `preventScroll`                                                      | `undefined`                            | `ariaLabel` 与原生 attrs；公开 `focus()`                                             | tree/treeitem/checkbox ARIA、键盘与焦点                      |
 
 事件顺序：单选 `select → change → update:value → update:modelValue`；多选沿用同一顺序；展开 `expand → update:expandedKeys`，展开后再触发异步加载；搜索 `search` 先于状态公开回写。受控 props 只通过父级回写改变可见状态。
 
@@ -61,7 +61,9 @@
 
 ## Deviation
 
-无。React/Vue 固定场景在同一 Chromium 中的 5 组整场截图逐字节一致；公开契约、Foundation 状态、主题、SSR 与 tarball 门禁均已通过。
+固定 `treeNode.tsx` 以展开状态决定下一步操作。Vue 沿用该方向并为展开按钮和筛选框提供简中、繁中和英文名称。树名称同步到 `role=tree`，叶节点省略展开状态，同级数量取自兄弟列表。
+
+默认行使用单一 Tab 入口。方向键按展开、筛选后的节点移动并跳过禁用项，Home/End 可跨虚拟窗口，左右键展开、折叠或切换父子层级。Enter 和空格沿用节点点击，内嵌控件独立处理按键。多选复选框保留可访问名称与状态，随树节点操作。自定义整行继续由调用方管理。
 
 ## 验收结论
 

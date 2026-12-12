@@ -51,12 +51,67 @@ describe('AIChatInput', () => {
   it('默认上传按钮一次点击只打开一次文件选择器', async () => {
     const open = vi.spyOn(HTMLInputElement.prototype, 'click');
     const wrapper = await mountInput({ uploadProps: { action: '' } });
-    await wrapper.get('button[aria-label="Upload"]').trigger('click');
+    await wrapper.get('button[aria-label="上传文件"]').trigger('click');
     expect(
       open.mock.contexts.filter(
         (input) => input instanceof HTMLInputElement && input.type === 'file',
       ),
     ).toHaveLength(1);
+  });
+
+  it('键盘移除引用时不触发引用点击，受控更新后再回焦', async () => {
+    const reference = { id: 'r-1', type: 'text', content: '产品规范' };
+    const wrapper = await mountInput({ references: [reference] });
+    const button = wrapper.get<HTMLElement>('[aria-label="移除引用 产品规范"]');
+    button.element.focus();
+    await button.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('referenceDelete')).toEqual([[reference]]);
+    expect(wrapper.emitted('referenceClick')).toBeUndefined();
+    expect(document.activeElement).toBe(button.element);
+    await wrapper.setProps({ references: [] });
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(wrapper.get('.ProseMirror').element),
+    );
+    wrapper.unmount();
+  });
+
+  it('附件删除保留禁用和异步 beforeRemove 约束', async () => {
+    const beforeRemove = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const onRemove = vi.fn();
+    const uploadProps = {
+      action: '',
+      beforeRemove,
+      onRemove,
+      defaultFileList: [
+        { uid: 'a', name: '文档.pdf', size: 120, status: 'uploading' as const, percent: 45 },
+      ],
+    };
+    const wrapper = await mountInput({ uploadProps: { ...uploadProps, disabled: true } });
+    expect(wrapper.get('button[aria-label="上传文件"]').attributes('disabled')).toBeDefined();
+    expect(wrapper.get('.semi-aiChatInput-attachment-progress').attributes('aria-label')).toBe(
+      '文件上传进度',
+    );
+    const remove = wrapper.get<HTMLElement>('[aria-label="移除 文档.pdf"]');
+    expect(remove.attributes()).toMatchObject({ tabindex: '-1', 'aria-disabled': 'true' });
+    await remove.trigger('click');
+    await remove.trigger('keydown', { key: 'Enter' });
+    expect(beforeRemove).not.toHaveBeenCalled();
+    await wrapper.setProps({ uploadProps });
+    expect(remove.attributes('tabindex')).toBe('0');
+    remove.element.focus();
+    await remove.trigger('keydown', { key: 'Enter' });
+    await flushPromises();
+    expect(onRemove).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(remove.element);
+    await remove.trigger('keydown', { key: ' ' });
+    await remove.trigger('keyup', { key: ' ' });
+    await flushPromises();
+    expect(onRemove).toHaveBeenCalledOnce();
+    expect(wrapper.find('.semi-aiChatInput-attachment').exists()).toBe(false);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(wrapper.get('.ProseMirror').element),
+    );
+    wrapper.unmount();
   });
 
   it('custom configure slots contribute setup values with provider isolation', async () => {

@@ -48,7 +48,7 @@ import '@aifuxi/semi-theme-default/breadcrumb.css';
 
 ## 折叠与 Popover
 
-路径数量超过 `maxItemCount` 时默认折叠中间项。`moreType="default"` 点击或按 Enter 展开，`moreType="popover"` 悬浮展示隐藏项。
+路径数量超过 `maxItemCount` 时默认折叠中间项。点击省略按钮或按 Enter、空格可展开。`moreType="popover"` 还支持悬浮预览隐藏项。
 
 ```vue
 <Breadcrumb :max-item-count="4" more-type="popover">
@@ -89,9 +89,9 @@ import '@aifuxi/semi-theme-default/breadcrumb.css';
 
 ## 可访问性与 SSR
 
-- 根节点是 `nav`，缺省 `aria-label="Breadcrumb"`；建议按业务提供更具体标签。
+- 根节点是 `nav`，默认读屏名称随语言切换，简体中文为「面包屑导航」。可用 `aria-label` 指定更具体的名称。
 - 当前项 wrapper 设置 `aria-current="page"`。
-- 折叠按钮具有 `role="button"`、`tabindex="0"`，并响应 Enter。
+- 用 Tab 聚焦省略按钮，按 Enter 或空格展开后，焦点移到第一项新显示的路径。
 - SSR 输出静态列表或折叠 DOM，不创建 Portal；根入口和 `breadcrumb` 子路径均可安全导入。
 
 ## React → Vue 迁移

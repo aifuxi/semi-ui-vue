@@ -29,6 +29,7 @@ import {
 
 import { useFocusWithin } from '../_utils/use-focus-within';
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
+import { localeContextKey } from '../locale/locale-context';
 import { useActionLabels } from '../locale/use-action-labels';
 import { Spin } from '../spin';
 import Tooltip from '../tooltip/Tooltip.vue';
@@ -55,6 +56,7 @@ const attrs = useAttrs();
 const slots = useSlots();
 const instance = getCurrentInstance();
 const injectedConfig = inject(configContextKey, undefined);
+const injectedLocale = inject(localeContextKey, undefined);
 const triggerElement = useTemplateRef<HTMLDivElement>('triggerElement');
 const listElement = useTemplateRef<HTMLDivElement>('listElement');
 const multipleContentElement = useTemplateRef<HTMLDivElement>('multipleContentElement');
@@ -79,6 +81,11 @@ const config = computed<ConfigContextValue>(
 const selectLocale = computed(
   () => (config.value.locale?.Select ?? {}) as { createText?: string; emptyContent?: VNodeChild },
 );
+const createLabel = computed(() => {
+  const locale = config.value.locale ?? injectedLocale?.value;
+  const select = locale?.Select as { createText?: string } | undefined;
+  return select?.createText ?? (locale?.code?.startsWith('en') ? 'Create' : '创建');
+});
 
 function resolveProp<Key extends keyof SelectProps>(
   key: Key,
@@ -494,6 +501,15 @@ function selectOption(option: SelectOptionRuntime, index: number, event: MouseEv
 function optionContent(option: SelectOptionRuntime): VNodeChild {
   return option.label ?? option.children ?? option.value;
 }
+function tagLabel(option: SelectOptionRuntime): string {
+  const label = optionContent(option);
+  const name =
+    typeof label === 'string' || typeof label === 'number' ? label : (option.value ?? '');
+  return actionLabels.value.tagLabel(
+    String(name),
+    !option.disabled && !runtimeProps.value.disabled,
+  );
+}
 function maxHeightVirtualStyle(entryIndex: number): CSSProperties | undefined {
   if (!runtimeProps.value.virtualize) return undefined;
   const itemSize = runtimeProps.value.virtualize.itemSize ?? 32;
@@ -652,7 +668,7 @@ defineExpose<SelectExposed>({
               <div
                 v-if="entry.option._inputCreateOnly && $slots.createItem"
                 role="button"
-                aria-label="Use the input box to create an optional item"
+                :aria-label="`${createLabel} ${entry.option.value ?? state.inputValue}`"
                 @click="selectOption(entry.option, entry.index, $event)"
                 @mouseenter="foundation.handleOptionMouseEnter(entry.index)"
               >
@@ -839,7 +855,7 @@ defineExpose<SelectExposed>({
                     'semi-tag semi-tag-square semi-tag-large semi-tag-light semi-tag-white-light semi-tag-closable',
                     option.disabled || runtimeProps.disabled ? 'semi-tag-disabled' : undefined,
                   ]"
-                  :aria-label="`Closable Tag: ${String(option.label ?? option.value ?? '')}`"
+                  :aria-label="tagLabel(option)"
                   :aria-disabled="option.disabled || runtimeProps.disabled"
                   role="button"
                   tabindex="-1"
@@ -854,7 +870,7 @@ defineExpose<SelectExposed>({
                     class="semi-tag-close"
                     @click.stop.prevent="foundation.removeTag(option)"
                   >
-                    <IconClose size="small" />
+                    <IconClose aria-hidden="true" size="small" />
                   </div>
                 </div>
               </component>

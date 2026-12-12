@@ -86,6 +86,8 @@ test('Sidebar 代码分组标题在 Tab 聚焦时显示轮廓', async ({ page })
   await expect(header).toBeFocused();
   await expect(header).toHaveCSS('outline-style', 'solid');
   await expect(header).toHaveCSS('outline-width', '2px');
+  await page.keyboard.press('Tab');
+  await expect(sidebar.getByRole('button', { name: '展开详情', exact: true })).toBeFocused();
 });
 
 for (const viewportName of ['desktop'] as const) {

@@ -48,7 +48,7 @@ The compound form is also available: `<Breadcrumb.Item>Content</Breadcrumb.Item>
 
 ## Collapse and Popover
 
-Intermediate paths collapse when their count exceeds `maxItemCount`. With `moreType="default"`, click or press Enter to expand. With `moreType="popover"`, hover to inspect the hidden items.
+Intermediate paths collapse when their count exceeds `maxItemCount`. Click the ellipsis or press Enter or Space to expand. With `moreType="popover"`, hover to preview the hidden items.
 
 ```vue
 <Breadcrumb :max-item-count="4" more-type="popover">
@@ -89,9 +89,9 @@ Event: `click(item, event)`, emitted before the parent Breadcrumb `click` event.
 
 ## Accessibility and SSR
 
-- The root is a `nav` with the default `aria-label="Breadcrumb"`; provide a business-specific label when possible.
+- The root `nav` uses a localized accessible name, “Breadcrumb” in English. Use `aria-label` to supply a more specific name.
 - The current item wrapper receives `aria-current="page"`.
-- The collapse control has `role="button"`, `tabindex="0"`, and responds to Enter.
+- Tab to the ellipsis button and press Enter or Space to expand. Focus moves to the first newly visible item.
 - SSR produces a static list or collapsed DOM without creating a Portal. Both root and `breadcrumb` subpath imports are SSR safe.
 
 ## React to Vue migration

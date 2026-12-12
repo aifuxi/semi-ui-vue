@@ -76,10 +76,36 @@ describe('TagInput', () => {
     });
     expect(wrapper.get('#platform-label').text()).toBe('平台');
     expect(wrapper.get('.semi-tag-content').text()).toBe('Semi');
+    expect(wrapper.get('.semi-tag').attributes()).toMatchObject({
+      'aria-label': '标签：Semi',
+      'aria-disabled': 'true',
+      tabindex: '-1',
+    });
     expect(wrapper.get('input').attributes()).toMatchObject({
-      'aria-label': 'input value',
+      'aria-label': '标签编辑器',
       disabled: '',
     });
+  });
+
+  it.each([true, false])('键盘移除标签后焦点回到输入，Tooltip=%s', async (showContentTooltip) => {
+    const wrapper = mount(TagInput, {
+      attachTo: document.body,
+      props: { defaultValue: ['Semi', 'Vue'], showContentTooltip },
+    });
+    const input = wrapper.get('input');
+    expect(input.attributes('aria-label')).toBe('输入标签');
+    for (const [value, key] of [
+      ['Semi', 'Enter'],
+      ['Vue', ' '],
+    ] as const) {
+      const tag = wrapper.get<HTMLElement>(`[aria-label="可关闭标签：${value}"]`);
+      tag.element.focus();
+      await tag.trigger('keydown', { key });
+      await nextTick();
+      expect(document.activeElement).toBe(input.element);
+    }
+    expect(wrapper.emitted('remove')?.map(([value]) => value)).toEqual(['Semi', 'Vue']);
+    wrapper.unmount();
   });
 
   it('Enter 批量添加并过滤空白，Backspace/删除按钮保持事件顺序', async () => {

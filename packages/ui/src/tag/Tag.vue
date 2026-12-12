@@ -13,6 +13,7 @@ import {
 
 import { useRenderComputed } from '../_utils';
 import { Avatar } from '../avatar';
+import { useActionLabels } from '../locale/use-action-labels';
 import TagNodeRenderer from './TagNodeRenderer';
 import type { TagEmits, TagProps, TagSlots } from './types';
 
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<TagProps>(), {
 const emit = defineEmits<TagEmits>();
 defineSlots<TagSlots>();
 const attrs = useAttrs();
+const actionLabels = useActionLabels();
 const slots = useSlots();
 const instance = getCurrentInstance();
 /** visible 是否显式传入决定受控模式，事件监听存在性也会影响键盘语义。 */
@@ -96,8 +98,10 @@ const contentClasses = useRenderComputed(() => [
   `semi-tag-content-${stringContent.value === undefined ? 'center' : 'ellipsis'}`,
 ]);
 const ariaLabel = useRenderComputed(() => {
-  if (!attrs['aria-label'] && stringContent.value === undefined) return '';
-  return `${props.closable ? 'Closable ' : ''}Tag: ${stringContent.value ?? String(content.value ?? '')}`;
+  if (typeof attrs['aria-label'] === 'string') return attrs['aria-label'];
+  return stringContent.value === undefined
+    ? ''
+    : actionLabels.value.tagLabel(stringContent.value, props.closable);
 });
 const passthroughAttrs = computed(() =>
   Object.fromEntries(
@@ -160,7 +164,7 @@ function handleKeydown(event: KeyboardEvent): void {
       <TagNodeRenderer :content="suffixIcon" />
     </div>
     <div v-if="props.closable" class="semi-tag-close" @click="close">
-      <IconClose size="small" />
+      <IconClose aria-hidden="true" size="small" />
     </div>
   </div>
 </template>

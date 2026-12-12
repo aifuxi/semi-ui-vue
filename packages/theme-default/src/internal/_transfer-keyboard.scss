@@ -1,0 +1,16 @@
+// 保留默认悬停外观，同时让可用的移除按钮进入 Tab 顺序。
+.semi-transfer-right-item .semi-transfer-item-close-icon[tabindex='0'] {
+  visibility: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.semi-transfer-right-item:hover .semi-transfer-item-close-icon[tabindex='0'],
+.semi-transfer-right-item .semi-transfer-item-close-icon:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.semi-transfer-right-item .semi-transfer-item-close-icon:focus-visible {
+  outline: 2px solid var(--semi-color-focus-border);
+}

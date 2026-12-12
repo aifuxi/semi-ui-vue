@@ -8,6 +8,7 @@ import {
 } from '../../../packages/test-infra/src';
 import {
   captureComputedStyle,
+  createVueScenarioUrl,
   expectComparableTarget,
   expectScreenshotPixelsToMatch,
   openParityPages,
@@ -50,6 +51,24 @@ test('Breadcrumb 参考场景来自本地 v2.105.2 并保留图标、链接、�
     scenario.locator('[data-parity-target="breadcrumb-loose"] [aria-current="page"]'),
   ).toContainText('当前页面');
   expect(runtimeErrors).toEqual([]);
+});
+
+test('Breadcrumb 省略按钮使用中文名称，空格展开后保留键盘位置', async ({ page }) => {
+  await page.goto(
+    createVueScenarioUrl({
+      scenarioId: 'breadcrumb',
+      theme: 'light',
+      direction: 'ltr',
+      locale: 'zh-CN',
+    }),
+  );
+  const root = page.locator('[data-parity-target="breadcrumb-collapsed"]');
+  await expect(root).toHaveAccessibleName('面包屑导航');
+  await page.getByRole('link', { name: '组件' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(root.getByRole('button', { name: '展开面包屑路径', exact: true })).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(root.locator('.semi-breadcrumb-item').filter({ hasText: '设计系统' })).toBeFocused();
 });
 
 test('Breadcrumb React/Vue 事件、Enter 展开、Popover、样式与几何一致', async ({ context }) => {

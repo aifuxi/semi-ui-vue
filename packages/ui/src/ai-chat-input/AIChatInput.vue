@@ -30,6 +30,7 @@ import {
   h,
   inject,
   markRaw,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   shallowReactive,
@@ -41,17 +42,20 @@ import {
   watch,
   type Component,
   type CSSProperties,
+  type ObjectDirective,
   type VNodeChild,
 } from 'vue';
 import type { Content as TiptapContent, Editor } from '@tiptap/core';
 
 import { configContextKey, semiGlobal, type ConfigContextValue } from '../config-provider';
+import { useActionLabels } from '../locale/use-action-labels';
 import Popover from '../popover/Popover.vue';
 import Progress from '../progress/Progress.vue';
 import Tooltip from '../tooltip/Tooltip.vue';
 import Upload from '../upload/Upload.vue';
 import type { UploadChangePayload, UploadExposed, UploadProps } from '../upload';
 import { useRenderComputed } from '../_utils';
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
 import AIChatInputConfigure from './AIChatInputConfigure.vue';
 import AIChatInputConfigureButton from './AIChatInputConfigureButton.vue';
 import AIChatInputEditor from './AIChatInputEditor.vue';
@@ -124,6 +128,7 @@ const editorRef = useTemplateRef<EditorExposed>('editor');
 const uploadRef = useTemplateRef<UploadExposed>('upload');
 const configureRef = useTemplateRef<ConfigureExposed>('configure');
 const editor = shallowRef<Editor>();
+const actionLabels = useActionLabels();
 const transformedContent = shallowRef<AIChatInputContent[]>([]);
 const popupId = `semi-aiChatInput-${useId()}`;
 const cache = new Map<unknown, unknown>();
@@ -364,6 +369,27 @@ function deleteUploadFile(attachment: Attachment): void {
   foundation.handleUploadFileDelete(attachment);
 }
 
+// beforeRemove 可能异步拒绝，受控引用也可能暂不移除，只在焦点所在按钮卸载后回焦。
+const vRestoreEditorFocus: ObjectDirective<HTMLElement> = {
+  beforeUnmount(button) {
+    if (!button.matches(':focus')) return;
+    void nextTick(() => {
+      if (
+        rootRef.value?.isConnected &&
+        button.ownerDocument.activeElement === button.ownerDocument.body
+      ) {
+        focusEditor();
+      }
+    });
+  },
+};
+
+function removeReferenceLabel(reference: Reference): string {
+  const label = reference.type === 'text' ? reference.content : reference.name;
+  const action = actionLabels.value.removeReference;
+  return typeof label === 'string' && label ? `${action} ${label}` : action;
+}
+
 function setContent(content: TiptapContent): void {
   editorRef.value?.setContent(content);
 }
@@ -450,10 +476,10 @@ const defaultUploadNode = computed<VNodeChild>(() =>
     {
       class: 'semi-aiChatInput-footer-action-button semi-aiChatInput-footer-action-upload',
       type: 'button',
-      'aria-label': 'Upload',
+      'aria-label': actionLabels.value.uploadFile,
       disabled: Boolean(props.uploadProps?.disabled),
     },
-    [h(IconPaperclip)],
+    [h(IconPaperclip, { 'aria-hidden': 'true' })],
   ),
 );
 const uploadRenderProps = computed<RenderUploadButtonProps>(() => ({
@@ -488,7 +514,7 @@ const uploadMenuNode = computed<VNodeChild>(() => {
     { default: () => customUploadNode.value || defaultUploadNode.value },
   );
   return props.uploadTipProps
-    ? h(Tooltip, props.uploadTipProps, { default: () => h('span', [node]) })
+    ? h(Tooltip, props.uploadTipProps, { default: () => h('span', { tabindex: -1 }, [node]) })
     : node;
 });
 const canSend = computed(() => {
@@ -731,10 +757,14 @@ onBeforeUnmount(() => {
               </span>
             </span>
             <IconCrossStroked
+              v-restore-editor-focus
               size="small"
               class="semi-aiChatInput-reference-delete"
               role="button"
-              aria-label="Delete reference"
+              tabindex="0"
+              :aria-label="removeReferenceLabel(reference)"
+              @keydown="activateButtonOnKey"
+              @keyup="activateButtonOnKey"
               @click="deleteReference(reference, $event)"
             />
           </div>
@@ -785,14 +815,19 @@ onBeforeUnmount(() => {
             class="semi-aiChatInput-attachment-progress"
             :percent="attachment.percent"
             :show-info="false"
-            aria-label="upload progress"
+            :aria-label="actionLabels.uploadProgress"
           />
           <IconClose
+            v-restore-editor-focus
             class="semi-aiChatInput-attachment-delete"
             size="small"
             role="button"
-            aria-label="Delete upload"
-            @click="deleteUploadFile(attachment)"
+            :tabindex="props.uploadProps?.disabled ? -1 : 0"
+            :aria-disabled="Boolean(props.uploadProps?.disabled)"
+            :aria-label="actionLabels.removeItem(attachment.name)"
+            @keydown="activateButtonOnKey"
+            @keyup="activateButtonOnKey"
+            @click.stop="deleteUploadFile(attachment)"
           />
         </div>
       </AIChatInputScroller>
@@ -834,7 +869,7 @@ onBeforeUnmount(() => {
         <div v-else class="semi-aiChatInput-footer-action">
           <template v-if="runtimeShowUploadButton">
             <Tooltip v-if="props.uploadTipProps" v-bind="props.uploadTipProps">
-              <span>
+              <span tabindex="-1">
                 <Upload ref="upload" v-bind="uploadBindings" @change="handleUploadChange">
                   <AIChatInputNodeRenderer :content="customUploadNode || defaultUploadNode" />
                 </Upload>

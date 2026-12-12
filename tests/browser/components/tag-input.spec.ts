@@ -76,12 +76,19 @@ test('TagInput React/Vue 添加、删除、焦点、Popover、样式与几何一
 
   const reactLastTag = reactBasic.locator('.semi-tag').last();
   const vueLastTag = vueBasic.locator('.semi-tag').last();
+  await expect(vueLastTag).toHaveAccessibleName('可关闭标签：新增');
   await Promise.all([reactLastTag.focus(), vueLastTag.focus()]);
   await Promise.all([reactLastTag.press('Delete'), vueLastTag.press('Delete')]);
   await Promise.all([
     expect(reactBasic.locator('.semi-tag')).toHaveCount(3),
     expect(vueBasic.locator('.semi-tag')).toHaveCount(3),
   ]);
+  await expect(vueInput).toBeFocused();
+  await vueInput.press('Shift+Tab');
+  await expect(vueBasic.getByRole('button', { name: '可关闭标签：西瓜视频' })).toBeFocused();
+  await pair.vue.page.keyboard.press('Space');
+  await expect(vueBasic.locator('.semi-tag')).toHaveCount(2);
+  await expect(vueInput).toBeFocused();
 
   const reactRest = pair.react.page.locator(
     '[data-parity-target="tag-input-collapsed"] .semi-tagInput-wrapper-n',

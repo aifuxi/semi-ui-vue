@@ -13,6 +13,7 @@ import {
   h,
   inject,
   markRaw,
+  nextTick,
   onBeforeUnmount,
   shallowReactive,
   shallowRef,
@@ -24,10 +25,13 @@ import {
   type VNodeChild,
 } from 'vue';
 
+import { activateButtonOnKey } from '../_utils/activate-button-on-key';
 import Button from '../button/Button.vue';
 import Checkbox from '../checkbox/Checkbox.vue';
-import { configContextKey, type ConfigContextValue } from '../config-provider';
+import { configContextKey } from '../config-provider';
 import Input from '../input/Input.vue';
+import { localeContextKey } from '../locale/locale-context';
+import { useActionLabels } from '../locale/use-action-labels';
 import Pagination from '../pagination/Pagination.vue';
 import Spin from '../spin/Spin.vue';
 import Tree from '../tree/Tree.vue';
@@ -93,12 +97,9 @@ const attrs = useAttrs();
 const slots = useSlots();
 const instance = getCurrentInstance();
 const treeRef = useTemplateRef<TreeExposed>('treeRef');
+const actionLabels = useActionLabels();
 const injectedConfig = inject(configContextKey, undefined);
-const config = computed<ConfigContextValue>(() =>
-  injectedConfig
-    ? injectedConfig.value
-    : ({ direction: 'ltr', locale: { code: 'zh-CN' } } as ConfigContextValue),
-);
+const injectedLocale = inject(localeContextKey, undefined);
 
 function hasRawProp(name: string): boolean {
   const raw = instance?.vnode.props;
@@ -117,9 +118,9 @@ const incomingValue = computed(() =>
   modelControlled.value ? props.modelValue : valueControlled.value ? props.value : undefined,
 );
 const locale = computed<TransferLocale>(() => {
-  const fallback =
-    config.value.locale.code === 'en-US' ? DEFAULT_EN_US_LOCALE : DEFAULT_ZH_CN_LOCALE;
-  return { ...fallback, ...(config.value.locale.Transfer as Partial<TransferLocale> | undefined) };
+  const provided = injectedConfig?.value.locale ?? injectedLocale?.value;
+  const fallback = provided?.code?.startsWith('en') ? DEFAULT_EN_US_LOCALE : DEFAULT_ZH_CN_LOCALE;
+  return { ...fallback, ...(provided?.Transfer as Partial<TransferLocale> | undefined) };
 });
 
 interface TransferState {
@@ -391,6 +392,45 @@ function selectedLabel(item: TransferResolvedDataItem): VNodeChild {
   return item.label;
 }
 
+function removeItem(item: TransferResolvedDataItem, event: MouseEvent): void {
+  const button = event.currentTarget as HTMLElement;
+  const root = button.matches(':focus') ? button.closest('.semi-transfer') : null;
+  foundation.handleSelectOrRemove(item);
+  if (!root) return;
+
+  // 受控模式可能保留原按钮，调用方也可能已主动移动焦点。
+  void nextTick(() => {
+    if (button.isConnected || button.ownerDocument.activeElement !== button.ownerDocument.body)
+      return;
+    const next =
+      root.querySelector<HTMLElement>('.semi-transfer-item-close-icon[tabindex="0"]') ??
+      root.querySelector<HTMLElement>(
+        '.semi-transfer-left :is(input:enabled:not([tabindex="-1"]), [tabindex="0"])',
+      );
+    next?.focus();
+  });
+}
+
+function removeButtonAttrs(item: TransferResolvedDataItem) {
+  const disabled = Boolean(props.disabled || item.disabled);
+  const label = selectedLabel(item);
+  const name =
+    typeof label === 'string' || typeof label === 'number' ? label : (item.value ?? item.key);
+  return {
+    role: 'button',
+    tabindex: disabled ? -1 : 0,
+    'aria-disabled': disabled,
+    'aria-label': actionLabels.value.removeItem(String(name)),
+    class: [
+      'semi-transfer-item-close-icon',
+      item.disabled && 'semi-transfer-item-close-icon-disabled',
+    ],
+    onKeydown: activateButtonOnKey,
+    onKeyup: activateButtonOnKey,
+    onClick: (event: MouseEvent) => removeItem(item, event),
+  };
+}
+
 function sourceItemRender(item: TransferResolvedDataItem): VNodeChild {
   return props.renderSourceItem?.(sourceItemProps(item));
 }
@@ -521,10 +561,11 @@ defineExpose<TransferExposed>({ search });
       <div
         v-if="props.filter !== false"
         role="search"
-        aria-label="Transfer filter"
+        :aria-label="actionLabels.transferFilter"
         class="semi-transfer-filter"
       >
         <Input
+          :aria-label="actionLabels.transferFilter"
           v-bind="safeInputProps"
           :disabled="props.disabled"
           :placeholder="safeInputProps.placeholder ?? locale.placeholder"
@@ -532,25 +573,17 @@ defineExpose<TransferExposed>({ search });
           :value="state.inputValue"
           @change="(value) => foundation.handleInputChange(String(value ?? ''), true)"
         >
-          <template #prefix><IconSearch /></template>
+          <template #prefix><IconSearch aria-hidden="true" /></template>
         </Input>
       </div>
 
       <Spin v-if="props.loading" />
-      <div
-        v-else-if="noMatch"
-        aria-label="empty"
-        class="semi-transfer-empty semi-transfer-left-empty"
-      >
+      <div v-else-if="noMatch" class="semi-transfer-empty semi-transfer-left-empty">
         <slot name="emptySearch">
           <TransferNodeRenderer :content="props.emptyContent.search ?? locale.emptySearch" />
         </slot>
       </div>
-      <div
-        v-else-if="state.data.length === 0"
-        aria-label="empty"
-        class="semi-transfer-empty semi-transfer-left-empty"
-      >
+      <div v-else-if="state.data.length === 0" class="semi-transfer-empty semi-transfer-left-empty">
         <slot name="emptyLeft">
           <TransferNodeRenderer :content="props.emptyContent.left ?? locale.emptyLeft" />
         </slot>
@@ -579,6 +612,7 @@ defineExpose<TransferExposed>({ search });
         <Tree
           v-if="props.type === 'treeList'"
           ref="treeRef"
+          :aria-label="actionLabels.optionList"
           :disabled="props.disabled"
           :tree-data="props.dataSource as NonNullable<TreeProps['treeData']>"
           multiple
@@ -594,7 +628,7 @@ defineExpose<TransferExposed>({ search });
           @change="handleTreeChange"
         />
         <template v-else>
-          <div class="semi-transfer-left-list" role="list" aria-label="Option list">
+          <div class="semi-transfer-left-list" role="list" :aria-label="actionLabels.optionList">
             <template v-for="(item, index) in paginatedData" :key="item.key">
               <div
                 v-if="
@@ -659,11 +693,7 @@ defineExpose<TransferExposed>({ search });
         </div>
       </slot>
 
-      <div
-        v-if="selectedData.length === 0"
-        aria-label="empty"
-        class="semi-transfer-empty semi-transfer-right-empty"
-      >
+      <div v-if="selectedData.length === 0" class="semi-transfer-empty semi-transfer-right-empty">
         <slot name="emptyRight">
           <TransferNodeRenderer :content="props.emptyContent.right ?? locale.emptyRight" />
         </slot>
@@ -672,7 +702,7 @@ defineExpose<TransferExposed>({ search });
         v-else-if="props.virtualize && !props.draggable"
         class="semi-transfer-right-list semi-transfer-right-virtual-list"
         role="list"
-        aria-label="Selected list"
+        :aria-label="actionLabels.selectedList"
         :style="virtualListStyle"
         @scroll="handleVirtualScroll"
       >
@@ -699,20 +729,18 @@ defineExpose<TransferExposed>({ search });
                 <div class="semi-transfer-right-item-text">
                   <TransferNodeRenderer :content="selectedLabel(entry.item)" />
                 </div>
-                <IconClose
-                  :aria-disabled="entry.item.disabled"
-                  :class="[
-                    'semi-transfer-item-close-icon',
-                    entry.item.disabled && 'semi-transfer-item-close-icon-disabled',
-                  ]"
-                  @click="foundation.handleSelectOrRemove(entry.item)"
-                />
+                <IconClose v-bind="removeButtonAttrs(entry.item)" />
               </div>
             </slot>
           </div>
         </div>
       </div>
-      <div v-else class="semi-transfer-right-list" role="list" aria-label="Selected list">
+      <div
+        v-else
+        class="semi-transfer-right-list"
+        role="list"
+        :aria-label="actionLabels.selectedList"
+      >
         <TransferNodeRenderer
           v-for="(item, index) in selectedData"
           :key="item.key"
@@ -741,14 +769,7 @@ defineExpose<TransferExposed>({ search });
               <div class="semi-transfer-right-item-text">
                 <TransferNodeRenderer :content="selectedLabel(item)" />
               </div>
-              <IconClose
-                :aria-disabled="item.disabled"
-                :class="[
-                  'semi-transfer-item-close-icon',
-                  item.disabled && 'semi-transfer-item-close-icon-disabled',
-                ]"
-                @click="foundation.handleSelectOrRemove(item)"
-              />
+              <IconClose v-bind="removeButtonAttrs(item)" />
             </div>
           </slot>
         </TransferNodeRenderer>

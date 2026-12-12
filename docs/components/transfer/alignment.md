@@ -57,16 +57,16 @@
 - 根：`.semi-transfer`，禁用加 `.semi-transfer-disabled`，双自定义面板加 `.semi-transfer-custom-panel`。
 - 左右：`section.semi-transfer-left/right`；搜索 `.semi-transfer-filter[role=search]`；header、list、empty、group-title 与固定源码同名。
 - 默认候选项复用 `.semi-checkbox.semi-transfer-item[role=listitem]`；右侧 item 保留 `semi-transfer-item semi-transfer-right-item`、文本、关闭图标和可选拖拽 handle。
-- 左侧列表 `role=list aria-label="Option list"`；右侧普通/虚拟列表 `role=list aria-label="Selected list"`。
+- 左右列表保留 `role=list`，简体中文名称分别为「可选列表」和「已选列表」。树模式沿用 Tree 的键盘操作，`treeProps.ariaLabel` 可覆盖默认名称。
 - 固定主题高度 400px、最小宽 402px、两侧各 50%、item 最小高 36px；hover/active、disabled、dark token 与 RTL 直接编译固定 SCSS。
 - item 背景 transition duration 为 token 的 none；拖拽不引入额外视觉动效。
 
 ## 键盘、焦点、ARIA、Portal、国际化、RTL 与 SSR
 
-- 搜索框沿用 Input 键盘/焦点/clear 契约，容器固定 `role=search aria-label="Transfer filter"`。
-- 候选项沿用 Checkbox 的 Space、focus-visible 和 disabled 契约；全选/清空沿用 Button 键盘语义；关闭图标保持上游非 Button SVG 行为，不额外虚构 Escape 或焦点管理。
+- 搜索框沿用 Input 的键盘操作，搜索区域与输入默认读作「筛选选项」，`inputProps.ariaLabel` 可单独指定输入名称。
+- 候选项沿用 Checkbox 的空格选择与禁用行为，全选和清空沿用 Button。普通列表与虚拟列表的移除按钮支持 Tab、Enter 和空格，禁用项跳过。按钮名称包含选项文字，键盘聚焦时显示图标与焦点轮廓。移除后优先聚焦列表内可用的移除按钮，列表无可用按钮时返回左侧控件。
 - 组件不创建 Portal/Teleport，不注册 window scroll/resize；因此 Vue Adapter 的 Portal/capture-scroll 门禁不适用。
-- locale 优先级：ConfigProvider `locale.Transfer` > locale code 对应 zh-CN/en-US 默认值；所有 57 locale 的完整性由既有 ConfigProvider/inventory 门禁承担，本切片验证 zh-CN/en-US 可渲染与切换。
+- 组件文案优先使用 ConfigProvider 或 LocaleProvider 提供的 `locale.Transfer`。筛选、列表与移除按钮名称支持简体中文、繁体中文和英文。
 - RTL 从 ConfigProvider direction 注入 `.semi-rtl` 包裹语义，并验证左右边框、padding 与 header 按钮 margin 翻转。
 - 根入口与 `@aifuxi/semi-ui-vue/transfer` 子路径 import SSR-safe；SSR 可输出 list/group/tree/loading/disabled/locale/RTL 静态 DOM，不访问 browser global。虚拟列表服务端从首行开始渲染可见窗口。
 

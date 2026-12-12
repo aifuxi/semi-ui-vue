@@ -66,6 +66,7 @@ Select 是 Tooltip PoC 后的第二道复杂度门槛，用来验证搜索、多
 
 ## 易错点门禁
 
+- 多选标签的读屏名称按语言和禁用状态区分普通标签与可关闭标签。保留组合框的单一键盘入口，输入为空时 Backspace 跳过禁用项。自定义创建项的名称包含本地化创建动作和当前输入值。
 - 默认 `true`：`defaultActiveFirstOption`、`dropdownMatchSelectWidth`、`showArrow`、`autoAdjustOverflow`、`autoClearSearchValue`、`motion`、`stopPropagation` 均区分缺省与显式 false/true；至少对 `showArrow` 验证全局覆盖优先级。
 - 子 VNode Boolean：真实 SFC 裸 `disabled`、`:disabled="false"` 与 render function true/false 同时测试最终 ARIA 和点击落点。
 - Portal：自定义容器预先存在，首次可见时直接挂入该容器；不引入轮询或 Observer。

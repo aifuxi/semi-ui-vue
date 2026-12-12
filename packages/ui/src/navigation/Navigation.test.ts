@@ -185,12 +185,22 @@ describe('Navigation', () => {
 
   it('消费独立 LocaleProvider 的响应语言，ConfigProvider 保持优先', async () => {
     const wrapper = mount(LocaleProvider, {
+      attachTo: document.body,
       props: { locale: enUS },
       slots: { default: () => h(Nav, { footer: { collapseButton: true }, items }) },
     });
     expect(wrapper.get('.semi-navigation-collapse-btn').text()).toBe('Collapse Sidebar');
     await wrapper.setProps({ locale: zhCN });
     expect(wrapper.get('.semi-navigation-collapse-btn').text()).toBe('收起侧边栏');
+    const button = () => wrapper.get<HTMLButtonElement>('.semi-navigation-collapse-btn button');
+    expect(button().get('.semi-icon-sidebar').attributes('aria-hidden')).toBe('true');
+    button().element.focus();
+    await button().trigger('click');
+    await nextTick();
+    expect(document.activeElement).toBe(button().element);
+    expect(button().attributes('aria-label')).toBe('展开侧边栏');
+    await wrapper.setProps({ locale: enUS });
+    expect(button().attributes('aria-label')).toBe('Expand Sidebar');
     wrapper.unmount();
     const nested = mount(LocaleProvider, {
       props: { locale: enUS },
@@ -203,6 +213,21 @@ describe('Navigation', () => {
     });
     expect(nested.get('.semi-navigation-collapse-btn').text()).toBe('收起侧边栏');
     nested.unmount();
+  });
+
+  it('收起态按钮沿用自定义展开文字，VNode 提示回退到本地化动作', async () => {
+    const wrapper = mount(Nav, {
+      props: {
+        items,
+        defaultIsCollapsed: true,
+        footer: { collapseButton: true, collapseText: () => '显示菜单' },
+      },
+    });
+    const button = () => wrapper.get('.semi-navigation-collapse-btn button');
+    expect(button().attributes('aria-label')).toBe('显示菜单');
+    await wrapper.setProps({ footer: { collapseButton: true, collapseText: () => h('i') } });
+    expect(button().attributes('aria-label')).toBe('展开侧边栏');
+    wrapper.unmount();
   });
 
   it('Header 缺省 text 不产生文本容器，显式 false 保留上游非空判断', async () => {

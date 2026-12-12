@@ -51,6 +51,9 @@ test('Tag React/Vue computed style、几何、关闭与公开 DOM 一致', async
   for (const target of assertScenarioComparable('tag').targets) {
     await test.step(target.id, () => expectComparableTarget(pair, 'tag', target.id));
   }
+  await expect(
+    pair.vue.page.locator('[data-parity-target="tag-basic"] .semi-tag-closable'),
+  ).toHaveAccessibleName('可关闭标签：Closable');
   for (const page of [pair.react.page, pair.vue.page]) {
     const closable = page.locator('[data-parity-target="tag-basic"] .semi-tag').nth(1);
     await closable.locator('.semi-tag-close').click();

@@ -76,7 +76,7 @@ describe('TreeSelect', () => {
     const trigger = wrapper.get('.semi-tree-select');
     expect(trigger.attributes('role')).toBe('combobox');
     expect(trigger.attributes('aria-haspopup')).toBe('dialog');
-    expect(trigger.attributes('aria-label')).toBe('TreeSelect');
+    expect(trigger.attributes('aria-label')).toBe('树选择');
     expect(trigger.attributes('aria-describedby')).toBe('help');
     expect(trigger.attributes('aria-required')).toBe('true');
     expect(trigger.classes()).toEqual(
@@ -116,6 +116,42 @@ describe('TreeSelect', () => {
     await nextTick();
     expect(container.querySelector('.semi-tree-select-popover')).toBeNull();
     expect(visibleChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('方向键从触发器进入树，选择与 Escape 关闭后恢复焦点', async ({ onTestFinished }) => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const wrapper = mount(TreeSelect, {
+      attachTo: document.body,
+      props: { treeData, defaultExpandAll: true, motion: false, filterTreeNode: true },
+    });
+    const trigger = wrapper.get<HTMLElement>('[role="combobox"]');
+    const enterTree = async () => {
+      await trigger.trigger('keydown', { key: 'ArrowDown' });
+      // jsdom 通过 Portal 的插入定时器完成定位并解除 inert。
+      await vi.runOnlyPendingTimersAsync();
+      expect(document.activeElement?.getAttribute('data-key')).toBe('asia');
+    };
+    trigger.element.focus();
+    await enterTree();
+    expect(
+      document.querySelector('.semi-tree-search-wrapper input')?.getAttribute('aria-label'),
+    ).toBe('筛选树选项');
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await flushPromises();
+    expect(document.activeElement).toBe(trigger.element);
+    await enterTree();
+    document.activeElement?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
+    await flushPromises();
+    expect(wrapper.emitted('change')?.[0]?.[0]).toBe('asia');
+    expect(document.activeElement).toBe(trigger.element);
+    wrapper.unmount();
   });
 
   it('emits select before change/update and closes after a single selection', async () => {

@@ -68,4 +68,6 @@ Events: `change`, `select`, `search`, `load`, `listScroll`, `exceed`, `clear`, `
 
 ## Accessibility, theme, and SSR
 
-The trigger uses `role=combobox`, the popup uses `role=listbox`, and columns/options preserve the upstream menu/menuitem and ARIA relationships. Light/dark, mobile, RTL, and zh-CN/en-US scenarios are covered by fixed-Chromium comparisons. Root and `@aifuxi/semi-ui-vue/cascader` imports are SSR-safe.
+The `combobox` trigger has a localized accessible name. Use `aria-label` to override it. Tab to the trigger, then press Down to enter the options. Use Up, Down, Home, and End within a column. Right enters a child column and Left returns to its parent. These directions reverse in RTL. Press Enter or Space to select a single option, or Space to toggle a checkbox in multiple mode. Escape closes the popup and returns focus to the trigger. Up and Down also move focus from the search input into the built-in results.
+
+The popup uses `role=listbox`, with `menu` columns and `menuitem` options. Root and `@aifuxi/semi-ui-vue/cascader` imports are SSR-safe.

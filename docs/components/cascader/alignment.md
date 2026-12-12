@@ -1,9 +1,9 @@
-# Cascader v2.102.0 对齐矩阵
+# Cascader v2.105.2 对齐矩阵
 
 ## 路线与固定证据
 
 - 当前路线：Navigation 已完成后，既定路线与 `README.md` 都指向依赖已就绪的 Cascader；它依赖的 Input、Popover、Tag、TagInput、Spin、Checkbox、Locale 与 Tree 工具链均已进入 `ready`。
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 唯一基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - React Adapter：`packages/semi-ui/cascader/{index,item,virtualRow}.tsx`。
 - Foundation：`packages/semi-foundation/cascader/{foundation,util,constants}.ts`，多选关系计算复用固定 Tree 工具。
 - 主题：`packages/semi-foundation/cascader/{cascader,variables,animation,rtl}.scss` 与默认主题全局 Token。
@@ -19,7 +19,7 @@
 
 ## 公开 API 与 Vue 映射
 
-| React v2.102.0                                     | 默认值                                       | Vue 契约                                                                                   |
+| React v2.105.2                                     | 默认值                                       | Vue 契约                                                                                   |
 | -------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `value` / `defaultValue`                           | -                                            | 保留，并提供 `modelValue` / `update:modelValue`；单选为 value path，多选为 value path 数组 |
 | `treeData`                                         | `[]`                                         | 保留；输入对象不被修改，`keyMaps` 只在内部映射标准字段                                     |
@@ -65,16 +65,17 @@
 - 默认触发器根 `.semi-cascader[role=combobox][tabindex=0]`，保留 borderless/focus/disabled/filterable/error/warning/size/prefix/suffix 状态 class。
 - 触发器顺序保持 prefix → `.semi-cascader-selection` → suffix → clear → arrow；多选 Tag 与 +N 使用固定 `.semi-cascader-selection-*` 结构。
 - 浮层根 `.semi-cascader-popover[role=listbox]`；面板为 `.semi-cascader-option-lists`，每级为 `ul.semi-cascader-option-list[role=menu]`。
-- option 保留 `.semi-cascader-option`、active/select/disabled/flatten、label/icon/spin/highlight class 和固定 id/aria 关系。
+- option 保留 `.semi-cascader-option`、active/select/disabled/flatten、label/icon/spin/highlight class 和固定节点 id。
 - 空状态继续由 Cascader locale 的 `emptyText` 驱动；空列表宽度遵循显式非百分比 width，否则取 trigger 几何。
 - 独立 Cascader CSS 同时包含 Popover/Portal、Input、Tag/TagInput、Checkbox、Spin 与 Icon 依赖样式。
 
 ## 键盘、焦点与 ARIA
 
-- Enter 在 trigger 上等价打开/关闭规则；option Enter 等价点击；clear Enter 等价清除。
-- Escape 在 trigger 或浮层关闭；关闭后清理 outside listener、搜索显隐与焦点状态。
-- 根保留 `role=combobox`、tabindex 与 `aria-label/labelledby/describedby/errormessage/invalid/required`。
-- 浮层 `role=listbox`，列 `role=menu`，条目 `role=menuitem`，并保留 `aria-expanded/haspopup/disabled/owns`。
+- Tab 聚焦触发器，Enter 沿用触发器点击规则。上下方向键从触发器或搜索框进入首列或搜索结果，分别定位最后或第一个可用选项。列内用上下方向键、Home、End 移动并跳过禁用项，虚拟搜索列表同步滚动窗口。
+- 在 LTR 下，右方向键展开并进入子列，左方向键回到父项。RTL 下左右相反。展开只调用 Foundation 的路径更新逻辑，`changeOnSelect` 和 `clickToSelect` 不会引起误选。
+- 单选用 Enter 或空格执行选项点击，关闭后焦点回到触发器。多选直接聚焦原生复选框。Escape 关闭并返回触发器，Tab 从浮层回到触发器所在的页面顺序。自定义触发器和 `filterRender` 渲染的交互元素由使用方管理键盘行为。
+- 根保留 `role=combobox`、tabindex 与 `aria-label/labelledby/describedby/errormessage/invalid/required`。默认名称随语言切换，显式 `ariaLabel` 优先。
+- 浮层 `role=listbox`，列 `role=menu`，条目 `role=menuitem`。选项和复选框用 `aria-labelledby` 关联本项标签，只有能展开的项暴露 `aria-expanded`。
 - disabled 根、disabled option 以及 strict-disabled Tag 均不可触发状态或事件。
 
 ## Portal、动效、主题、RTL、国际化与 SSR
@@ -95,7 +96,7 @@
 
 ## Deviation
 
-- 当前无已接受视觉或行为 deviation。
+- v2.105.2 的 `cascader/item.tsx` 仅绑定选项 Enter 事件，单选项无可聚焦入口，子项还通过 `aria-owns` 反向引用父节点。Vue 端补齐键盘导航和本地化名称，移除反向引用，避免父节点名称混入候选。单测覆盖多选、禁用与虚拟滚动，Chromium 用例覆盖 LTR/RTL 跨列、搜索和真实焦点。
 - `loadedKeys` 虽出现在固定 React propTypes，但 v2.102.0 Adapter/Foundation 不把它作为受控输入；Vue 保留类型入口，不扩展行为。
 - 文档 `separator` 表中写 `/`，固定源码默认值实际为 `' / '`；以源码为准。
 

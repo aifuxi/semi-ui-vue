@@ -118,12 +118,19 @@ describe('Tag', () => {
     const plain = mount(Tag, { slots: { default: 'Plain' } });
     expect(plain.attributes('role')).toBeUndefined();
     expect(plain.attributes('tabindex')).toBeUndefined();
-    expect(plain.attributes('aria-label')).toBe('Tag: Plain');
+    expect(plain.attributes('aria-label')).toBe('标签：Plain');
+    const named = mount(Tag, {
+      attrs: { 'aria-label': '移除自定义标签' },
+      props: { closable: true },
+      slots: { default: () => h('strong', 'Named') },
+    });
+    expect(named.attributes('aria-label')).toBe('移除自定义标签');
 
     const closable = mount(Tag, { props: { closable: true }, slots: { default: 'Close' } });
     expect(closable.attributes('role')).toBe('button');
     expect(closable.attributes('tabindex')).toBe('0');
-    expect(closable.attributes('aria-label')).toBe('Closable Tag: Close');
+    expect(closable.attributes('aria-label')).toBe('可关闭标签：Close');
+    expect(closable.get('.semi-tag-close .semi-icon').attributes('aria-hidden')).toBe('true');
     await closable.trigger('keydown', { key: 'Delete' });
     expect(closable.emitted('close')).toHaveLength(1);
     expect(closable.classes()).toContain('semi-tag-invisible');

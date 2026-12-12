@@ -3,7 +3,10 @@ import { IconChevronRight, IconTick } from '@aifuxi/semi-icons-vue';
 import {
   computed,
   h,
+  nextTick,
   shallowRef,
+  useId,
+  useTemplateRef,
   type CSSProperties,
   type VNode,
   type VNodeArrayChildren,
@@ -49,10 +52,12 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
   check: [item: CascaderEntity | CascaderFilterData];
   itemClick: [event: MouseEvent | KeyboardEvent, item: CascaderEntity | CascaderFilterData];
-  itemHover: [event: MouseEvent, item: CascaderEntity];
+  itemHover: [event: MouseEvent | KeyboardEvent, item: CascaderEntity];
   listScroll: [event: Event, panelIndex: number];
 }>();
 
+const panel = useTemplateRef<HTMLDivElement>('panel');
+const panelId = useId();
 const scrollTop = shallowRef(0);
 const columns = computed<CascaderEntity[][]>(() => {
   if (props.searchable) return [];
@@ -102,8 +107,66 @@ function handleClick(
   if (isDisabled(item)) return;
   emit('itemClick', event, item);
 }
-function handleKeypress(event: KeyboardEvent, item: CascaderEntity | CascaderFilterData): void {
-  if (event.key === 'Enter') handleClick(event, item);
+function focusOption(column: number, index: number, step: number): void {
+  const options = props.searchable ? props.data : columns.value[column];
+  if (!options || (props.searchable && props.filterRender)) return;
+  let item = options[index];
+  while (item && isDisabled(item)) {
+    index += step;
+    item = options[index];
+  }
+  if (!item) return;
+  const list = panel.value?.querySelectorAll(':scope > ul')[column];
+  if (!list) return;
+  if (props.searchable && props.virtualize) {
+    const { itemSize } = props.virtualize;
+    const top = index * itemSize;
+    const bottom = top + itemSize - virtualHeight.value;
+    scrollTop.value = list.scrollTop = Math.max(bottom, Math.min(top, list.scrollTop));
+  }
+  // 虚拟窗口移动后再聚焦。多选沿用原生复选框，避免增加第二个焦点。
+  void nextTick(() => {
+    const option = list.querySelector<HTMLElement>(`[data-option-index="${index}"]`);
+    (props.multiple ? option?.querySelector('input') : option)?.focus();
+  });
+}
+function focusEdge(last: boolean): void {
+  focusOption(0, last ? props.data.length - 1 : 0, last ? -1 : 1);
+}
+defineExpose({ focusEdge });
+
+function handleKeydown(
+  event: KeyboardEvent,
+  item: CascaderEntity | CascaderFilterData,
+  index: number,
+  column = 0,
+): void {
+  if (event.isComposing || isDisabled(item)) return;
+  const { key } = event;
+  if (key === 'ArrowDown' || key === 'ArrowUp') {
+    const step = key === 'ArrowDown' ? 1 : -1;
+    focusOption(column, index + step, step);
+  } else if (key === 'Home' || key === 'End') {
+    const length = props.searchable ? props.data.length : (columns.value[column]?.length ?? 0);
+    focusOption(column, key === 'Home' ? 0 : length - 1, key === 'Home' ? 1 : -1);
+  } else if (
+    !props.searchable &&
+    key === (props.direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight')
+  ) {
+    const parent = columns.value[column]?.[index];
+    if (!parent || !(parent.children?.length || (props.loadData && !parent.data.isLeaf))) return;
+    // 进入子列只展开路径，不能经由点击触发 changeOnSelect 或 clickToSelect。
+    emit('itemHover', event, parent);
+    void nextTick(() => focusOption(column + 1, 0, 1));
+  } else if (column > 0 && key === (props.direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft')) {
+    const parent = columns.value[column - 1]?.findIndex((node) => node.key === item.parentKey);
+    if (parent !== undefined && parent >= 0) focusOption(column - 1, parent, 1);
+  } else if (event.target === event.currentTarget && (key === 'Enter' || key === ' ')) {
+    handleClick(event, item);
+  } else {
+    return;
+  }
+  event.preventDefault();
 }
 function handleHover(event: MouseEvent, item: CascaderEntity): void {
   if (!item.data.disabled && props.showNext === 'hover') emit('itemHover', event, item);
@@ -204,6 +267,7 @@ function handleVirtualScroll(event: Event): void {
 
 <template>
   <div
+    ref="panel"
     :class="[
       'semi-cascader-option-lists',
       direction === 'rtl' ? 'semi-cascader-option-lists-rtl' : undefined,
@@ -219,6 +283,7 @@ function handleVirtualScroll(event: Event): void {
     </template>
     <ul
       v-else-if="searchable"
+      role="menu"
       class="semi-cascader-option-list"
       :style="
         virtualize
@@ -245,27 +310,34 @@ function handleVirtualScroll(event: Event): void {
           <li
             v-else
             role="menuitem"
+            :tabindex="multiple || isDisabled(item) ? undefined : -1"
+            :data-option-index="virtualWindow.start + index"
+            :aria-disabled="isDisabled(item)"
+            :aria-labelledby="`${panelId}-filter-${index}`"
             :class="itemClasses(item, true)"
             :style="virtualStyle(index)"
             @click="handleClick($event, item)"
-            @keypress="handleKeypress($event, item)"
+            @keydown="handleKeydown($event, item, virtualWindow.start + index)"
           >
             <span class="semi-cascader-option-label">
               <CascaderNodeRenderer v-if="!multiple" :content="icon('empty')" />
               <Checkbox
                 v-else
+                :aria-labelledby="`${panelId}-filter-${index}`"
                 class-name="semi-cascader-option-label-checkbox"
                 :checked="checkedKeys.has(item.key)"
                 :disabled="isDisabled(item)"
                 :indeterminate="halfCheckedKeys.has(item.key)"
                 @change="handleCheck($event, item)"
               />
-              <CascaderNodeRenderer :content="highlighted(item.searchText)" />
+              <span :id="`${panelId}-filter-${index}`">
+                <CascaderNodeRenderer :content="highlighted(item.searchText)" />
+              </span>
             </span>
           </li>
         </template>
       </div>
-      <template v-for="item in data as CascaderFilterData[]" v-else :key="item.key">
+      <template v-for="(item, index) in data as CascaderFilterData[]" v-else :key="item.key">
         <CascaderNodeRenderer
           v-if="filterRender"
           :content="filterRender(filterRenderProps(item))"
@@ -273,21 +345,28 @@ function handleVirtualScroll(event: Event): void {
         <li
           v-else
           role="menuitem"
+          :tabindex="multiple || isDisabled(item) ? undefined : -1"
+          :data-option-index="index"
+          :aria-disabled="isDisabled(item)"
+          :aria-labelledby="`${panelId}-filter-${index}`"
           :class="itemClasses(item, true)"
           @click="handleClick($event, item)"
-          @keypress="handleKeypress($event, item)"
+          @keydown="handleKeydown($event, item, index)"
         >
           <span class="semi-cascader-option-label">
             <CascaderNodeRenderer v-if="!multiple" :content="icon('empty')" />
             <Checkbox
               v-else
+              :aria-labelledby="`${panelId}-filter-${index}`"
               class-name="semi-cascader-option-label-checkbox"
               :checked="checkedKeys.has(item.key)"
               :disabled="isDisabled(item)"
               :indeterminate="halfCheckedKeys.has(item.key)"
               @change="handleCheck($event, item)"
             />
-            <CascaderNodeRenderer :content="highlighted(item.searchText)" />
+            <span :id="`${panelId}-filter-${index}`">
+              <CascaderNodeRenderer :content="highlighted(item.searchText)" />
+            </span>
           </span>
         </li>
       </template>
@@ -301,18 +380,24 @@ function handleVirtualScroll(event: Event): void {
       @scroll="emit('listScroll', $event, columnIndex)"
     >
       <li
-        v-for="item in column"
+        v-for="(item, index) in column"
         :id="`cascaderItem-${item.key}`"
         :key="item.key"
         role="menuitem"
+        :tabindex="multiple || isDisabled(item) ? undefined : -1"
+        :data-option-index="index"
+        :aria-labelledby="`${panelId}-label-${columnIndex}-${index}`"
         :aria-current="!multiple && selectedKeys.has(item.key) ? 'true' : undefined"
         :aria-disabled="Boolean(item.data.disabled)"
-        :aria-expanded="activeKeys.has(item.key)"
+        :aria-expanded="
+          item.children?.length || (loadData && !item.data.isLeaf)
+            ? activeKeys.has(item.key)
+            : undefined
+        "
         :aria-haspopup="Boolean(item.children?.length || (loadData && !item.data.isLeaf))"
-        :aria-owns="item.parentKey ? `cascaderItem-${item.parentKey}` : undefined"
         :class="itemClasses(item, false)"
         @click="handleClick($event, item)"
-        @keypress="handleKeypress($event, item)"
+        @keydown="handleKeydown($event, item, index, columnIndex)"
         @mouseenter="handleHover($event, item)"
       >
         <span class="semi-cascader-option-label">
@@ -322,13 +407,16 @@ function handleVirtualScroll(event: Event): void {
           />
           <Checkbox
             v-else
+            :aria-labelledby="`${panelId}-label-${columnIndex}-${index}`"
             class-name="semi-cascader-option-label-checkbox"
             :checked="checkedKeys.has(item.key)"
             :disabled="Boolean(item.data.disabled)"
             :indeterminate="halfCheckedKeys.has(item.key)"
             @change="handleCheck($event, item)"
           />
-          <span><CascaderNodeRenderer :content="item.data.label" /></span>
+          <span :id="`${panelId}-label-${columnIndex}-${index}`"
+            ><CascaderNodeRenderer :content="item.data.label"
+          /></span>
         </span>
         <CascaderNodeRenderer
           v-if="item.children?.length || (loadData && !item.data.isLeaf)"

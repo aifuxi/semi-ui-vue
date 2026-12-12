@@ -6,6 +6,7 @@ import { Form } from '../form';
 import { Pagination } from '../pagination';
 import { SideSheet } from '../side-sheet';
 import { Table } from '../table';
+import { Tree } from '../tree';
 import { LocaleProvider } from './index';
 import enGB from './source/en_GB';
 import jaJP from './source/ja_JP';
@@ -15,6 +16,27 @@ import zhTW from './source/zh_TW';
 const pagination = () => h(Pagination, { total: 100, showTotal: true, showSizeChanger: true });
 
 describe('Locale 文档消费者', () => {
+  it('Tree 的按钮名称随语言和下一步操作变化', async () => {
+    const language = shallowRef<Readonly<SemiLocale>>(zhCN);
+    const treeData = [{ key: 'folder', label: '目录', children: [{ key: 'file', label: '文档' }] }];
+    const wrapper = mount(() =>
+      h(LocaleProvider, { locale: language.value }, () => h(Tree, { treeData, motion: false })),
+    );
+    const toggle = wrapper.get('[role=button]');
+    expect(toggle.attributes('aria-label')).toBe('展开节点');
+    language.value = zhTW;
+    await nextTick();
+    expect(toggle.attributes('aria-label')).toBe('展開節點');
+    await toggle.trigger('click');
+    expect(toggle.attributes('aria-label')).toBe('摺疊節點');
+    language.value = enGB;
+    await nextTick();
+    expect(toggle.attributes('aria-label')).toBe('Collapse the tree item');
+    await toggle.trigger('click');
+    expect(toggle.attributes('aria-label')).toBe('Expand the tree item');
+    wrapper.unmount();
+  });
+
   it('表单密码与侧栏关闭名称随语言切换，并接受 ConfigProvider 覆盖', async () => {
     const language = shallowRef<Readonly<SemiLocale>>(zhCN);
     const configLocale = { ...enGB, Input: { showPassword: 'Reveal password' } };

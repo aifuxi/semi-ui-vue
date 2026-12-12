@@ -38,7 +38,7 @@ import { Popover } from '../popover';
 import { Tag, TagGroup } from '../tag';
 import { TagInput, type TagInputExposed } from '../tag-input';
 import { Tree, type TreeExposed } from '../tree';
-import { useRenderComputed } from '../_utils';
+import { getFocusableElements, useRenderComputed } from '../_utils';
 import { useFocusWithin } from '../_utils/use-focus-within';
 import TreeSelectNodeRenderer from './TreeSelectNodeRenderer';
 import type {
@@ -105,6 +105,7 @@ const popupRef = useTemplateRef<HTMLDivElement>('popup');
 const inputRef = useTemplateRef<InputExposed>('input');
 const tagInputRef = useTemplateRef<TagInputExposed>('tagInput');
 const treeRef = useTemplateRef<TreeExposed>('tree');
+let focusTreeOnOpen = false;
 const injectedConfig = inject(configContextKey, undefined);
 const config = computed<ConfigContextValue>(() =>
   injectedConfig
@@ -373,6 +374,7 @@ const adapter: TreeSelectAdapter<FoundationProps, TreeSelectState> = {
   },
   closeMenu: (callback) => {
     if (!state.isOpen) return;
+    focusTreeOnOpen = false;
     state.isOpen = false;
     callback?.();
     emit('visibleChange', false);
@@ -688,7 +690,43 @@ function handleTriggerKeypress(event: KeyboardEvent): void {
 }
 function handleKeydown(event: KeyboardEvent): void {
   recordInteraction(event);
+  if (props.disabled || event.isComposing || event.defaultPrevented) return;
+  const popup = popupRef.value;
+  if (event.key === 'Tab' && popup && event.currentTarget === popup && triggerRef.value) {
+    const stops = getFocusableElements(popup);
+    if (event.target === stops.at(event.shiftKey ? 0 : -1)) {
+      // 到达浮层边界后让浏览器从触发器继续 Tab 顺序，保留搜索框和节点之间的移动。
+      event.stopPropagation();
+      triggerRef.value.focus({ preventScroll: props.preventScroll });
+      foundation.close(event);
+    }
+    return;
+  }
+  if (
+    event.key === 'ArrowDown' &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    (event.target === triggerRef.value ||
+      event.target === inputRef.value?.input ||
+      (triggerSearch.value &&
+        props.multiple &&
+        event.currentTarget === triggerRef.value &&
+        event.target instanceof HTMLInputElement))
+  ) {
+    event.preventDefault();
+    if (!state.isOpen) {
+      // Popover 完成定位后才解除 inert，首次打开时由 visibleChange 接管焦点。
+      focusTreeOnOpen = true;
+      foundation.handleClick(event);
+    } else treeRef.value?.focus();
+    return;
+  }
+  const returnToTrigger =
+    event.key === 'Escape' && state.isOpen && event.currentTarget === popupRef.value;
+  if (returnToTrigger) event.stopPropagation();
   foundation.handleKeyDown(event);
+  if (returnToTrigger) triggerRef.value?.focus({ preventScroll: props.preventScroll });
 }
 function handleClear(event: MouseEvent | KeyboardEvent): void {
   event.stopPropagation?.();
@@ -713,6 +751,9 @@ function handleTreeSelect(key: string, _selected: boolean, node: TreeNodeData): 
     eventKey: key,
     children: nodeChildren(node),
   });
+  if (!state.isOpen && lastInteraction.value instanceof KeyboardEvent) {
+    triggerRef.value?.focus({ preventScroll: props.preventScroll });
+  }
 }
 function handleTagRemove(key: string): void {
   foundation.removeTag(key);
@@ -734,6 +775,10 @@ function handleLoad(keys: Set<string>, node?: TreeNodeData): void {
 }
 function handlePopoverVisibleChange(visible: boolean): void {
   foundation.handlePopoverVisibleChange(visible);
+  if (visible && focusTreeOnOpen) {
+    focusTreeOnOpen = false;
+    treeRef.value?.focus();
+  }
 }
 function handleAfterClose(): void {
   foundation.handleAfterClose();
@@ -818,6 +863,7 @@ onBeforeUnmount(() => foundation.destroy());
   <Popover
     v-bind="popoverOptionalProps"
     :auto-adjust-overflow="runtimeAutoAdjustOverflow"
+    disable-arrow-key-down
     :motion="runtimeMotion"
     :position="position ?? 'bottomLeft'"
     :re-pos-key="state.rePosKey"
@@ -846,7 +892,7 @@ onBeforeUnmount(() => foundation.destroy());
             <Input
               v-else
               ref="input"
-              aria-label="Filter TreeSelect item"
+              :aria-label="actionLabels.filterTreeSelect"
               class-name="semi-tree-input"
               :model-value="state.inputValue"
               :placeholder="searchPlaceholder"
@@ -901,12 +947,14 @@ onBeforeUnmount(() => foundation.destroy());
       :aria-errormessage="ariaErrormessage ?? (attrs['aria-errormessage'] as string | undefined)"
       :aria-haspopup="'tree'"
       :aria-invalid="ariaInvalid ?? (attrs['aria-invalid'] as boolean | undefined)"
-      :aria-label="ariaLabel ?? (attrs['aria-label'] as string | undefined) ?? 'TreeSelect'"
+      :aria-label="
+        ariaLabel ?? (attrs['aria-label'] as string | undefined) ?? actionLabels.treeSelect
+      "
       :aria-labelledby="ariaLabelledby ?? (attrs['aria-labelledby'] as string | undefined)"
       :aria-required="ariaRequired ?? (attrs['aria-required'] as boolean | undefined)"
       :class="triggerClasses"
       :style="[style, attrs.style]"
-      :tabindex="disabled ? undefined : 0"
+      :tabindex="disabled ? -1 : 0"
       @click="handleTriggerClick"
       @keydown="handleKeydown"
       @keypress="handleTriggerKeypress"
@@ -934,6 +982,7 @@ onBeforeUnmount(() => foundation.destroy());
           <TagInput
             v-if="multiple"
             ref="tagInput"
+            :aria-label="actionLabels.filterTreeSelect"
             v-bind="tagInputOptionalProps"
             :auto-focus="searchAutoFocus"
             :disabled="disabled"
@@ -959,7 +1008,7 @@ onBeforeUnmount(() => foundation.destroy());
               <Input
                 v-else
                 ref="input"
-                aria-label="Filter TreeSelect item"
+                :aria-label="actionLabels.filterTreeSelect"
                 class-name="semi-tree-select-inputTrigger"
                 :auto-focus="searchAutoFocus"
                 :disabled="disabled"

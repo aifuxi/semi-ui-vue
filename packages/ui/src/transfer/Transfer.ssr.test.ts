@@ -25,8 +25,9 @@ describe('Transfer SSR', () => {
     expect(html).toContain('data-kind="ssr"');
     expect(html).toContain('width:520px');
     expect(html).toContain('role="search"');
-    expect(html).toContain('aria-label="Option list"');
-    expect(html).toContain('aria-label="Selected list"');
+    expect(html).toContain('aria-label="可选列表"');
+    expect(html).toContain('aria-label="已选列表"');
+    expect(html).toContain('aria-label="移除 Alpha"');
     expect(html).toContain('Alpha');
   });
 

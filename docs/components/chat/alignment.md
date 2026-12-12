@@ -49,7 +49,8 @@
 
 - textarea 保留原生焦点与多行语义；Enter/Shift+Enter 按 `sendHotKey` 分流；disabled 发送按钮不可触发。
 - hint 使用原生 button 语义并可用 Enter/Space；上游 clickable div 无键盘语义，Vue 的语义增强不改变 `.semi-chat-hint-item` 样式 class。
-- 每个图标按钮提供本地化 `aria-label`；删除确认使用已有 Popconfirm 的键盘/Portal 契约，弹层容器沿用稳定的消息 wrap。
+- 默认上传、进度和移除附件的名称随语言切换，移除按钮的名称包含文件名。上传和移除按钮跟随 `uploadProps.disabled`，用 Enter 或空格移除附件后回焦输入框。
+- 消息删除确认使用已有 Popconfirm 的键盘与 Portal 契约，弹层容器沿用稳定的消息 wrap。
 - 回到底部使用 300ms `easeInOutCubic` 等价动画；测试只固定起止状态，不比较中间帧。loading 三点动画在截图前禁用。
 - clipboard、ResizeObserver、requestAnimationFrame、wheel/drag 和 Portal 只在客户端生命周期/交互中创建并完整清理。
 

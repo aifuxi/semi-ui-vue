@@ -13,6 +13,7 @@ const reviewMode =
 const reviewAlign = query.get('chatAlign') === 'leftAlign' ? 'leftAlign' : 'leftRight';
 // 仅状态矩阵显式禁用发送；普通场景保留 canSend 缺省的空输入判定。
 const reviewStates = query.get('chatState') === 'matrix';
+const testUpload = query.get('chatUpload') === 'true';
 const reviewDefaultRender = reviewStates || query.get('reviewDefaultRender') === 'true';
 const localeMap: Record<ParityLocale, SemiLocale> = {
   'zh-CN': {
@@ -97,7 +98,7 @@ const renderHintBox = ({ content, onHintClick }: { content: string; onHintClick:
         :align="reviewAlign"
         :show-stop-generate="reviewStates"
         :hints="[labels.hint]"
-        :enable-upload="false"
+        :enable-upload="testUpload"
         :style="{
           height: reviewStates ? '850px' : '430px',
           width: '100%',
@@ -106,7 +107,10 @@ const renderHintBox = ({ content, onHintClick }: { content: string; onHintClick:
         }"
         :role-config="{ assistant: { name: labels.assistant }, user: { name: labels.user } }"
         v-bind="{
-          ...(reviewStates ? { canSend: false } : {}),
+          ...(reviewStates || testUpload ? { canSend: false } : {}),
+          ...(testUpload
+            ? { uploadProps: { uploadTrigger: 'custom' as const, showUploadList: false } }
+            : {}),
           ...(reviewDefaultRender ? {} : { chatBoxRenderConfig }),
         }"
         :render-hint-box="renderHintBox"

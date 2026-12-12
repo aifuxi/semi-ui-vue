@@ -1,6 +1,6 @@
 # Tree 树形控件
 
-Tree 用层级列表展示可展开、选择、搜索和拖拽的数据。本实现以 Semi Design v2.102.0 为固定基线，保留 `.semi-tree-*` DOM/class、主题 Token、单选/多选关系、异步加载、虚拟滚动、键盘、ARIA 与 RTL 契约。
+Tree 用层级列表展示可展开、选择、搜索和拖拽的数据。本实现以 Semi Design v2.105.2 为固定基线，保留 `.semi-tree-*` DOM/class、主题 Token、单选/多选关系、异步加载、虚拟滚动、键盘、ARIA 与 RTL 契约。
 
 ## 基本用法
 
@@ -41,6 +41,12 @@ const treeData: TreeNodeData[] = [
 ```
 
 `multiple` 默认使用 `checkRelation="related"`，父子 checked/halfChecked 联动；`unRelated` 让每个节点独立。`leafOnly` 只返回叶节点，`autoMergeValue` 会在父节点已选时省略后代值。
+
+## 键盘与读屏
+
+用 `aria-label` 为目录命名。Tab 进入默认节点列表时优先聚焦上次访问的可见节点、选中的节点或第一个可用节点。再次按 Tab 离开列表。上下键移动焦点，Home 和 End 跳到首尾。右键展开节点或进入子级，左键折叠节点或返回父级。Enter 和空格执行节点点击操作，多选时可切换勾选。展开按钮按下一步操作读作「展开节点」或「折叠节点」。
+
+`focus()` 优先聚焦内置搜索框，没有搜索框时聚焦列表节点。使用 `fullLabel` 或 `renderFullLabel` 自定义整行时，请在自定义元素上处理焦点、键盘操作和读屏名称。
 
 ## 受控展开、异步加载与虚拟滚动
 

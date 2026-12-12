@@ -56,7 +56,7 @@
 
 ## 键盘、焦点、ARIA、动效
 
-- 默认关闭按钮使用现有 Button，保留 `aria-label="close"`；详情返回与复制按钮增加本地化 aria-label，点击顺序与 React 对齐。
+- 关闭、展开详情、返回和复制按钮使用本地化读屏名称，装饰图标不参与命名。复制操作使用临时文本框后，焦点回到原本持有焦点的复制按钮。
 - Container 本身不创建 focus trap；交互按钮沿用 Button 的键盘/焦点行为。
 - `closeOnEsc` 只在 visible 期间生效，Escape 需要 `stopPropagation()`；隐藏和卸载后不得继续响应。
 - 动效名称/时长/曲线来自固定 `animation.scss`；断言 enter/leave class 和终态，不比较不同中间帧。
