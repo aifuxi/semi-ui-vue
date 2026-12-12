@@ -32,7 +32,7 @@ const themeStudioUrl = getThemeStudioUrl(import.meta.env.VITE_THEME_STUDIO_URL);
 
 ## 从默认主题开始
 
-Semi UI Vue 的默认主题以 Semi Design `v2.102.0` 为基线。使用 CSS 自定义属性调整排版，或使用下方的颜色生成器创建品牌主题。Vite 和 Rspack 的浏览器构建会随组件加载默认样式，在组件导入之后加载业务 CSS 即可。定制主题无需编写 SCSS、安装 Sass 或配置专用 Vite/Webpack 插件。
+Semi UI Vue 的默认主题以 Semi Design `v2.105.2` 为基线。使用 CSS 自定义属性调整排版，或使用下方的颜色生成器创建品牌主题。Vite 和 Rspack 的浏览器构建会随组件加载默认样式，在组件导入之后加载业务 CSS 即可。定制主题无需编写 SCSS、安装 Sass 或配置专用 Vite/Webpack 插件。
 
 ```vue
 <script setup lang="ts">
@@ -160,18 +160,24 @@ await writeFile('brand.css', css);
 
 ### API 与输出
 
-| API                                     | 输入与默认值                                                        | 输出                                                          |
-| --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `generateColorScale(color, options?)`   | 不透明 `#RGB` / `#RRGGBB`；`options.mode` 默认 `light`，可选 `dark` | 只读十级 HEX 序列，下标为 `0…9`                               |
-| `generateColorPalette(brand, options?)` | 同上，品牌色须具有非零饱和度                                        | 17 组命名色阶                                                 |
-| `createColorTheme({ brand })`           | 品牌色须具有非零饱和度                                              | `version: 1`、规范化 `brand`、双模式 `palette` 与 `variables` |
-| `colorThemeToCss(theme, { selectors })` | 必须明确提供非空 `light`、`dark` 选择器                             | 稳定的普通 CSS 字符串                                         |
+| API                                        | 输入与默认值                                                        | 输出                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `generateColorScale(color, options?)`      | 不透明 `#RGB` / `#RRGGBB`；`options.mode` 默认 `light`，可选 `dark` | 只读十级 HEX 序列，下标为 `0…9`                               |
+| `generateColorPalette(brand, options?)`    | 同上，品牌色须具有非零饱和度                                        | 17 组命名色阶                                                 |
+| `createColorTheme({ brand, sourceMode? })` | 品牌色须具有非零饱和度                                              | `version: 1`、规范化 `brand`、双模式 `palette` 与 `variables` |
+| `colorThemeToCss(theme, { selectors })`    | 必须明确提供非空 `light`、`dark` 选择器                             | 稳定的普通 CSS 字符串                                         |
 
 色阶输出小写六位 HEX。色盘包含 red、pink、purple、violet、indigo、blue、light-blue、cyan、teal、green、light-green、lime、yellow、amber、orange、grey 和独立 brand，每种模式包含 160 个传统基础色及 10 个品牌色。
 
 `palette.light/dark` 保存 HEX 色阶；`variables.light/dark` 保存 CSS 变量名到字符串值的映射。基础色仍采用 `--semi-blue-5: 0, 119, 250` 这样的 RGB 通道串；新增 `--semi-brand-0…9`，语义颜色使用 `rgba(var(--semi-brand-5), 1)` 等现有格式。主题结果可直接 JSON 序列化。
 
-格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`。不接受 alpha、CSS 颜色名、`var()`、`currentColor`、手工锁色或可调算法参数。
+格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`。不接受 alpha、CSS 颜色名、`var()`、`currentColor` 或手工锁色。
+
+#### 与 DSM 控制台对齐
+
+- 调整品牌色时，把编辑时所在的模式传入 `createColorTheme({ brand, sourceMode: 'light' })` 或指定 `'dark'`。此模式生成 17 组色阶，另一模式逐组反转。切换预览时直接读取 `theme.palette.light` 或 `theme.palette.dark`，无需重新生成。省略 `sourceMode` 时仍按两种模式各自生成。
+- 仅调整一组基准色时，分别调用 `generateColorScale(color, { mode, preserveBase: true })`。浅色第 5 级和深色第 4 级保留输入色，其余级别沿用各自模式的计算结果。省略 `preserveBase` 时返回原始算法结果。
+- 例如，在浅色模式修改品牌为 `#5b5af7`，深色第 5 级为 `#7a7bf9`。在深色模式输入同一品牌色时，该级为 `#8687fb`。保存时请同时保留原始 `brand` 和 `sourceMode`，避免对深色基准色重复校准。
 
 ### 语义映射与固定基线
 
@@ -183,7 +189,7 @@ await writeFile('brand.css', css);
 | success / danger / warning  | green / red / orange |
 | tertiary、正文及灰阶填充    | grey，沿用基线映射   |
 
-状态级别、透明度和深浅差异沿用固定 Semi `v2.102.0`。浅色 primary 默认、hover、active 引用品牌 `5/6/7`；深色浅版背景引用品牌第 5 级及基线透明度。AI 渐变、数据可视化专用色、背景和浮层阴影保留基线规则和值；颜色输出不包含排版、圆角或布局覆盖。
+状态级别、透明度和深浅差异沿用固定 Semi `v2.105.2`。浅色 primary 默认、hover、active 引用品牌 `5/6/7`；深色浅版背景引用品牌第 5 级及基线透明度。AI 渐变、数据可视化专用色、背景和浮层阴影保留基线规则和值；颜色输出不包含排版、圆角或布局覆盖。
 
 生成算法独立实现并对照固定 DSM 参考结果验收，生成色盘与保存的默认主题属于两个契约。例如输入 `#0077fa` 得到的浅色第 5 级是 `0,119,250`，默认 CSS 的 `--semi-blue-5` 则保持 `0,100,250`（`#0064fa`）。不要用生成器重新生成默认主题。
 

@@ -13,6 +13,8 @@ for (const name of ['document', 'window']) {
 }
 const { generateColorScale, generateColorPalette, createColorTheme, colorThemeToCss } = await import('@aifuxi/semi-theme-default/colors');
 const theme = createColorTheme({ brand: '#7c3aed' });
+assert.equal(generateColorScale('#5b5af7', { mode: 'dark', preserveBase: true })[4], '#5b5af7');
+assert.equal(createColorTheme({ brand: '#5b5af7', sourceMode: 'light' }).palette.dark.brand[5], '#7a7bf9');
 assert.equal(generateColorScale('#0077fa')[5], '#0077fa');
 assert.equal(Object.keys(generateColorPalette('#7c3aed')).length, 17);
 assert.equal(theme.variables.light['--semi-color-primary'], 'rgba(var(--semi-brand-5), 1)');
@@ -23,8 +25,8 @@ assert.match(colorThemeToCss(theme, { selectors: { light: 'body', dark: 'body[th
   /** 与真实包 exports 一起解析类型，验证 readonly 十级索引及模式约束。 */
   const types = `import { generateColorScale, generateColorPalette, createColorTheme, colorThemeToCss, type ColorScale, type ColorTheme } from '@aifuxi/semi-theme-default/colors';
 // 公开类型使用真实消费者的 Bundler resolution，不引用项目内部声明。
-const scale: ColorScale = generateColorScale('#123456', { mode: 'dark' });
-const theme: ColorTheme = createColorTheme({ brand: '#7c3aed' });
+const scale: ColorScale = generateColorScale('#123456', { mode: 'dark', preserveBase: true });
+const theme: ColorTheme = createColorTheme({ brand: '#7c3aed', sourceMode: 'dark' });
 const css: string = colorThemeToCss(theme, { selectors: { light: 'body', dark: 'body[theme-mode="dark"]' } });
 const level: string = scale[9];
 const brand: string = generateColorPalette('#7c3aed').brand[5];

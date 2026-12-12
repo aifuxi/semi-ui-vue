@@ -41,7 +41,6 @@ function hexToRgb(value) {
 
 /** 校验模式边界；省略时只生成浅色，不访问系统主题。 */
 function readMode(options) {
-  /** 模式是调用方唯一可配置的算法参数。 */
   const mode = options?.mode === undefined ? 'light' : options.mode;
   if (mode !== 'light' && mode !== 'dark') throw new TypeError('mode 必须为 light 或 dark');
   return mode;
@@ -169,7 +168,36 @@ function createScale(rgb, mode) {
 
 /** 生成一个颜色的十级色阶；灰、黑、白同样支持，输出索引为 Semi 的 0…9。 */
 export function generateColorScale(color, options) {
-  return createScale(parseHex(color), readMode(options));
+  const rgb = parseHex(color);
+  const mode = readMode(options);
+  if (options?.preserveBase !== undefined && typeof options.preserveBase !== 'boolean')
+    throw new TypeError('preserveBase 必须是布尔值');
+  const scale = createScale(rgb, mode);
+  // DSM 编辑单组时保留输入的基准色，其余级别仍使用该模式的 HSV 校准结果。
+  if (options?.preserveBase) scale[mode === 'light' ? 5 : 4] = rgbToHex(rgb);
+  return scale;
+}
+
+/** DSM 控制台只生成编辑时所在模式的色轮，另一模式镜像每一组已经量化的颜色。 */
+export function buildThemePalette(brand, sourceMode) {
+  const source = generateColorPalette(brand, { mode: sourceMode });
+  if (sourceMode === undefined) {
+    return {
+      brand: source.brand[5],
+      palette: { light: source, dark: generateColorPalette(brand, { mode: 'dark' }) },
+    };
+  }
+  const mirrored = Object.fromEntries(
+    Object.entries(source).map(([name, steps]) => [name, [...steps].reverse()]),
+  );
+  // 深色起算时第 4 级已经校准。保留原始输入，重新载入时才能重现同一套色盘。
+  return {
+    brand: rgbToHex(parseHex(brand)),
+    palette:
+      sourceMode === 'light'
+        ? { light: source, dark: mirrored }
+        : { light: mirrored, dark: source },
+  };
 }
 
 /** sRGB 通道线性化，使用 D65 CIE Lab 所需的标准传递函数。 */

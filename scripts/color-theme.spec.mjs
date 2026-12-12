@@ -11,6 +11,10 @@ let root;
 let api;
 /** 固定 vendor 编译得到的颜色数据，验证语义不凭手工副本推测。 */
 const baseline = readColorBaseline();
+/** 复用原始色轮样本，独立验证控制台如何将选定模式映射到两套主题。 */
+const { palettes } = JSON.parse(
+  await readFile(new URL('./fixtures/semi-color-reference.json', import.meta.url), 'utf8'),
+);
 
 /** 所有测试共用一次构建；未修改主题包的默认 CSS。 */
 beforeAll(async () => {
@@ -67,6 +71,55 @@ describe('公开颜色主题工具', () => {
     expect(theme.variables.dark['--semi-color-primary-light-default']).toBe(
       'rgba(var(--semi-brand-5), .2)',
     );
+  });
+
+  it.each(palettes)('品牌色 $color 支持独立生成和指定来源模式的双向映射', (sample) => {
+    const { color: brand, light, dark } = sample;
+    expect(api.createColorTheme({ brand }).palette).toEqual({ light, dark });
+    for (const sourceMode of ['light', 'dark']) {
+      const theme = api.createColorTheme({ brand, sourceMode });
+      expect(theme.brand).toBe(brand.toLowerCase());
+      for (const mode of ['light', 'dark']) {
+        expect(Object.keys(theme.palette[mode])).toEqual(Object.keys(sample[sourceMode]));
+        for (const [name, scale] of Object.entries(sample[sourceMode])) {
+          const levels = mode === sourceMode ? scale : scale.toReversed();
+          expect(theme.palette[mode][name]).toEqual(levels);
+          const channels = levels.map((hex) =>
+            hex
+              .match(/[\da-f]{2}/g)
+              .map((pair) => Number.parseInt(pair, 16))
+              .join(', '),
+          );
+          expect(
+            levels.map((_, level) => theme.variables[mode][`--semi-${name}-${level}`]),
+          ).toEqual(channels);
+        }
+      }
+    }
+  });
+
+  // DSM 控制台实测值。深色起算时品牌锚点已经过校准，主题文件仍须保留用户输入。
+  it.each([
+    ['light', '#9933ff', '#b35cff', '#0073ff', '#3392ff'],
+    ['dark', '#a143ff', '#b969ff', '#147dfd', '#439afd'],
+  ])(
+    '从 %s 模式调整品牌色时，品牌色与蓝色的第 5 级均匹配 DSM',
+    (sourceMode, brandLight, brandDark, blueLight, blueDark) => {
+      const theme = api.createColorTheme({ brand: '#93F', sourceMode });
+      expect(theme.brand).toBe('#9933ff');
+      expect(theme.palette.light.brand[5]).toBe(brandLight);
+      expect(theme.palette.dark.brand[5]).toBe(brandDark);
+      expect(theme.palette.light.blue[5]).toBe(blueLight);
+      expect(theme.palette.dark.blue[5]).toBe(blueDark);
+      expect(theme.variables.dark['--semi-color-primary']).toBe('rgba(var(--semi-brand-5), 1)');
+      expect(theme.variables.dark['--semi-color-primary-light-default']).toBe(
+        'rgba(var(--semi-brand-5), .2)',
+      );
+    },
+  );
+
+  it.each(['auto', '', null, false, 0])('拒绝未声明的品牌色来源模式 %s', (sourceMode) => {
+    expect(() => api.createColorTheme({ brand: '#93F', sourceMode })).toThrow(TypeError);
   });
 
   /** 返回对象彼此独立，不泄露共享可变默认表。 */

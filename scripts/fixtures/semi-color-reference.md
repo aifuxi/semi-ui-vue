@@ -1,6 +1,6 @@
 # 颜色生成器参考数据
 
-`semi-color-reference.json` 是颜色生成算法的冻结验收数据，不是默认主题的色值来源。默认主题仍由只读 Semi `v2.102.0` vendor 编译。
+`semi-color-reference.json` 保存颜色生成算法的冻结验收数据。默认主题由只读 Semi `v2.105.2` vendor 编译。
 
 ## 来源与生成方式
 
@@ -9,7 +9,14 @@
 - 脚本 SHA-256：`18fb07d290c0fa19e3dd2b6c50eec7830f518e7af15839bb30dd9bea04dd8b91`。
 - 参考颜色运算依赖：`chroma-js@2.6.0`，读取 npm 发布物 `dist/chroma.cjs`；该文件 SHA-256 为 `327c54368c346b552975684f8e61633145db1980dc15fe020abdb110b7af60f4`。
 - 在无 DOM 的隔离 JavaScript VM 中载入参考脚本的色轮数据、生成函数及其必要依赖，通过脚本的 `Jl(color, { mode })` 和 `Jl(color, { mode, dir: 'wheel' })` 得到预期结果。
-- 样本输入及输出由参考脚本独立计算，未调用本项目的颜色生成器。测试运行只读取冻结 JSON，不联网，也不执行或发布参考实现。
+- 样本输入及输出由参考脚本独立计算，未调用本项目的颜色生成器。测试运行只使用冻结数据，不联网，也不执行或发布参考实现。
+
+## 控制台编辑结果
+
+2026-12-13 复核了同一 SHA-256 的 DSM 发布脚本。在隔离环境中调用控制台的 `handlePresetColorChange`，将 50 组品牌色和 61 组单色阶的结果与原始 `Jl` 样本逐级对照，并在测试中单独冻结了 `#93F` 的代表性结果。
+
+- 编辑品牌色时，`createColorTheme` 按 `sourceMode` 生成整盘，另一模式逐组反转十级色阶。`theme.brand` 保留规范化后的输入色。省略 `sourceMode` 时，深浅模式仍各自生成。
+- 编辑单组色阶时，`generateColorScale` 的 `preserveBase: true` 对应控制台的 `bi` 处理。浅色第 5 级和深色第 4 级回填输入色，其余级别保留各自模式的计算结果。默认保留原始 `Jl` 输出。
 
 ## 数据结构
 

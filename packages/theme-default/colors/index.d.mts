@@ -1,4 +1,4 @@
-import type { ColorPalette } from './palette.mjs';
+import type { ColorMode, ColorPalette } from './palette.mjs';
 export { generateColorScale, generateColorPalette } from './palette.mjs';
 export type {
   ColorMode,
@@ -19,8 +19,12 @@ export interface ColorTheme {
   }>;
 }
 
-/** 颜色只支持不透明 #RGB/#RRGGBB；整盘品牌色必须具有非零饱和度。 */
-export function createColorTheme(options: { brand: string }): ColorTheme;
+export function createColorTheme(options: {
+  /** 整盘品牌色须为非零饱和度的不透明 #RGB 或 #RRGGBB。 */
+  brand: string;
+  /** 指定 DSM 编辑品牌时所在模式，另一模式反转色阶。省略时仍分别生成两套色盘。 */
+  sourceMode?: ColorMode;
+}): ColorTheme;
 
 /** 调用方明确选择全局或局部模式边界；返回普通 CSS，不访问 DOM 或注入样式。 */
 export function colorThemeToCss(

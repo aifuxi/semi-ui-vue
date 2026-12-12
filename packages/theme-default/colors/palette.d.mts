@@ -39,6 +39,12 @@ export interface ColorGenerationOptions {
   mode?: ColorMode;
 }
 /** 生成单色阶；仅接受 #RGB/#RRGGBB，非法颜色抛 TypeError。 */
-export function generateColorScale(color: string, options?: ColorGenerationOptions): ColorScale;
+export function generateColorScale(
+  color: string,
+  options?: ColorGenerationOptions & {
+    /** 对齐 DSM 的单组编辑，浅色第 5 级和深色第 4 级保留原输入。默认关闭。 */
+    preserveBase?: boolean;
+  },
+): ColorScale;
 /** 生成完整色盘；无色相品牌色抛 RangeError，其他输入规则与单色阶一致。 */
 export function generateColorPalette(brand: string, options?: ColorGenerationOptions): ColorPalette;
