@@ -170,7 +170,7 @@ test('首页入口、图标和演示光标跟随 Semi 主题主色', async ({ pa
   await expect(home.locator('.selection')).toHaveCSS('border-top-color', color);
 });
 
-test('首页按钮示例自动播放，开启减少动态效果后保持静止', async ({ page }) => {
+test('首页多组件示例自动播放，开启减少动态效果后保持静止', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const illustration = page.locator('main .semi-lottie');
@@ -184,8 +184,16 @@ test('首页按钮示例自动播放，开启减少动态效果后保持静止',
   expect(first.length).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(positions).not.toEqual(first);
-  await expect(page.locator('.snippet code')).toContainText('theme="light"');
-  await expect(page.locator('.selection .semi-button-light')).toBeVisible();
+  const preview = page.getByRole('region', { name: 'Semi 组件交互示例' });
+  const code = preview.locator('code');
+  await expect(code).toHaveText('<Rating :value="5" />');
+  await expect(preview.getByRole('radio', { name: '5 stars' })).toBeChecked();
+  await expect(code).toHaveText('<Switch :checked="false" />');
+  await expect(preview.getByRole('switch')).not.toBeChecked();
+  await expect(code).toHaveText('<Slider :value="86" />');
+  await expect(preview.getByRole('slider')).toHaveAttribute('aria-valuenow', '86');
+  await expect(code).toContainText('theme="light"');
+  await expect(preview.locator('.button-example .semi-button-light')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(positions).toEqual(first);
   await expect(page.locator('.snippet code')).toContainText('theme="solid"');
@@ -198,9 +206,21 @@ test('首页按钮示例自动播放，开启减少动态效果后保持静止',
   expect(await positions()).toEqual(first);
 });
 
-test('首页手动切换按钮样式时，预览与 Vue 代码同步并停止演示', async ({ page }) => {
+test('首页手动操作组件时，预览与 Vue 代码同步并停止演示', async ({ page }) => {
   await page.goto('/');
-  const preview = page.getByRole('region', { name: 'Button 组件示例' });
+  const preview = page.getByRole('region', { name: 'Semi 组件交互示例' });
+  const code = preview.locator('code');
+  await preview.getByRole('radio', { name: '3 stars' }).click();
+  await expect(code).toHaveText('<Rating :value="3" />');
+  await expect(preview.locator('.semi-lottie')).toBeHidden();
+  const toggle = preview.getByRole('switch');
+  const checked = await toggle.isChecked();
+  await toggle.click();
+  await expect(code).toHaveText(`<Switch :checked="${!checked}" />`);
+  await preview.locator('.semi-slider-wrapper').click();
+  await expect(code).toHaveText('<Slider :value="50" />');
+  await preview.getByRole('slider').press('End');
+  await expect(code).toHaveText('<Slider :value="100" />');
   for (const [name, theme] of [
     ['描边', 'outline'],
     ['浅色', 'light'],
@@ -209,10 +229,14 @@ test('首页手动切换按钮样式时，预览与 Vue 代码同步并停止演
     const option = preview.getByRole('button', { name });
     await option.click();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
-    await expect(preview.locator(`.selection .semi-button-${theme}`)).toBeVisible();
+    await expect(preview.locator(`.button-example .semi-button-${theme}`)).toBeVisible();
     await expect(preview.locator('code')).toHaveText(`<Button theme="${theme}">示例按钮</Button>`);
     await expect(preview.locator('.semi-lottie')).toBeHidden();
   }
+  await preview.getByRole('button', { name: '示例按钮' }).click();
+  await expect(code).toContainText('theme="light"');
+  await expect(preview.getByRole('radio', { name: '3 stars' })).toBeChecked();
+  await expect(preview.getByRole('slider')).toHaveAttribute('aria-valuenow', '100');
 });
 
 test.describe('首页首屏', () => {
@@ -223,7 +247,7 @@ test.describe('首页首屏', () => {
     const frame = page.locator('main .first-frame');
     await expect(frame).toBeInViewport();
     await expect(frame.locator('.cursor-fill')).toBeVisible();
-    await expect(page.locator('.selection .semi-button-solid')).toBeVisible();
+    await expect(page.locator('.button-example .semi-button-solid')).toBeVisible();
     await expect(page.locator('.snippet code')).toContainText('theme="solid"');
     await expect(page.locator('main .semi-lottie:empty')).toBeInViewport();
     await expect(page.getByRole('link', { name: '开始使用' })).toBeVisible();
