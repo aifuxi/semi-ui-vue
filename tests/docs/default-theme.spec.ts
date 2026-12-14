@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectElevatedShadow } from './theme-assertions';
 
-test('modern theme 保留各主题下的圆角，Button 沿用默认阴影与焦点轮廓', async ({ page }) => {
+test('默认主题保留各主题下的圆角，Button 沿用默认阴影与焦点轮廓', async ({ page }) => {
   await page.goto('/zh-CN/basic/button');
 
   const solid = page.locator('[data-demo-id="zh-CN-basic-button-5"] .semi-button-solid').first();
@@ -33,8 +33,8 @@ test('modern theme 保留各主题下的圆角，Button 沿用默认阴影与焦
           style.getPropertyValue(`--semi-border-radius-${size}`).trim(),
         );
       });
-      expect(radii).toEqual(['4px', '8px', '16px', '24px', '50%', '9999px']);
-      await expect(solid).toHaveCSS('border-radius', '8px');
+      expect(radii).toEqual(['3px', '3px', '6px', '12px', '50%', '9999px']);
+      await expect(solid).toHaveCSS('border-radius', '3px');
       await expect(solid).toHaveCSS('box-shadow', 'none');
       if (scope) await region.evaluate((element, name) => element.classList.remove(name), scope);
     }
@@ -67,7 +67,7 @@ test('modern theme 保留各主题下的圆角，Button 沿用默认阴影与焦
   ).toHaveCSS('outline-style', 'solid');
 });
 
-test('modern theme 保留 Card 圆角及默认的常驻、悬浮和网格阴影', async ({ page }) => {
+test('默认主题保留 Card 圆角及默认的常驻、悬浮和网格阴影', async ({ page }) => {
   await page.goto('/zh-CN/show/card');
 
   const bordered = page.locator('[data-demo-id="zh-CN-show-card-4"] .semi-card').first();
@@ -81,7 +81,7 @@ test('modern theme 保留 Card 圆角及默认的常驻、悬浮和网格阴影'
   for (const mode of ['light', 'dark'] as const) {
     if (mode === 'dark') await page.getByRole('button', { name: '切换到暗色模式' }).click();
     await expect(page.locator('body')).toHaveAttribute('theme-mode', mode);
-    await expect(bordered).toHaveCSS('border-radius', '16px');
+    await expect(bordered).toHaveCSS('border-radius', '6px');
     for (const card of [bordered, borderless, grid, hover]) {
       await expect(card).toHaveCSS('box-shadow', 'none');
     }

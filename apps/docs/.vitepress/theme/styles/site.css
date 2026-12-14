@@ -5,7 +5,6 @@
 @import '@aifuxi/semi-theme-default/popover.css';
 @import '@aifuxi/semi-theme-default/dropdown.css';
 @import '@aifuxi/semi-theme-default/divider.css';
-@import '@aifuxi/semi-theme-modern/index.css';
 @import './code.css';
 
 /* 站点布局由本地样式维护，历史样式来源见文档站的第三方归属说明。 */
@@ -173,11 +172,12 @@ body[theme-mode='dark'] .site-header {
   min-width: 0;
 }
 
-.content-area-home {
+.content-area.content-area-home {
   padding-left: 0;
 }
 
-.article-wrapper-home {
+.content-area-home .article-wrapper-home {
+  padding: 0;
   left: 0;
   width: 100%;
 }
@@ -376,95 +376,7 @@ body[theme-mode='dark'] .site-header {
   transform: translateY(-50%);
 }
 
-/* 首页：品牌入口与组件分类卡片 */
-.docs-home {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 112px 32px 64px;
-}
-
-.docs-home-hero {
-  margin-bottom: 64px;
-  padding: 64px;
-  border: 1px solid var(--semi-color-border);
-  border-radius: 16px;
-  background: var(--semi-color-bg-1);
-}
-
-.docs-home-hero h1 {
-  margin: 0 0 16px;
-  max-width: 760px;
-  font-size: clamp(40px, 5vw, 64px);
-  line-height: 1.08;
-  font-weight: 600;
-  color: var(--semi-color-text-0);
-}
-
-.docs-home-hero p {
-  max-width: 720px;
-  margin: 0 0 24px;
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--semi-color-text-1);
-}
-
-.docs-home-actions {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 40px;
-}
-
-.docs-home-action {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 22px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.docs-home-facts {
-  display: flex;
-  gap: 0;
-  width: fit-content;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.docs-home-facts li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 152px;
-  padding-right: 24px;
-}
-
-.docs-home-facts li + li {
-  padding-left: 24px;
-  border-left: 1px solid var(--semi-color-border);
-}
-
-.docs-home-facts strong {
-  color: var(--semi-color-text-0);
-}
-
-.docs-home-facts span {
-  font-size: 12px;
-  color: var(--semi-color-text-2);
-}
-
-.markdown .docs-home-action-primary {
-  background: var(--semi-color-primary);
-  color: #fff;
-}
-
-.markdown .docs-home-action-secondary {
-  border: 1px solid var(--semi-color-border);
-  color: var(--semi-color-text-0);
-}
-
+/* 组件总览 */
 .docs-home-category {
   margin-bottom: 40px;
 }
@@ -602,14 +514,6 @@ body[theme-mode='dark'] .site-header {
   .component-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-
-  .docs-home {
-    padding: 72px 20px 48px;
-  }
-
-  .docs-home-hero {
-    padding: 40px 32px;
-  }
 }
 
 @media (max-width: 560px) {
@@ -619,43 +523,5 @@ body[theme-mode='dark'] .site-header {
 
   .component-grid {
     grid-template-columns: 1fr;
-  }
-
-  .docs-home {
-    padding-inline: 16px;
-  }
-
-  .docs-home-hero {
-    margin-bottom: 48px;
-    padding: 32px 24px;
-    border-radius: 12px;
-  }
-
-  .docs-home-hero h1 {
-    font-size: 38px;
-  }
-
-  .docs-home-actions,
-  .docs-home-facts {
-    width: 100%;
-  }
-
-  .docs-home-actions {
-    flex-direction: column;
-  }
-
-  .docs-home-action {
-    justify-content: center;
-  }
-
-  .docs-home-facts {
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .docs-home-facts li,
-  .docs-home-facts li + li {
-    padding: 0;
-    border-left: 0;
   }
 }

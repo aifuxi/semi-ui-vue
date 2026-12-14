@@ -48,7 +48,7 @@ watch(routePath, () => {
     <div id="main-content" class="content-area" :class="{ 'content-area-home': isHome }">
       <div class="article-wrapper" :class="{ 'article-wrapper-home': isHome }">
         <template v-if="isHome">
-          <div class="markdown docs-home"><Content /></div>
+          <Content />
         </template>
         <template v-else>
           <PageOutline :headings="headings" />

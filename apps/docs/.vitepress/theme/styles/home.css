@@ -1,0 +1,361 @@
+.home {
+  margin: auto;
+  max-width: 1248px;
+  padding: 0 48px;
+  color: var(--semi-color-text-0);
+}
+.home a:where(:not(.semi-button)) {
+  color: inherit;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  align-items: center;
+  padding: 96px 0;
+}
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+h1 {
+  font-size: clamp(50px, 5vw, 72px);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+h1 span {
+  color: var(--semi-color-primary);
+}
+a.release {
+  color: var(--semi-color-text-1);
+  font:
+    14px/1.5 'SFMono-Regular',
+    Consolas,
+    monospace;
+}
+.release:hover {
+  color: var(--semi-color-primary);
+  text-decoration: underline;
+}
+.tagline {
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.detail {
+  font-size: 16px;
+  line-height: 1.8;
+  color: var(--semi-color-text-1);
+  margin: 9px 0 30px;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  gap: 14px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  height: 44px;
+  gap: 9px;
+  padding: 0 23px;
+  text-decoration: none;
+}
+.command {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 19px;
+  color: var(--semi-color-text-1);
+}
+.command code {
+  background: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font:
+    14px/1.6 'SFMono-Regular',
+    Consolas,
+    monospace;
+  user-select: all;
+}
+.command code::before {
+  content: '$';
+  opacity: 0.68;
+  margin-right: 10px;
+}
+.command button,
+.groups button {
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: var(--semi-border-radius-medium);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  padding: 7px;
+}
+.command button {
+  font-size: 16px;
+}
+.command button:hover {
+  background: var(--semi-color-fill-0);
+}
+.command > [role='status'] {
+  font-size: 12px;
+  color: var(--semi-color-primary);
+}
+.resources {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+.resources a {
+  display: grid;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid var(--semi-color-border);
+  border-radius: var(--semi-border-radius-large);
+  background: var(--semi-color-bg-1);
+}
+.resource-icon {
+  width: 44px;
+  margin: 0 0 12px -2px;
+}
+.resources strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.resources strong .semi-icon {
+  color: var(--semi-color-text-2);
+}
+.resources a > span {
+  color: var(--semi-color-text-1);
+  line-height: 1.6;
+}
+.resources a:is(:hover, :focus-visible) {
+  border-color: var(--semi-color-primary-light-active);
+  color: var(--semi-color-primary);
+}
+.resources a:is(:hover, :focus-visible) .semi-icon {
+  color: inherit;
+}
+.directory {
+  margin: 52px auto 72px;
+}
+.directory-heading,
+.groups,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.directory-heading {
+  justify-content: space-between;
+}
+.directory-heading h2 {
+  font-size: 24px;
+  line-height: 1.4;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.directory-heading a {
+  color: var(--semi-color-primary);
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.groups {
+  gap: 0 28px;
+  margin: 14px 0;
+  border-bottom: 1px solid var(--semi-color-border);
+}
+.groups button {
+  color: var(--semi-color-text-1);
+  padding: 12px 0;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.groups button:hover {
+  color: var(--semi-color-primary);
+}
+.groups button[aria-pressed='true'] {
+  border-bottom-color: currentColor;
+  color: var(--semi-color-primary);
+  font-weight: 600;
+}
+.links {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.links a {
+  padding: 12px 0;
+  font-weight: 550;
+}
+.links a:hover {
+  color: var(--semi-color-primary);
+}
+.links span {
+  margin-left: 5px;
+  font-weight: 400;
+  color: var(--semi-color-text-1);
+}
+footer {
+  padding: 30px 0 40px;
+  gap: 12px 20px;
+  border-top: 1px solid var(--semi-color-border);
+  color: var(--semi-color-text-1);
+  font-size: 13px;
+}
+footer p {
+  margin: 0 auto 0 0;
+}
+footer a:hover,
+.directory-heading a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1060px) {
+  .home {
+    padding: 0 32px;
+  }
+  .resources {
+    gap: 14px;
+  }
+  .resources a {
+    padding: 20px 18px;
+  }
+  .resources a > span {
+    font-size: clamp(12px, 3.7vw, 13px);
+  }
+  .links {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .resources {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hero {
+    min-height: 460px;
+  }
+  h1 {
+    font-size: 6.1vw;
+  }
+  .detail {
+    font-size: 15px;
+  }
+  .actions a {
+    padding: 0 16px;
+    font-size: 15px;
+    height: 44px;
+  }
+}
+@media (max-width: 740px) {
+  .home {
+    padding: 0 20px;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 48px 0;
+    gap: 50px;
+    text-align: center;
+  }
+  .title {
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  a.release {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: clamp(36px, 11.5vw, 62px);
+  }
+  .tagline {
+    font-size: clamp(16px, 4.8vw, 21px);
+  }
+  .detail {
+    max-width: 21em;
+    margin: 10px auto 22px;
+  }
+  .actions,
+  .command {
+    justify-content: center;
+  }
+  .actions a {
+    padding: 0 13px;
+  }
+  .command {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .command code {
+    font-size: 12px;
+  }
+  .command > [role='status'] {
+    position: absolute;
+    top: 100%;
+  }
+  .preview {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+    text-align: left;
+  }
+  .resources {
+    margin-top: 20px;
+    gap: 10px;
+  }
+  .resources a {
+    padding: 16px 12px;
+  }
+  .resource-icon {
+    width: 36px;
+    margin: 0 0 10px -4px;
+  }
+  .resources strong {
+    font-size: 16px;
+  }
+  .directory {
+    margin: 40px 0;
+  }
+  .directory-heading h2 {
+    font-size: 22px;
+  }
+  .groups button {
+    padding: 9px 0;
+  }
+  .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .links a {
+    padding: 10px 5px;
+    overflow-wrap: anywhere;
+  }
+  .links span {
+    display: block;
+    margin: 0;
+  }
+}
+@media (max-width: 610px) {
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 0;
+    justify-items: center;
+  }
+}
