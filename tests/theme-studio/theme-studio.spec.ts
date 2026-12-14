@@ -317,7 +317,7 @@ test('默认 Modal 打开时同步内部编辑并在关闭后清理', async ({ p
 
 /** 路由卸载预览释放 Tooltip 与 Modal，同时编辑会话继续保留。 */
 test('独立路由切换保留主题并释放已打开弹层', async ({ page }) => {
-  await choose(page, '全局方案', '橙色');
+  await page.getByRole('textbox', { name: '全局品牌 HEX', exact: true }).fill('#e8590c');
   await page.getByRole('button', { name: 'global主题提示', exact: true }).click();
   await expect(page.getByTestId('global-tooltip-link')).toBeVisible();
   await page.getByRole('button', { name: '组件样式定制', exact: true }).click();
@@ -326,7 +326,7 @@ test('独立路由切换保留主题并释放已打开弹层', async ({ page }) 
     'background-color',
     primary('#e8590c', 'light'),
   );
-  await page.getByRole('button', { name: 'global打开弹窗', exact: true }).click();
+  await page.getByTestId('global-primary').click();
   await expect(page.getByRole('dialog')).toBeVisible();
   // 浏览器地址栏的同文档 hash 导航可以在遮罩打开时切换路由。
   await page.goto('/#/preview');
@@ -337,12 +337,11 @@ test('独立路由切换保留主题并释放已打开弹层', async ({ page }) 
   await expect(page.getByRole('complementary', { name: '主题编辑面板', exact: true })).toHaveCount(
     0,
   );
-  await expect(page.getByTestId('global-primary')).toHaveCSS(
-    'background-color',
-    primary('#e8590c', 'light'),
-  );
+  const previewPrimary = page.getByRole('button', { name: '主要按钮', exact: true });
+  await expect(previewPrimary).toHaveCSS('background-color', primary('#e8590c', 'light'));
+  await page.getByRole('button', { name: '恢复默认样式', exact: true }).click();
+  await expect(previewPrimary).toHaveCSS('background-color', baselinePrimary.light);
   await page.getByRole('button', { name: '全局样式定制', exact: true }).click();
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
   await expect(page.getByTestId('global-primary')).toHaveCSS(
     'background-color',
     baselinePrimary.light,

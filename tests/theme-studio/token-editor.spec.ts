@@ -224,7 +224,20 @@ test('CSS 与 JSON 下载、JSON 往返和已保存草稿恢复保持设计值',
   expect(document.overrides.dark).toEqual({});
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
+  const reset = page.getByRole('button', { name: '恢复默认样式', exact: true });
+  await expect(reset).toHaveText('恢复默认样式');
+  await reset.click();
+  await expect(page.getByRole('status')).toContainText('已恢复默认样式');
+  await expect(page.getByTestId('global-primary')).toHaveCSS(
+    'background-color',
+    baselinePrimary.light,
+  );
+  await page.getByRole('button', { name: '撤销修改', exact: true }).click();
+  await expect(page.getByTestId('global-primary')).toHaveCSS(
+    'background-color',
+    'rgb(232, 89, 12)',
+  );
+  await page.getByRole('button', { name: '重做修改', exact: true }).click();
   await expect(page.getByTestId('global-primary')).toHaveCSS(
     'background-color',
     baselinePrimary.light,
@@ -235,7 +248,9 @@ test('CSS 与 JSON 下载、JSON 往返和已保存草稿恢复保持设计值',
     'background-color',
     'rgb(232, 89, 12)',
   );
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(reset).toBeInViewport();
+  await reset.click();
   await expect(page.getByTestId('global-primary')).toHaveCSS(
     'background-color',
     baselinePrimary.light,

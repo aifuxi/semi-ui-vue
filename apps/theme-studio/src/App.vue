@@ -5,7 +5,6 @@ import {
   IconColorPalette,
   IconUndo,
   IconRedo,
-  IconRefresh,
   IconHistory,
   IconMoon,
   IconSun,
@@ -196,9 +195,7 @@ function focusWorkspace(): void {
           @click="studio.moveHistory(1)"
           ><template #icon><IconRedo /></template
         ></Button>
-        <Button type="tertiary" aria-label="复原主题" title="复原主题" @click="studio.reset"
-          ><template #icon><IconRefresh /></template
-        ></Button>
+        <Button type="tertiary" @click="studio.reset">恢复默认样式</Button>
         <Button
           type="tertiary"
           aria-label="恢复已保存草稿"

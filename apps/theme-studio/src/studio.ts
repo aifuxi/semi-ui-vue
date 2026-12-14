@@ -167,8 +167,9 @@ export function createStudio() {
   });
   /** 已确认文档结构供导入、草稿和历史共用。 */
   type StudioDocument = ReturnType<typeof documentValue>;
+  const initialDocument = JSON.stringify(documentValue());
   /** 历史保存完整文档，避免撤销后遗留另一种模式的变量。 */
-  const history = ref([JSON.stringify(documentValue())]);
+  const history = ref([initialDocument]);
   /** 游标指向当前文档，分支编辑会截去后面的重做记录。 */
   const cursor = ref(0);
   /** 恢复标识防止历史应用本身产生新的历史记录。 */
@@ -687,26 +688,10 @@ export function createStudio() {
       message.value = '无法读取草稿，请使用 JSON 导入。';
     }
   }
-  /** 复原本次会话，不改变浏览器或其他应用主题。 */
+  /** 恢复初次载入的主题，操作可撤销，已保存的草稿仍可载入。 */
   function reset(): void {
-    endDrag();
-    message.value = '';
-    Object.assign(global, defaultTheme('light'));
-    Object.assign(local, defaultTheme('dark'));
-    Object.assign(settings, {
-      localEnabled: true,
-      componentEnabled: false,
-      buttonSize: 14,
-      buttonWeight: 600,
-      buttonLineHeight: 20,
-    });
-    Object.assign(glow, defaultGlow);
-    scaleBases.value = {};
-    overrides.shared = {};
-    overrides.light = {};
-    overrides.dark = {};
-    // 即使合法主题值未变，也丢弃编辑器尚未提交的无效草稿。
-    settings.revision += 1;
+    applyDocument(JSON.parse(initialDocument) as StudioDocument);
+    message.value = '已恢复默认样式';
   }
   /** 撤销与重做按钮根据游标更新禁用状态。 */
   const canUndo = computed(() => cursor.value > 0);

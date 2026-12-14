@@ -154,7 +154,7 @@ test('按钮排版字段清空后仍可完整往返保存文件', async ({ page 
   await expect(page.getByTestId('global-primary')).toHaveCSS('line-height', '28px');
   /** JSON 来自浏览器交付，而非测试拼装文档结构。 */
   const json = await downloadText(page, 'JSON');
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
+  await page.getByRole('button', { name: '恢复默认样式', exact: true }).click();
   await page.getByLabel('导入主题文件', { exact: true }).setInputFiles({
     name: 'theme-studio.json',
     mimeType: 'application/json',

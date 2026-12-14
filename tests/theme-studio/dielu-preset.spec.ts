@@ -97,7 +97,7 @@ test('迭鹿迁移可撤销并通过 JSON 恢复，保留原有编辑', async ({
   expect(document.overrides.light['--dielu-brand-cyan']).toBe('#a7e9ff');
   expect(document.overrides.light).not.toHaveProperty('--semi-color-danger');
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
+  await page.getByRole('button', { name: '恢复默认样式', exact: true }).click();
   await page
     .getByLabel('导入主题文件', { exact: true })
     .setInputFiles({ name: 'dielu.json', mimeType: 'application/json', buffer: Buffer.from(json) });
