@@ -1,6 +1,6 @@
 # Icon
 
-The icon packages align with Semi Design v2.102.0: `@aifuxi/semi-icons-vue` ships the `Icon` base plus 523 stable icons, and `@aifuxi/semi-icons-lab-vue` ships the `Icon` base plus 84 colored Lab icons. The main UI package root export and the `@aifuxi/semi-ui-vue/icon` subpath both forward the stable `Icon` base. Icons keep the pinned `<span role="img">` + `<svg>` structure, classes, size tokens, rotation and multi-fill contracts.
+The icon packages align with Semi Design: `@aifuxi/semi-icons-vue` ships the `Icon` base plus 527 stable icons, and `@aifuxi/semi-icons-lab-vue` ships the `Icon` base plus 84 colored Lab icons. The main UI package root export and the `@aifuxi/semi-ui-vue/icon` subpath both forward the stable `Icon` base. Icons keep the pinned `<span role="img">` + `<svg>` structure, classes, size tokens, rotation and multi-fill contracts.
 
 ## Basic usage
 
@@ -73,7 +73,7 @@ Slots: `default` (custom SVG content). Exposed: `element` (the root `span` ref).
 
 ### Icon exports
 
-- `@aifuxi/semi-icons-vue`: default `Icon`, `convertIcon` and 523 named icons (e.g. `IconHome`, `IconDelete`).
+- `@aifuxi/semi-icons-vue`: default `Icon`, `convertIcon` and 527 named icons (e.g. `IconHome`, `IconDelete`).
 - `@aifuxi/semi-icons-lab-vue`: default `Icon` and 84 colored Lab icons.
 - The `@aifuxi/semi-ui-vue` root export and `@aifuxi/semi-ui-vue/icon` subpath forward the stable `Icon` base with matching default and named exports.
 

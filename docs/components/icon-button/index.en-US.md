@@ -1,6 +1,6 @@
 # IconButton
 
-IconButton preserves the public icon-button export from Semi Design `v2.102.0`. The pinned upstream
+IconButton preserves the public icon-button export from Semi Design. The pinned upstream
 changelog marks it as no longer recommended, so new code should normally use the `Button` `#icon`
 slot. Use this component when an existing integration depends on the IconButton entry or its fixed
 `with-icon` DOM/class contract.

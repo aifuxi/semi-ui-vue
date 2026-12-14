@@ -1,12 +1,9 @@
 # Lottie v2.102.0 对齐矩阵
 
-## 基线与路线
+## 对照来源
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 固定 `content/order.js` 在 HotKeys 后列出 Lottie。Chat、MarkdownRender 与
-  JsonViewer 仍受较重运行时或 Worker 链路阻塞；Lottie 只依赖独立的
-  `lottie-web@5.13.0`，可单独验证容器、实例与生命周期，因此作为下一切片。
 - 源码证据：
   - Adapter/API/DOM：`packages/semi-ui/lottie/index.tsx`。
   - Foundation/常量：`packages/semi-foundation/lottie/{foundation,constants}.ts`。

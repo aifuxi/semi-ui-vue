@@ -1,6 +1,6 @@
 # Image
 
-Vue 3 image display and preview components aligned with Semi Design v2.102.0. `Image` is the default export; grouped preview is the named `ImagePreview` export.
+Vue 3 image display and preview components aligned with Semi Design. `Image` is the default export; grouped preview is the named `ImagePreview` export.
 
 ```vue
 <script setup lang="ts">

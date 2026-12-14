@@ -1,6 +1,6 @@
 # Tag 标签
 
-`Tag` 对齐 Semi Design v2.102.0 的标签、标签组与组合标签。支持颜色、类型、尺寸、形状、头像、图标、关闭、受控可见性、折叠标签组、Popover 和键盘操作。
+`Tag` 对齐 Semi Design 的标签、标签组与组合标签。支持颜色、类型、尺寸、形状、头像、图标、关闭、受控可见性、折叠标签组、Popover 和键盘操作。
 
 ```vue
 <script setup lang="ts">

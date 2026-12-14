@@ -1,13 +1,9 @@
 # AudioPlayer v2.102.0 对齐矩阵
 
-## 基线与路线
+## 对照来源
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 当前 README 为 73/85，固定 `content/order.js` 在 Locale 之后的可独立验收项为
-  AudioPlayer。JsonViewer 仍依赖独立 Worker 核心，Chat/MarkdownRender 仍处于较重
-  Markdown/AI 链路；AudioPlayer 只复用已经 ready 的 Button、Tooltip、Popover、
-  Dropdown、Image、Locale 与 Icons，因此作为下一切片。
 - 源码证据：
   - Adapter/API/DOM：`packages/semi-ui/audioPlayer/{index,audioSlider,utils}.tsx`。
   - Foundation/常量/样式：`packages/semi-foundation/audioPlayer/`。

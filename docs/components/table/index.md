@@ -1,6 +1,6 @@
 # Table 表格
 
-Table 对齐 Semi Design v2.102.0，保留 `.semi-table*` DOM/class、选择、排序过滤、分页、展开、树形/分组、固定列、虚拟化、滚动与 ARIA 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/table` 子路径，默认导出与命名 `Table` 一致，并附带复合静态成员 `Table.Column` 与 `DEFAULT_KEY_COLUMN_SELECTION`/`DEFAULT_KEY_COLUMN_EXPAND`。
+Table 对齐 Semi Design，保留 `.semi-table*` DOM/class、选择、排序过滤、分页、展开、树形/分组、固定列、虚拟化、滚动与 ARIA 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/table` 子路径，默认导出与命名 `Table` 一致，并附带复合静态成员 `Table.Column` 与 `DEFAULT_KEY_COLUMN_SELECTION`/`DEFAULT_KEY_COLUMN_EXPAND`。
 
 ## 基础使用
 

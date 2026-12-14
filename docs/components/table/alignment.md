@@ -1,10 +1,9 @@
 # Table v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：实时提交历史已完成 `SideSheet`；`Table` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Pagination、Checkbox/Radio、Dropdown、Empty、Icon、Resizable、ConfigProvider/Locale、默认主题与滚动测试基础设施均已进入 `ready`。Table 不依赖后续 Tag、Timeline、Notification 或 Feedback，可独立形成发布与 Chromium 验收闭环。
-- 唯一基线：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter/公开类型/DOM：`packages/semi-ui/table/`；Foundation/常量/样式：`packages/semi-foundation/table/`；默认主题：`packages/semi-theme-default/scss/`；中英文 API、示例与测试：`content/show/table/`、`packages/semi-ui/table/__test__/table.test.js` 与 `_story/`。
 
 ## Vue 组件边界
@@ -72,7 +71,7 @@
 - SSR：根入口/子路径 import、基础/空态/树/选择 renderToString 与 hydration。
 - Chromium：同一固定 Chromium 进程的 React/Vue 来源、公开行为、computed style、几何；桌面/移动 light/dark 与 RTL 成对最小截图，Playwright 阈值后再直接比较独立 PNG buffer。
 - 发布：根/`table` default/named ESM 与声明、复合 `Table.Column` 与 `DEFAULT_KEY_COLUMN_*` 常量（单元用例从 `./index` 固定）、tree-shaking、根/独立样式、SSR-safe import、真实 tarball 离线消费、许可证和 SPDX SBOM。
-- 静态文档：仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md) 覆盖 props/Table.Column/slots/events/exposed、选择/排序过滤/分页/展开/树形分组/固定列/虚拟化、可访问性与 React→Vue 映射；`coverage.md` 保留退役站点的历史映射。
+- 静态文档：仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md) 覆盖 props/Table.Column/slots/events/exposed、选择/排序过滤/分页/展开/树形分组/固定列/虚拟化、可访问性与 React→Vue 映射。旧站点的映射见[历史清单](coverage.md)。
 - ReactNode/render props/children/className 映射为 Vue VNodeChild/函数/slots/class；`v-model` 不替代上游受控状态。这些是框架原生映射，不构成能力损失。
 - 验证结果：`pnpm check` 全链通过（90 个测试文件、657 项单元/SSR 测试）；Table 自身 15 项公开行为/SSR 测试通过；7 项 Table 专属 Chromium 测试覆盖来源、DOM、computed style、几何、桌面/移动 light/dark 与 RTL，5 组 React/Vue 独立 PNG buffer 直接字节相等。
 - 发布结果：根/`table` ESM 与声明、根/独立 `table.css`、SSR-safe import、许可证、第三方声明和 SPDX SBOM 均通过真实 tarball 离线安装消费；公开 `.d.ts` 不含私有 Foundation 或 vendor 路径。
@@ -131,7 +130,7 @@ Dynamic 首次排序的完整 sorter 经消费者回填 columns 后，其空 fil
 
 固定公开入口按 resizable 的真假选择 NormalTable 或 ResizableTable，真假变化会卸载旧内部实例。Vue 的公开 Table 保留完整 props、emits、slots 和 getCurrentPageData，再按该模式重建私有 TableCore：非受控查询、选择、展开及分页重新读取当前默认值；受控值继续服从当前 props；拖动列宽、过滤菜单临时状态、滚动位置、虚拟测量缓存和监听器均随内部实例清理。true 与配置对象之间切换保持实例。原始 VNode props 在每次 render 透传，缺省 Boolean 不被包装层补成显式值；保留原有 data 属性、class/style 与 slot 行为，保留公开 ref 和 Table.Column/常量。公开事件只经一个 emit 入口，普通展开和分组展开不再同时直接调用同名 prop，模式切换本身不产生选择、展开或 change 通知。
 
-本轮定向单测对应以下公开契约。旧文档批次与覆盖账本已[退役](../../documentation/README.md)；浏览器、视觉和产物有效性需按[验证入口](../../testing/validation.md)核对当前输入，历史文档结果不替代组件证据。
+本轮定向单测对应以下公开契约。浏览器、视觉和产物有效性需按[验证入口](../../testing/validation.md)核对当前输入，历史文档结果不替代组件证据。
 
 | 定向单测                                                                                              | 覆盖契约                                                                                                                    |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

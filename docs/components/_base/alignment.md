@@ -2,7 +2,7 @@
 
 ## 基线与范围
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 上游根入口公开 `BaseFoundation` 与 `BaseComponent`；公开深层入口还包含
   `_base/base`、`_base/baseComponent`、`_base/reactUtils`。

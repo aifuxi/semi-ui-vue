@@ -1,11 +1,10 @@
 # DatePicker v2.102.0 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 公开入口：`packages/semi-ui/datePicker/index.tsx` 与 `datePicker.tsx`；状态机来自 `packages/semi-foundation/datePicker/`，样式来自 `datePicker.scss`、`animation.scss`、`rtl.scss` 与默认主题 Token。
 - 文档与无障碍：`content/input/datepicker/index.md`、`index-en-US.md`；行为补充来自 `packages/semi-ui/datePicker/__test__/datePicker.test.js` 与 `cypress/e2e/datePicker.spec.js`。
-- 当前 README 路线把 DatePicker 放在 ColorPicker 之后。Calendar、TimePicker、Popover、Input、Button、ScrollList、ConfigProvider、Icon 与 `date-fns`/时区依赖均已 ready，因此不再有公开依赖阻塞，可独立形成第 65 个根模块切片。
 
 ## 组件边界
 

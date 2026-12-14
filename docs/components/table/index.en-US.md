@@ -1,6 +1,6 @@
 # Table
 
-Table aligns with Semi Design v2.102.0 and keeps the `.semi-table*` DOM/classes, selection, sorting/filtering, pagination, expansion, tree/grouping, fixed columns, virtualization, scrolling and ARIA contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/table` subpath; the default and named `Table` exports are the same object and carry `Table.Column` plus `DEFAULT_KEY_COLUMN_SELECTION`/`DEFAULT_KEY_COLUMN_EXPAND`.
+Table aligns with Semi Design and keeps the `.semi-table*` DOM/classes, selection, sorting/filtering, pagination, expansion, tree/grouping, fixed columns, virtualization, scrolling and ARIA contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/table` subpath; the default and named `Table` exports are the same object and carry `Table.Column` plus `DEFAULT_KEY_COLUMN_SELECTION`/`DEFAULT_KEY_COLUMN_EXPAND`.
 
 ## Basic usage
 

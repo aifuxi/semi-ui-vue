@@ -1,6 +1,6 @@
 # Toast 提示
 
-Toast 用于在操作后给出短暂、及时的结果反馈。Vue 版本以 Semi Design v2.102.0 为基线，保留 `.semi-toast-*` DOM/class、主题 Token、命令式方法、工厂实例和上下文 holder。
+Toast 用于在操作后给出短暂、及时的结果反馈。Vue 实现保留 `.semi-toast-*` DOM/class、主题 Token、命令式方法、工厂实例和上下文 holder。
 
 ## 基本用法
 

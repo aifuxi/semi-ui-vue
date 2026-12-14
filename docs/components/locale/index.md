@@ -1,6 +1,6 @@
 # Locale 多语言上下文
 
-LocaleProvider 向当前 Vue 子树提供 Semi v2.102.0 语言数据，LocaleConsumer 可让自定义
+LocaleProvider 向当前 Vue 子树提供 Semi Design 语言数据，LocaleConsumer 可让自定义
 组件读取指定组件的文案、locale code、date-fns locale 与 currency。若同时存在
 ConfigProvider，其 locale 优先。
 
@@ -76,7 +76,7 @@ const locale = computed(() => (japanese.value ? jaJP : enGB));
 
 ## 语言源
 
-固定 v2.102.0 的 57 个语言源均通过
+全部 57 个语言源均通过
 `@aifuxi/semi-ui-vue/locale/source/<文件名>` 默认导出，例如 `zh_CN`、`en_US`、
 `en_GB`、`ja_JP`、`ar`。这些入口可独立 tree-shake，并支持 SSR import。
 

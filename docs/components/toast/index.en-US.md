@@ -1,6 +1,6 @@
 # Toast
 
-Toast provides brief and timely feedback after an operation. The Vue port follows Semi Design v2.102.0 and preserves the `.semi-toast-*` DOM/classes, theme tokens, imperative methods, factory instances, and context holder.
+Toast provides brief and timely feedback after an operation. The Vue port follows Semi Design and preserves the `.semi-toast-*` DOM/classes, theme tokens, imperative methods, factory instances, and context holder.
 
 ## Basic usage
 

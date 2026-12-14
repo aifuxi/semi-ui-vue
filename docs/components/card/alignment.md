@@ -1,14 +1,13 @@
 # Card v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 Calendar；Card 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`packages/semi-ui/card/index.tsx`、`cardGroup.tsx`、`meta.tsx`。
 - 常量、样式与 RTL：`packages/semi-foundation/card/constants.ts`、`variables.scss`、`card.scss`、`rtl.scss`。
 - 默认主题与 Token：`packages/semi-theme-default/scss/index.scss`、`global.scss`、`variables.scss`。
 - 文档与行为语料：`content/show/card/index.md`、`index-en-US.md`、`packages/semi-ui/card/__test__/card.test.js`、`_story/card.stories.tsx`。
-- Card 复用已经进入 `ready` 的 Typography、Space 与 Avatar。内置 loading 只需要固定 Skeleton 的 Title/Paragraph DOM 与样式子集，由 Card 私有占位组件承载，不提前发布后续 Skeleton 公共组件，因此可以独立形成完整切片。
+- Card 复用 Typography、Space 与 Avatar。内置 loading 使用私有占位组件渲染 Skeleton 的 Title/Paragraph 结构。
 
 ## Vue 组件边界
 
@@ -92,7 +91,7 @@ Card 是纯组合容器，没有 Foundation 状态机、Portal、Observer 或全
 
 - ReactNode props 均保留 render-function 可用的 VNodeChild prop，同时提供 Vue 命名 slots；slot 优先级在迁移表逐项说明，用户能力不减少。
 - `Card.Meta` 同时提供更符合 Vue 导入习惯的 `CardMeta`；`Card.Group` 不属于固定 React 入口，Vue 提供独立 `CardGroup`，不额外伪造复合属性。
-- Card 内置 loading 使用私有 `CardSkeleton` 复现固定 Card 实际调用的 Skeleton DOM；不提前暴露尚未完成垂直切片的 Skeleton 公共 API。这是发布边界隔离，不改变 Card 的 DOM、样式或行为。
+- Card 内置 loading 使用私有 `CardSkeleton` 复现固定 Card 实际调用的 Skeleton DOM，不导出该私有组件。
 - 无 accepted visual/behavior deviation；任何未解释差异均阻止 `pending -> ready`。
 
 ## 验收结论

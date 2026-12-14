@@ -1,10 +1,9 @@
 # Spin v2.102.0 对齐矩阵
 
-状态：`ready`（2026-08-29）。唯一基线为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+初次验收状态：`ready`（2026-08-29）。初次对照来源为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
-## 选择理由与组件边界
+## 组件边界
 
-- 当前提交历史已完成 `Skeleton`；固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件是 `Spin`。
 - Spin 只依赖已就绪的 ConfigProvider 全局默认值、默认主题 Token 与现有动效/SSR/Chromium 基础设施，不依赖后续 Toast，可独立形成发布闭环。
 - `Spin.vue` 单独负责公开 props/slots、Foundation delay 状态、固定 SVG、包装内容和 attrs 边界；没有可独立复用的业务子区，不拆分额外公开组件。
 - delay 计时复用私有 `SpinFoundation` 隔离入口；公开源码、运行时和声明不暴露 `vendor/**`。

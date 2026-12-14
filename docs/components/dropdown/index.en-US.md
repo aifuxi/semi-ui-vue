@@ -1,6 +1,6 @@
 # Dropdown
 
-Dropdown presents an action menu from a trigger. The local Semi Design v2.102.0 source is the sole parity baseline; `.semi-*` DOM, Portal, keyboard focus, and theme contracts are preserved.
+Dropdown presents an action menu from a trigger. `.semi-*` DOM, Portal, keyboard focus, and theme contracts are preserved.
 
 ## Basic usage
 

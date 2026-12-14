@@ -1,8 +1,7 @@
 # Tree v2.105.2 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：最近完成 Tabs；Tree 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 固定基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - Adapter/类型/DOM：`packages/semi-ui/tree/index.tsx`、`treeNode.tsx`、`nodeList.tsx`、`indent.tsx`、`interface.ts`。
 - 状态机/工具/样式：`packages/semi-foundation/tree/foundation.ts`、`treeUtil.ts`、`constants.ts`、`tree.scss`、`animation.scss`、`rtl.scss`。

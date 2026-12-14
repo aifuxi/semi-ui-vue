@@ -1,6 +1,6 @@
 # Divider
 
-Divider logically organizes content and page regions. The implementation targets Semi Design v2.102.0 and preserves the `.semi-divider-*` and `--semi-*` compatibility surface.
+Divider logically organizes content and page regions. The implementation targets Semi Design and preserves the `.semi-divider-*` and `--semi-*` compatibility surface.
 
 ## Import
 

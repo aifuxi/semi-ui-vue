@@ -1,8 +1,6 @@
 # Slider v2.102.0 对齐矩阵
 
-## 选择与源码证据
-
-Slider 是固定 `vendor/semi-design/content/order.js` 中 Rating 之后、Switch 之前的表单组件；Rating、Select、Switch、Tooltip 与 ConfigProvider 已进入 `ready`，因此 Slider 的拖拽、键盘、RTL、受控状态和 Tooltip 依赖都能独立验收，不需要提前引入 Form、日期或 Tree 组件域。
+## 源码证据
 
 - 公开 Adapter：`vendor/semi-design/packages/semi-ui/slider/index.tsx`
 - Foundation：`vendor/semi-design/packages/semi-foundation/slider/{foundation,constants}.ts`

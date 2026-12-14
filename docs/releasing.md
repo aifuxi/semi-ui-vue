@@ -22,7 +22,7 @@ CI 使用官方 CLI 校验格式、包名和版本计划，并要求新增一份
 
 quality 传递构建产物，官方 pack 创建 artifact。pack-verify 等待本次运行列出该 artifact ID，再按同一 ID 下载文件，执行 Node 隔离消费检查并记录候选 SHA、原计划摘要和六包 SHA-512。publish 只接收已通过验证的 artifact ID，不重建、不执行 workspace 生命周期脚本。
 
-文档站、站点部署和旧逐示例验收不属于包发布门禁。静态 API 与迁移说明仍需准确，实际公开包继续保留独立品牌、MIT、第三方归属和 SBOM。
+文档站的构建和部署独立于 npm 发布。静态 API 与迁移说明仍需准确，实际公开包继续保留独立品牌、MIT、第三方归属和 SBOM。
 
 ### 构建与检查证据复用
 
@@ -43,7 +43,7 @@ quality 传递构建产物，官方 pack 创建 artifact。pack-verify 等待本
 
 `release:check` 是完整本地只读发布验证入口，组合公开包源码、单测、产物、组件与 consumer 浏览器回归，不运行文档站检查；可按影响和执行阶段复用输入未变的有效结果，无须重复运行总命令。组件浏览器默认构建后 preview、完整 Chromium 新 headless、3 workers、0 retries。`PACK_DIR=/绝对路径 pnpm verify:pack-isolated` 验证官方 pack 输出，未指定 `PACK_DIR` 时保留日常本地打包模式。`release:verify` 检查包身份、许可、私有依赖与产物泄漏，不要求预先存在 Git 标签。
 
-所有发布使用固定 concurrency，npm Environment 审批前可查看 `release-evidence` artifact 和 job summary。候选必须仍是 master 当前提交，发布前再次核对；渠道存在更新版本时拒绝回拨。旧 `v*` 标签保留为历史，不再触发发布。新标签和 GitHub Release 使用 `@aifuxi/包名@版本`，每次六包同版产生六个 Release。
+所有发布使用固定 concurrency，npm Environment 审批前可查看 `release-evidence` artifact 和 job summary。候选必须仍是 master 当前提交，发布前再次核对；渠道存在更新版本时拒绝回拨。包级标签和 GitHub Release 使用 `@aifuxi/包名@版本`，每次六包同版产生六个 Release。
 
 ## next 与稳定版
 
@@ -59,7 +59,7 @@ quality 传递构建产物，官方 pack 创建 artifact。pack-verify 等待本
 
 恢复解析（`select-mode`）检出当前 master 的发布工具运行，候选只用于身份与不变量校验；这样对恢复流程自身的修复能被下一次恢复直接使用，而不必回填到旧候选。
 
-CLI 3.0.2 对原计划重跑仍会尝试已发布包，且仅识别特定重复发布错误文字。Verdaccio 6.10.3 / pnpm 12.3.4 的真实恢复演练确认，直接重跑会因 409 中断。因此失败发生在 publish 之后时，使用 `workflow_dispatch`，填写原始成功通过 quality、pack-verify 的 run ID 和精确候选 SHA。browser CI job 已移除；候选对应的本地组件结果仍按输入有效性复用。不要仅重跑 publish job。
+发布部分成功后直接重跑原计划会再次尝试已发布的包，可能触发 HTTP 409。使用 `workflow_dispatch`，填写原始通过 quality 和 pack-verify 的 run ID 及精确候选 SHA。不要单独重跑 publish job。按输入有效性判断能否复用本地组件验证结果。
 
 恢复入口核对原运行来源、检查结果、候选和未过期 artifact，重新验证原 tarball。`prepare-release-recovery.mjs` 调用官方 `publish-plan`，仅把剩余官方计划重新绑定原 tarball；它不计算版本、不自行选择待发布包、不打包、不发布。计划的版本、访问策略与渠道必须与原计划一致。衍生计划与原六包 tarball 另存 `recovery-pack`，由官方 publish 子 Action 执行。已发布包必须先通过 integrity 核对。
 
@@ -76,14 +76,12 @@ CLI 3.0.2 对原计划重跑仍会尝试已发布包，且仅识别特定重复�
 
 `pnpm release:postcheck <release-evidence.json>` 按完整六包清单等待 npm 上的版本、dist-tag 和 provenance 可见，逐包从元数据中的官方 registry 地址完整下载 tarball，并校验 SHA-512。六包均可下载后，核对精确内部依赖、provenance 和 GitHub 标签及 Release，再以独立缓存从官方 registry 安装，运行签名审计和 SSR import。
 
-元数据缺失和 tarball 下载返回 HTTP 404 都纳入同一传播预算。`2.2.4` 的主包曾在元数据就绪后继续返回 404。六包并行轮询，退避从 2 秒递增到 30 秒上限，默认预算 10 分钟，可用 `POSTCHECK_PROPAGATION_TIMEOUT_MS` 覆盖。下载的其他 HTTP 错误、完整性、内部依赖、签名或 SSR import 校验失败时直接报错。
+元数据缺失和 tarball 下载返回 HTTP 404 都纳入同一传播预算。六包并行轮询，退避从 2 秒递增到 30 秒上限，默认预算 10 分钟，可用 `POSTCHECK_PROPAGATION_TIMEOUT_MS` 覆盖。下载的其他 HTTP 错误、完整性、内部依赖、签名或 SSR import 校验失败时直接报错。
 
-## 外部配置与当前状态
+## 发布前核对外部配置
 
 版本机器人需要仅安装于本仓库的 GitHub App，Contents / Pull requests 写权限；配置仓库变量 `RELEASE_APP_ID`、`RELEASE_BOT_LOGIN` 与 secret `RELEASE_APP_PRIVATE_KEY`。App token 只进入 version job，不进入 npm 发布 job。必须实证 App 创建和更新的 PR 能触发 CI。
 
 发布前应保护 master，并核对 npm Environment 审核。六个公开包的 npm Trusted Publisher 均应指向 `aifuxi/semi-ui-vue` / `publish.yml` / `npm`。OIDC 配置和真实首发属于外部验收，不由本地检查证明。
 
-2026-09-11 历史核对结论：npm Environment 已有 required reviewer `aifuxi`；master 的 `protected=false`；仓库级 Actions variables/secrets 列表为空；五包 registry 均为 `next=0.1.0-alpha.4`、`latest=0.1.0-alpha.0`，见[迁移记录](../ai-work/20260911-125341-changesets-migration.md)。当时未创建 App、修改远端配置或发布 npm。准备新候选时重新核对这些外部状态，不把历史结论当作当前检查结果。
-
-迁移方案及原验收定义见 [迁移计划](changesets-migration-plan.md)。历史审计中的旧命令仅为当时证据，不是现行发布入口。
+发布前重新核对仓库保护规则、Actions 配置、npm 授权及六包的实际版本与 dist-tag。

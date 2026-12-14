@@ -1,6 +1,6 @@
 # Typography 版式
 
-提供标题、正文、段落、链接、复制、截断和数值格式化。基线为 Semi Design v2.102.0，并保留 `.semi-typography*` 与 `--semi-*` 样式兼容契约。
+提供标题、正文、段落、链接、复制、截断和数值格式化。Vue 实现保留 `.semi-typography*` 与 `--semi-*` 样式兼容契约。
 
 ## 引入
 

@@ -1,6 +1,6 @@
 # Chat
 
-`Chat` is aligned with Semi Design `v2.102.0` and provides controlled messages, role bubbles, Markdown, attachments, hints, feedback actions, context dividers, and an input area.
+`Chat` is aligned with Semi Design and provides controlled messages, role bubbles, Markdown, attachments, hints, feedback actions, context dividers, and an input area.
 
 ```vue
 <script setup lang="ts">

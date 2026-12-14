@@ -1,6 +1,6 @@
 # Modal
 
-Modal aligns with Semi Design v2.102.0 and keeps the `.semi-modal*` DOM/classes, Portal, mask, scroll lock, focus trap, motion and imperative API contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/modal` subpath, with the named `Modal` (including statics) and `useModal` exports; the default export is the same object.
+Modal aligns with Semi Design and keeps the `.semi-modal*` DOM/classes, Portal, mask, scroll lock, focus trap, motion and imperative API contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/modal` subpath, with the named `Modal` (including statics) and `useModal` exports; the default export is the same object.
 
 ## Basic usage
 

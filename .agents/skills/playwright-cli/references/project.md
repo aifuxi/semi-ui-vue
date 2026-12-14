@@ -13,7 +13,7 @@
 
 ## 契约与证据
 
-- 唯一行为基线是只读 `vendor/semi-design` 的 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。以现有组件契约组织场景，不额外创建通用 seed／plan 账本或机械限制每个文件只能有一个测试。
+- 唯一行为基线是只读 `vendor/semi-design`，版本与提交见[上游清单](../../../../docs/inventory/README.md)。以现有组件契约组织场景，不额外创建通用 seed／plan 账本或机械限制每个文件只能有一个测试。
 - CLI 的录制结果用于提取操作和稳定 locator，必须补充公开行为断言。Vue 当前页面的表现不能作为预期值来源；React／Vue 来源核验和正式几何／像素比较仍由项目测试负责。
 - 通用 test-generation／heal 指引涉及按页面现状改写预期、`fixme` 或扩大容差时，改为先核对固定 Semi 契约并修复真实缺陷；失败、跳过和 flaky 不计验收通过。不要用固定等待、重试或覆盖旧图片制造通过。
 - 自动回归默认 3 workers、0 retries。CLI 临时操作不会替代 `pnpm test:browser`、`pnpm test:consumer`、Vitest dom/node 或发布检查；CI 静态与 Node 产物检查通过也不能替代本地组件结果。

@@ -1,6 +1,6 @@
 # Space
 
-Space applies consistent gaps between sibling content. The implementation targets Semi Design v2.102.0 and preserves the `.semi-space-*` and `--semi-*` compatibility surface.
+Space applies consistent gaps between sibling content. The implementation targets Semi Design and preserves the `.semi-space-*` and `--semi-*` compatibility surface.
 
 ## Import
 

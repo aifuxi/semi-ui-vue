@@ -1,6 +1,6 @@
 # ScrollList
 
-ScrollList renders one or more selectable columns in a constrained height. This implementation is aligned exclusively with the pinned local Semi Design v2.102.0 source, including normal and wheel modes, cyclic rendering, disabled items, transforms, themes, and RTL.
+ScrollList renders one or more selectable columns in a constrained height. This implementation is aligned exclusively with the pinned local Semi Design source, including normal and wheel modes, cyclic rendering, disabled items, transforms, themes, and RTL.
 
 ## Basic usage
 

@@ -1,6 +1,6 @@
 # Locale context
 
-LocaleProvider supplies the pinned Semi v2.102.0 locale data to a Vue subtree. LocaleConsumer
+LocaleProvider supplies the pinned Semi Design locale data to a Vue subtree. LocaleConsumer
 lets custom components read one component locale, the locale code, the date-fns locale, and the
 currency. A surrounding ConfigProvider locale takes precedence.
 
@@ -76,7 +76,7 @@ object instead of deep-merging partial data.
 
 ## Locale sources
 
-All 57 v2.102.0 sources are default exports under
+All 57 locale sources are default exports under
 `@aifuxi/semi-ui-vue/locale/source/<fileName>`, including `zh_CN`, `en_US`, `en_GB`, `ja_JP`, and
 `ar`. Each subpath is independently tree-shakeable and SSR-safe.
 

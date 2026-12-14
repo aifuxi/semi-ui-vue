@@ -1,9 +1,8 @@
 # Avatar v2.102.0 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：最近完成 Tree；Avatar 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`packages/semi-ui/avatar/index.tsx`、`avatarGroup.tsx`、`interface.ts`、`TopSlotSvg.tsx`。
 - 状态机、常量、样式与 RTL：`packages/semi-foundation/avatar/foundation.ts`、`constants.ts`、`avatar.scss`、`animation.scss`、`rtl.scss`。
 - 默认主题与 Token：`packages/semi-theme-default/scss/index.scss`、`global.scss`、`animation.scss`。

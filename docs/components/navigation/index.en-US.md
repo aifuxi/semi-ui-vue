@@ -1,6 +1,6 @@
 # Navigation
 
-`Navigation` organizes application destinations. This Vue adapter is aligned to the pinned local Semi Design v2.102.0 source and preserves the `.semi-navigation-*` DOM/classes, states, theme, keyboard behavior, and ARIA contract.
+`Navigation` organizes application destinations. This Vue adapter is aligned to the pinned local Semi Design source and preserves the `.semi-navigation-*` DOM/classes, states, theme, keyboard behavior, and ARIA contract.
 
 ```vue
 <script setup lang="ts">

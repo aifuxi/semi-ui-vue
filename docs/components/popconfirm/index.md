@@ -1,6 +1,6 @@
 # Popconfirm 气泡确认框
 
-当操作会产生不可逆或高风险结果时，先用 Popconfirm 向用户确认。实现对齐本地 Semi Design v2.102.0，并复用 `Popover` 的 Portal、定位、键盘和焦点能力。
+当操作会产生不可逆或高风险结果时，先用 Popconfirm 向用户确认。实现对齐本地 Semi Design，并复用 `Popover` 的 Portal、定位、键盘和焦点能力。
 
 ## 基础用法
 

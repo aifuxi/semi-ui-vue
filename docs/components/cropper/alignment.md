@@ -2,7 +2,7 @@
 
 ## 基线与范围
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - React Adapter：`packages/semi-ui/cropper/index.tsx`。
 - Foundation：`packages/semi-foundation/cropper/{foundation,constants,utils}.ts`。
 - 主题：`packages/semi-foundation/cropper/{cropper,variables}.scss` 与默认全局 token。

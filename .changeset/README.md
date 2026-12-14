@@ -4,6 +4,6 @@
 
 纯文档、测试或内部工具修改使用 `pnpm changeset --empty`。CI 区分空记录与遗漏记录。不要在功能 PR 手改公开版本或手工打标签；六个公开包通过 fixed 分组同步升版。
 
-机器人维护版本 PR。当前 next 状态由官方命令生成；中间版本 0.1.0 仅用于清除旧 alpha 计数，没有发布。必须保留首份 major 记录，首个版本 PR 应产生六个公开包 1.0.0-next.0。
+机器人维护版本 PR。用 `pnpm changeset status` 查看待发布计划。预发布周期由 `.changeset/pre.json` 的 `mode` 和 `tag` 标识，文件缺省时按常规稳定版流程处理。
 
 日常操作和恢复步骤见 [发布手册](../docs/releasing.md)。

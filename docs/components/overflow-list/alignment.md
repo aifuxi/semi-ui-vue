@@ -2,8 +2,7 @@
 
 ## 基线与范围
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 当前路线：最近完成 `Modal`；`OverflowList` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 已就绪依赖：ConfigProvider、默认主题基础设施与浏览器 observer 测试夹具均已完成；OverflowList 不依赖后续 Popover、SideSheet 或 Table，可独立形成发布与浏览器验收闭环。
 - React Adapter：`packages/semi-ui/overflowList/index.tsx` 与 `intersectionObserver.tsx`。
 - Foundation：`packages/semi-foundation/overflowList/foundation.ts`、`constants.ts`、`overflowList.scss`、`rtl.scss`。

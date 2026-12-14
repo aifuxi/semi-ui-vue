@@ -1,6 +1,6 @@
 # Anchor 锚点
 
-Anchor 为长页面提供章节导航，并在滚动时同步当前章节。本实现以本地 Semi Design v2.102.0 为唯一基线。
+Anchor 为长页面提供章节导航，并在滚动时同步当前章节。本实现以本地 Semi Design v2.105.2 为唯一基线。
 
 ## 基本用法
 
@@ -78,7 +78,7 @@ const getContainer = () => document.querySelector<HTMLElement>('.article')!;
 | 事件     | 载荷                          | 说明                                     |
 | -------- | ----------------------------- | ---------------------------------------- |
 | `change` | `(currentLink, previousLink)` | 当前锚点变化；重复点击同一链接不重复触发 |
-| `click`  | `(event, currentLink)`        | 点击或 keypress 可用链接                 |
+| `click`  | `(event, currentLink)`        | 点击可用链接，或在链接上按 Enter         |
 
 ### AnchorLink / Anchor.Link
 
@@ -98,7 +98,7 @@ const getContainer = () => document.querySelector<HTMLElement>('.article')!;
 
 ## React → Vue 迁移
 
-| React v2.102.0                     | Vue                                         |
+| React v2.105.2                     | Vue                                         |
 | ---------------------------------- | ------------------------------------------- |
 | `<Anchor><Anchor.Link /></Anchor>` | 原样支持；也可显式导入 `AnchorLink`         |
 | `children`                         | 默认 slot                                   |

@@ -1,6 +1,6 @@
 # `_utils` 公共工具
 
-`_utils` 是 Semi v2.102.0 公开基础工具的 Vue 映射。工具均可按需从子路径导入，根组件
+`_utils` 是 Semi Design 公开基础工具的 Vue 映射。工具均可按需从子路径导入，根组件
 包只继续公开同一个 `semiGlobal` 单例。
 
 ```ts

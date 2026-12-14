@@ -4,17 +4,22 @@
 
 ## 当前候选准备事项
 
-2026-11-11 本地核对：六个公开包的源码版本均为 `2.1.5`，当前工作区不存在 `.changeset/pre.json`。后续版本与模式继续以包清单、Changesets 状态和官方版本计划为准，本地事实不证明 registry 已发布版本或渠道。
+从[六包固定分组](../.changeset/config.json)核对各包 `package.json`，用 `pnpm changeset status` 查看版本计划，并检查 `.changeset/pre.json` 是否存在及其模式。源码版本和计划均不能证明 registry 当前渠道。
 
-1. 为最终候选核对六包统一版本、待处理 Changesets 及实际版本计划。
-2. 按候选影响重新确认组件、产物、许可与 SBOM 的有效证据，记录未完成项。
-3. 准备实际发布时重新核对远端接入、registry 元数据与发布授权，再按发布手册执行。
+1. 核对下列差异及各组件契约中的未完成项，按候选影响确认组件、产物、许可与 SBOM 的有效证据。
+2. 准备发布时重新核对远端接入、registry 元数据与发布授权，再按[发布手册](releasing.md)执行。
+
+### v2.105.2 仍需对齐的行为
+
+- [HotKeys](components/hot-keys/alignment.md#deviation) 仍要求传入 `hotKeys`，且切换监听目标需重新挂载组件。
+- [Pagination](components/pagination/alignment.md#deviation) 支持键盘翻页和本地化读屏名称。页码的按钮角色仍覆盖 `li` 语义，待改为列表项中的原生按钮。
+- [Progress](components/progress/alignment.md#deviation) 尚未支持 `indeterminate`。line 和 circle 均需补齐未知进度的动画、类型和无障碍语义。
+
+## 历史记录的适用范围
 
 以下带日期的内容保留当时的包数量、版本和验证结论，用于历史追溯。
 
 外部接入与 next 发布已在 2026-09-18 完成：GitHub App、仓库变量/secret、master 保护、npm Environment 和五包 Trusted Publisher 都在真实发布中生效，机器人版本 PR 的创建与更新都实测触发了 CI；next 候选的质量、Chromium、隔离消费门禁、provenance、五包版本与精确依赖、包级标签/Release 和 registry 安装均已核对，见下方历史证据。
-
-Nuxt 文档站及旧逐示例验收已[退役](documentation/README.md)；现行 VitePress 站点作为文档入口维护，但不属于公开包发布门禁。
 
 ## Semi v2.105.2 基线升级（2026-11-28）
 
@@ -24,7 +29,7 @@ Nuxt 文档站及旧逐示例验收已[退役](documentation/README.md)；现行
 - Vue 回归已覆盖 Anchor 的 Enter 操作、当前链接无障碍状态，以及 Form 默认数组行首次渲染时读取表单值。Form 自动滚动随 Vue 的错误 DOM 提交执行。TextArea 清空自动高度和 Modal 的视觉顶层 Escape 在升级前已有 Vue 回归覆盖。
 - **RadioGroup、DatePicker 和 PinCode** 的实现及回归见各自组件契约。[RadioGroup](components/radio/alignment.md)、[DatePicker](components/date-picker/alignment.md)、[PinCode](components/pin-code/alignment.md)。
 - **Pagination** 已支持键盘，分页按钮的 `role` 仍覆盖 `li`，需使用内部原生按钮保留列表语义。对应 [#4005](https://github.com/DouyinFE/semi-design/pull/4005)。
-- **关闭按钮 Locale** 已接入 Banner 和 Modal。SideSheet 等其他组件的关闭按钮仍需按各自契约核对。对应 [#4098](https://github.com/DouyinFE/semi-design/pull/4098)。
+- **关闭按钮 Locale** 已接入 Banner 和 Modal。后续 [SideSheet](components/side-sheet/alignment.md) 也已通过 `useActionLabels` 接入本地化关闭名称。对应 [#4098](https://github.com/DouyinFE/semi-design/pull/4098)。
 - **Progress** 的 `indeterminate` 是新功能。Vue 需要补齐 line/circle 的视觉状态、公开类型，并在该模式隐藏百分比文本和 `aria-valuenow`。对应 [#3343](https://github.com/DouyinFE/semi-design/pull/3343)。
 
 首次生产态 Chromium React/Vue 对照共 510 项，486 项通过，24 项失败。Slider 的失焦异常和 InputNumber 的旧 React 控制台断言修复后，两个规格的 10 项专项复测通过。其余失败按实际根因修复。

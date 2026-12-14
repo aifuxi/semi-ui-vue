@@ -1,13 +1,9 @@
 # VideoPlayer v2.102.0 对齐矩阵
 
-## 基线与路线
+## 对照来源
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 当前 README 为 74/85，固定 `content/order.js` 在 AudioPlayer 后进入可独立验收的
-  VideoPlayer。它复用已 ready 的 Button、Popover、Dropdown、Tooltip、Locale、Icons 与
-  AudioSlider；JsonViewer 仍受独立 Worker 核心阻塞，因此 VideoPlayer 是当前依赖就绪的
-  下一切片。
 - 源码证据：
   - Adapter/API/DOM：`packages/semi-ui/videoPlayer/{index,videoProgress,utils,ErrorSvg}.tsx`。
   - Foundation/常量/样式：`packages/semi-foundation/videoPlayer/`。

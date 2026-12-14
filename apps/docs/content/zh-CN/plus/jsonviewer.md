@@ -100,7 +100,8 @@ JsonViewer 内部编辑器保持非受控；`value` prop 更新时会重建编�
 - `value` 更新会重建内部编辑器；编辑内容时依次触发 `change` 与 `update:value`。
 - `renderSearchButton` 是保留的 callback prop；未提供时可使用 `#searchButton` 作用域插槽。
 - `SearchControls.onXxx` 是传给渲染 callback / 插槽的控制器方法，不是组件事件。
-- `options.customRenderRule[].match/render` 与 `renderTooltip` 是嵌套或顶层 callback props；`renderTooltip` 在固定 v2.102.0 中保持兼容 no-op。
+- `options.customRenderRule[].match/render` 用于自定义内容渲染。
+- 鼠标在字符串值上停留 700 毫秒后，组件调用 `renderTooltip(value, element)`，传入该节点的显示文本和对应的 DOM 元素。返回一个 `HTMLElement` 作为提示内容。
 
 #### Vue 实例方法
 
@@ -136,19 +137,19 @@ JsonViewer 内部编辑器保持非受控；`value` prop 更新时会重建编�
 
 ### JsonViewer
 
-| 属性                    | 说明                                                    | 类型                                                                                      | 默认值                                |
-| ----------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
-| value                   | `v-model:value` 绑定的 JSON 字符串                      | string                                                                                    | `''`                                  |
-| width                   | 宽度                                                    | number \| string                                                                          | 400                                   |
-| height                  | 高度                                                    | number \| string                                                                          | 400                                   |
-| showSearch              | 是否显示搜索入口                                        | boolean                                                                                   | true                                  |
-| class                   | Vue 原生类名                                            | HTMLAttributes['class']                                                                   | —                                     |
-| className               | 样式类名                                                | HTMLAttributes['class']                                                                   | -                                     |
-| style                   | 内联样式                                                | StyleValue                                                                                | -                                     |
-| options                 | 编辑器配置                                              | JsonViewerOptions                                                                         | `{ readOnly: false, autoWrap: true }` |
-| limitSearchButtonBounds | 是否将搜索按钮拖动范围限制在组件容器内                  | boolean                                                                                   | false                                 |
-| renderSearchButton      | 搜索按钮渲染 callback；优先于 searchButton 插槽         | ( defaultSearchButton: VNodeChild, controls: JsonViewerSearchControls, ) =&gt; VNodeChild | -                                     |
-| renderTooltip           | 悬浮提示 callback；固定 v2.102.0 运行时未订阅 hoverNode | (value: string, element: HTMLElement) =&gt; HTMLElement                                   | —                                     |
+| 属性                    | 说明                                            | 类型                                                                                      | 默认值                                |
+| ----------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------- |
+| value                   | `v-model:value` 绑定的 JSON 字符串              | string                                                                                    | `''`                                  |
+| width                   | 宽度                                            | number \| string                                                                          | 400                                   |
+| height                  | 高度                                            | number \| string                                                                          | 400                                   |
+| showSearch              | 是否显示搜索入口                                | boolean                                                                                   | true                                  |
+| class                   | Vue 原生类名                                    | HTMLAttributes['class']                                                                   | —                                     |
+| className               | 样式类名                                        | HTMLAttributes['class']                                                                   | -                                     |
+| style                   | 内联样式                                        | StyleValue                                                                                | -                                     |
+| options                 | 编辑器配置                                      | JsonViewerOptions                                                                         | `{ readOnly: false, autoWrap: true }` |
+| limitSearchButtonBounds | 是否将搜索按钮拖动范围限制在组件容器内          | boolean                                                                                   | false                                 |
+| renderSearchButton      | 搜索按钮渲染 callback；优先于 searchButton 插槽 | ( defaultSearchButton: VNodeChild, controls: JsonViewerSearchControls, ) =&gt; VNodeChild | -                                     |
+| renderTooltip           | 悬停在字符串值上时，返回用于显示提示的 DOM 元素 | (value: string, element: HTMLElement) =&gt; HTMLElement                                   | —                                     |
 
 ### JsonViewerOptions
 

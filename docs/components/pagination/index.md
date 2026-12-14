@@ -1,6 +1,6 @@
 # Pagination 分页器
 
-Pagination 用于在大量数据页之间导航。本实现只以本地 Semi Design v2.102.0 为对齐基线。
+Pagination 用于在大量数据页之间导航。
 
 ## 引入
 

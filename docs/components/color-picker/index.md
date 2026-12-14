@@ -1,6 +1,6 @@
 # ColorPicker 颜色选择器
 
-ColorPicker 对齐 Semi Design v2.102.0 的颜色区域、色相/透明度滑条、格式输入、滴管与 Popover 模式。组件公开 Vue 原生 `v-model`、事件和插槽，同时保留固定版本可自然复用的名称与色彩类型。
+ColorPicker 对齐 Semi Design 的颜色区域、色相/透明度滑条、格式输入、滴管与 Popover 模式。组件公开 Vue 原生 `v-model`、事件和插槽，同时保留固定版本可自然复用的名称与色彩类型。
 
 ## 基本用法
 

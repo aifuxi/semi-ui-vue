@@ -1,6 +1,6 @@
 # Card
 
-Card is a container for a title, cover, body, actions, and footer. This Vue implementation matches the local Semi Design `v2.102.0` DOM/classes, defaults, loading state, dark theme, and RTL behavior.
+Card is a container for a title, cover, body, actions, and footer. This Vue implementation matches the local Semi Design DOM/classes, defaults, loading state, dark theme, and RTL behavior.
 
 ## Basic usage
 

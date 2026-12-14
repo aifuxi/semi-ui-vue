@@ -1,6 +1,6 @@
 # Switch 开关
 
-Switch 用于在两个互斥状态之间切换。本实现以本地 Semi Design v2.102.0 为唯一基线，保留原生 checkbox、键盘和 ARIA 行为。
+Switch 用于在两个互斥状态之间切换。Vue 实现保留原生 checkbox、键盘和 ARIA 行为。
 
 ## 基本用法
 

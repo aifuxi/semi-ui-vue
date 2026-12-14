@@ -1,6 +1,6 @@
 # Slider
 
-Slider matches Semi Design v2.102.0 for single/range values, marks, Tooltip, controlled state, mouse/touch dragging, keyboard access, vertical layout, RTL, ARIA, and theme styles.
+Slider matches Semi Design for single/range values, marks, Tooltip, controlled state, mouse/touch dragging, keyboard access, vertical layout, RTL, ARIA, and theme styles.
 
 ## Install and basic usage
 

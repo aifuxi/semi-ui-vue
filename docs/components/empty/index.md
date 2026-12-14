@@ -1,6 +1,6 @@
 # Empty 空状态
 
-Empty 用图片、标题、描述和操作区表达当前区域没有可展示内容。本实现以固定 Semi Design v2.102.0 Adapter、Foundation SCSS 和文档为唯一基线。
+Empty 用图片、标题、描述和操作区表达当前区域没有可展示内容。
 
 ## 引入
 

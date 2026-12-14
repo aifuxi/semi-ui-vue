@@ -1,6 +1,6 @@
 # PinCode 验证码输入
 
-PinCode 用于分格输入短信验证码、邀请码等短字符序列。本实现对齐本地 Semi Design `v2.102.0`，复用 Vue Input，并保留 `.semi-pincode-*` 与 `.semi-input-*` 样式契约。
+PinCode 用于分格输入短信验证码、邀请码等短字符序列。本实现对齐本地 Semi Design，复用 Vue Input，并保留 `.semi-pincode-*` 与 `.semi-input-*` 样式契约。
 
 ## 基本使用
 

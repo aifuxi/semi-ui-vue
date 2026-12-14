@@ -1,11 +1,10 @@
 # Form v2.105.2 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
 - 唯一基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - 公开入口：`packages/semi-ui/form/index.tsx`、`baseForm.tsx`、`field.tsx`、`arrayField.tsx`、`hoc/` 与 `hooks/`；状态机来自 `packages/semi-foundation/form/`，样式来自固定 `form.scss`、`rtl.scss` 和默认主题 Token。
 - 文档与测试：`content/input/form/` 以及 `packages/semi-ui/form/__test__/`。
-- 当前 README 路线在 DatePicker 后进入 Form；Input、Select、Checkbox、Radio、DatePicker、TimePicker、TreeSelect、Cascader、Upload 等公开字段依赖均已 ready，因此 Form 已可独立形成第 66 个根模块切片。
 
 ## 组件边界
 

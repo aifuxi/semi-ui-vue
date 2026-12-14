@@ -1,6 +1,6 @@
 # HotKeys 快捷键
 
-HotKeys 用固定 Semi Design v2.102.0 的组合键状态机监听键盘事件，同时渲染一致的
+HotKeys 用固定 Semi Design v2.105.2 的组合键状态机监听键盘事件，同时渲染一致的
 快捷键提示。组合中必须恰好有一个普通键，并可搭配 Meta、Shift、Alt、Control。
 
 ```ts
@@ -53,8 +53,7 @@ const panel = useTemplateRef<HTMLElement>('panel');
 </template>
 ```
 
-缺省监听 `document.body`。目标只在挂载时确定；运行中改变 getter 不会重绑，与固定
-v2.102.0 Adapter 一致。组件卸载时会从实际注册目标清理监听。
+缺省监听 `document.body`。Vue 组件仅在挂载时读取目标。需要切换目标时，请同步更换组件的 `key` 使其重新挂载。组件卸载时会从实际注册目标清理监听。
 
 ## 自定义显示
 
@@ -75,7 +74,7 @@ v2.102.0 Adapter 一致。组件卸载时会从实际注册目标清理监听。
 | `content`             | 覆盖键帽显示文本，不改变实际组合               | `string[]`                               | `hotKeys`       |
 | `getListenerTarget`   | 返回 keydown 监听目标                          | `() => HTMLElement \| null \| undefined` | `document.body` |
 | `preventDefault`      | 命中时阻止默认行为                             | `boolean`                                | `false`         |
-| `mergeMetaCtrl`       | v2.102.0 兼容 prop；固定 Foundation 中为 no-op | `boolean`                                | `false`         |
+| `mergeMetaCtrl`       | 兼容属性。设为 true 也不会合并 Meta 与 Control | `boolean`                                | `false`         |
 | `class` / `className` | 根 class                                       | `HTMLAttributes['class']`                | -               |
 | `style`               | 根内联样式                                     | `StyleValue`                             | -               |
 

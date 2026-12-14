@@ -1,6 +1,6 @@
 # Rating 评分
 
-Rating 对齐 Semi Design v2.102.0 的整星/半星评分、清空、禁用、尺寸、字符、Tooltip、键盘、ARIA、RTL 与受控状态。
+Rating 对齐 Semi Design 的整星/半星评分、清空、禁用、尺寸、字符、Tooltip、键盘、ARIA、RTL 与受控状态。
 
 ## 基本用法
 

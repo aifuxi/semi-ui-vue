@@ -1,6 +1,6 @@
 # VideoPlayer 视频播放器
 
-`VideoPlayer` 对齐 Semi Design v2.102.0 的视频播放、章节进度、音量、倍速、清晰度、
+`VideoPlayer` 对齐 Semi Design 的视频播放、章节进度、音量、倍速、清晰度、
 线路、镜像、全屏和画中画能力。组件只在浏览器挂载后访问媒体 API，可安全进行 SSR import。
 
 ```vue

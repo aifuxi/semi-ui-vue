@@ -1,4 +1,4 @@
-# JsonViewer v2.102.0 对齐矩阵
+# JsonViewer v2.105.2 对齐矩阵
 
 ## 固定证据
 
@@ -10,7 +10,7 @@
 - 中英文文档：`vendor/semi-design/content/plus/jsonviewer/`
 - 行为证据：`vendor/semi-design/cypress/e2e/jsonViewer.spec.js` 与 `_story/`
 
-固定基线为 Semi Design `v2.102.0`（`cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`）。
+固定基线为 Semi Design `v2.105.2`（`7db305200a2b0fd2b20f0559819f2fa55631e2ba`）。
 
 ## 组件边界
 
@@ -20,7 +20,7 @@
 
 ## 公开 API
 
-| React v2.102.0                          | Vue 映射                                                                                           | 默认值与门禁                                            |
+| React v2.105.2                          | Vue 映射                                                                                           | 默认值与门禁                                            |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | `value: string`                         | 同名 prop；编辑器仍为非受控，prop 改变时按上游销毁并重建                                           | `''`；验证输入编辑和 `change` 事件                      |
 | `width`, `height`                       | `number \| string`，数字转为 CSS px                                                                | 各 `400`；验证根节点与编辑器几何                        |
@@ -29,7 +29,7 @@
 | `options`                               | `JsonViewerOptions` 自包含 Vue 类型                                                                | `readOnly: false, autoWrap: true`；options 深变化后重建 |
 | `limitSearchButtonBounds`               | 同名 prop，传给 `DragMove.constrainer='parent'`                                                    | `false`；验证拖拽边界和拖后不误触                       |
 | `renderSearchButton(default, controls)` | 同名函数，返回 `VNodeChild`；另提供 `#searchButton` scoped slot                                    | 验证默认节点、控制方法和显隐态                          |
-| `renderTooltip`                         | 同名函数保留类型                                                                                   | 固定 Foundation 未订阅 `hoverNode`，见 deviation        |
+| `renderTooltip`                         | 同名函数，返回 `HTMLElement`                                                                       | 默认未设置，详见字符串悬浮提示                          |
 | `onChange`                              | `change(value)` 与 `update:value(value)` emit，支持 `v-model:value`                                | 内容改变后、重新搜索前触发                              |
 | ref methods                             | `defineExpose`：`getValue/format/search/getSearchResults/prevSearch/nextSearch/replace/replaceAll` | 真实 Worker 下逐项行为验证                              |
 
@@ -58,7 +58,7 @@
 - 可编辑 content 容器保留 core 的 `contentEditable`、selection、Enter、Backspace、方向键、undo/redo 和补全键盘逻辑。
 - 搜索输入处理 composition，搜索/替换按钮为真实 button；图标按钮补充与本地化文案一致的 `aria-label`。
 - 搜索选项为可聚焦 button 语义，`aria-pressed` 表达激活态；这是 Vue 原生可访问映射，不改变上游 class/视觉结构。
-- 验证关闭按钮、前后结果、读只替换禁用、编辑区与搜索输入的焦点行为。
+- 验证关闭按钮、前后结果、只读时禁用替换、编辑区与搜索输入的焦点行为。
 
 ## Worker、SSR、清理与响应式
 
@@ -82,11 +82,9 @@
 - 真实 tarball 消费验证根/子路径导入、类型、SSR import、Worker 内联（无额外 vendor/worker 文件请求）、编辑/搜索 API 与许可证/SBOM。
 - 定向单测覆盖公开 DOM、emits、expose、Boolean 三态、composition、readOnly、custom render、resize/清理；Chromium 覆盖真实 Worker、编辑、折叠、搜索/替换、主题、移动、RTL 与 i18n。
 
-## Deviation
+## 字符串悬浮提示
 
-### `renderTooltip` 为基线兼容 no-op
-
-固定 React Adapter 把 `renderTooltip` 放入 `notifyHover`，但固定 Foundation 的 `init()` 只订阅 `customRender` 和 `contentChanged`，没有订阅 core 的 `hoverNode`，因此该回调在 v2.102.0 实际不会触发。Vue 保留同名公开类型且不额外接通，避免超出固定基线；用户影响与上游一致。如未来基线升级接通该事件，必须重新建立行为与 Portal/清理门禁。
+`v2.102.0` 的 Foundation 没有订阅 `hoverNode`。升级到 `v2.105.2` 后，core 的 `src/view/hover/hoverWidget.ts` 在鼠标停留于字符串值节点 700 毫秒后发出 `hoverNode`。Foundation 通过 Vue Adapter 的 `notifyHover` 调用 `renderTooltip(value, element)`。若返回元素，Foundation 发出 `renderHoverNode`，由 core 插入提示容器并定位。移出节点和提示区域时隐藏提示并清空内容。
 
 ## 文档回归发现的 Worker 请求隔离修复
 
@@ -108,7 +106,7 @@ Worker 专属构建同时固定 `common/worker.ts` 为 DedicatedWorker 环境，
 - 单元/SSR：JsonViewer 单测与 SSR 用例在 `pnpm check` 内通过（该轮 226 个测试文件、1295 条用例）。
 - Chromium：`tests/browser/components/json-viewer.spec.ts` 5/5 通过，覆盖固定源码来源、Worker 搜索/替换、公开 DOM、computed style/几何与 light/dark、RTL 对照截图。
 - 发布：`pnpm check:artifacts` 通过，覆盖构建（含 Worker 入口保留）、主题入口、SSR dist 枚举与真实 tarball 的 exports、类型、`json-viewer.css`、tree-shaking、许可与 SBOM。
-- 静态文档：本轮补齐仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md)，覆盖 props/events/slots/methods、options/自定义渲染、搜索与替换、可访问性/键盘、主题/RTL/SSR 与 Worker 发布边界；`coverage.md` 保留退役站点的历史映射。
+- 静态文档：本轮补齐仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md)，覆盖 props/events/slots/methods、options/自定义渲染、搜索与替换、可访问性/键盘、主题/RTL/SSR 与 Worker 发布边界。旧站点的映射见[历史清单](coverage.md)。
 
 ## 主题视觉复核（2026-11-07）
 

@@ -1,6 +1,6 @@
 # Steps
 
-Steps decomposes an ordered task into visible stages. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Steps decomposes an ordered task into visible stages.
 
 ## Import
 

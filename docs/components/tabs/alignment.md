@@ -1,10 +1,9 @@
 # Tabs 对齐矩阵
 
-## 选择与依赖
+## 依赖
 
-- 固定 `content/order.js` 中 Tabs 紧随已完成的 Steps，是当前路线的下一项。
-- Button、Icon、ConfigProvider、Tooltip/Portal 已就绪。上游 Tabs 内部使用 OverflowList、Dropdown 与 ResizeObserver；本切片只在 Tabs 边界内实现所需滚动、更多菜单与观察能力，不将这些尚未完成的公开组件标记为 `ready`。
-- 唯一参考是 `vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- Tabs 在组件内部实现滚动、更多菜单和尺寸观察，复用 Button、Icon、ConfigProvider 与 Tooltip 定位能力。
+- 初次对照来源是 `vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
 ## 组件边界
 

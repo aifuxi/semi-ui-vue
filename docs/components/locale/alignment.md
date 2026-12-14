@@ -1,14 +1,10 @@
 # Locale v2.102.0 对齐矩阵
 
-## 基线与路线
+## 对照来源
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 固定 `content/order.js` 在 ConfigProvider 后列出 Locale。此前 inventory 已确认 57 个
-  `locale/source/*.ts`，但公开 `LocaleProvider`、`LocaleConsumer` 与语言源子路径尚未形成
-  独立 Vue 发布切片，因此在 Lottie 后补齐该边界。
-- Chat、MarkdownRender、JsonViewer 仍依赖较重的 Markdown/AI 或 Worker 链路；Locale
-  只依赖既有 ConfigProvider、Vue provide/inject 和 `date-fns@2.30.0`，可独立验收。
+- Locale 提供 57 个语言源、`LocaleProvider` 与 `LocaleConsumer`，依赖 ConfigProvider、Vue provide/inject 和 `date-fns@2.30.0`。
 - 源码证据：
   - Provider/Consumer/API：`packages/semi-ui/locale/{localeProvider,localeConsumer,context,interface}.tsx`。
   - 57 份语言数据：`packages/semi-ui/locale/source/*.ts`。

@@ -2,7 +2,7 @@
 
 ## 基线与范围
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，commit
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 上游根入口只公开 `semiGlobal`，但发布清单还公开 `_utils/index`、
   `hooks/usePrevFocus`、`reactRender` 和 `semi-global` 深层入口；本切片逐项提供 Vue 映射。

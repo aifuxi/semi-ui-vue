@@ -11,4 +11,4 @@
 | 发布候选             | 具体提交及其已验证的准确包产物，按[发布手册](docs/releasing.md)发布              |
 | 对照工作台           | 维护者运行真实 React/Vue 场景的测试应用                                          |
 
-工程边界见[工作区架构](docs/architecture/workspace.md)。Nuxt 文档站及文档 `accepted` 协议已[退役](docs/documentation/README.md)，历史映射或通过数量不用于判定当前组件状态。历史 ADR、计划和工作记录描述当时决策，不作为每次任务的必读规则。
+工程边界见[工作区架构](docs/architecture/workspace.md)。组件行为以[组件契约](docs/components/README.md)和当前验证结果为准，检查范围见[验证入口](docs/testing/validation.md)。

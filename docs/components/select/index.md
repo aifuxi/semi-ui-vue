@@ -1,6 +1,6 @@
 # Select 选择器
 
-Select 对齐 Semi Design v2.102.0，保留 `.semi-select*` DOM/class、Portal 定位、多选标签、虚拟化、键盘与 ARIA 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/select` 子路径，默认导出与命名导出 `Select` 一致，并附带复合静态成员 `Select.Option`、`Select.OptGroup`。
+Select 对齐 Semi Design，保留 `.semi-select*` DOM/class、Portal 定位、多选标签、虚拟化、键盘与 ARIA 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/select` 子路径，默认导出与命名导出 `Select` 一致，并附带复合静态成员 `Select.Option`、`Select.OptGroup`。
 
 ## 基础使用
 

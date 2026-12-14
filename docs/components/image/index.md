@@ -1,6 +1,6 @@
 # Image 图片
 
-Vue 3 对齐 Semi Design v2.102.0 的图片展示与预览组件。默认导出 `Image`，分组预览使用具名导出 `ImagePreview`。
+Vue 3 对齐 Semi Design 的图片展示与预览组件。默认导出 `Image`，分组预览使用具名导出 `ImagePreview`。
 
 ```vue
 <script setup lang="ts">

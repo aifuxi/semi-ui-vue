@@ -1,6 +1,6 @@
 # Input
 
-Input, InputGroup, and TextArea target Semi Design v2.102.0. They preserve the `.semi-input*` DOM/classes, states, theme tokens, keyboard and ARIA behavior, IME handling, and TextArea resize/line-number contracts.
+Input, InputGroup, and TextArea target Semi Design. They preserve the `.semi-input*` DOM/classes, states, theme tokens, keyboard and ARIA behavior, IME handling, and TextArea resize/line-number contracts.
 
 ## Basic usage
 

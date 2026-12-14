@@ -1,6 +1,6 @@
 # TagInput
 
-TagInput turns typed content into removable and sortable tags while preserving the Semi Design v2.102.0 DOM, state, theme, and keyboard contracts.
+TagInput turns typed content into removable and sortable tags while preserving the Semi Design DOM, state, theme, and keyboard contracts.
 
 ## Basic usage
 

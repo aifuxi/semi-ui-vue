@@ -1,6 +1,6 @@
 # Navigation 导航
 
-`Navigation` 用于组织站点或应用的一级、二级入口。本实现以本地只读 Semi Design v2.102.0 为唯一基线，保留 `.semi-navigation-*` DOM/class、状态、主题与键盘语义，并用 Vue 的 props、slots、emits 和 `v-model` 表达公开契约。
+`Navigation` 用于组织站点或应用的一级、二级入口。Vue 实现保留 `.semi-navigation-*` DOM/class、状态、主题与键盘语义，并用 Vue 的 props、slots、emits 和 `v-model` 表达公开契约。
 
 ## 基础用法
 

@@ -1,6 +1,6 @@
 # `_utils` public utilities
 
-`_utils` is the Vue mapping of the public infrastructure helpers from Semi v2.102.0. Utilities
+`_utils` is the Vue mapping of the public infrastructure helpers from Semi Design. Utilities
 are available through tree-shakable subpaths, while the package root continues to expose the same
 `semiGlobal` singleton.
 

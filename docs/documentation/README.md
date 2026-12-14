@@ -1,11 +1,34 @@
-# 旧文档站退役说明
+# 文档维护
 
-Nuxt 文档站与旧逐示例验收体系于 2026-09-13 移除。组件开发、类型检查、构建、浏览器对照和包发布不再依赖旧站点；现行 VitePress 文档站位于 `apps/docs`，维护与验收入口见其 [README](../../apps/docs/README.md)。
+[文档站](../../apps/docs/README.md)使用 VitePress。站点正文、Vue 示例和静态资源都在仓库内维护。组件实现与公开 API 的对照来源见[固定基线](../inventory/README.md)。
 
-移除范围包括站点应用、REPL、站点资源与构建准备、文档浏览器矩阵、映射和批次数据、覆盖账本、压缩证据、专用工具及并行验收技能。旧 `accepted`、待恢复数量和示例映射不再用于判断当前工作完成度。删除旧机制不增加组件或示例的验收数量。
+## 修改内容
 
-保留只读 `vendor/semi-design` 固定基线、[静态组件契约](../components/)、[组件验收要求](../testing/component-contract.md)、[现有验证入口](../testing/validation.md)和[发布手册](../releasing.md)。组件缺口仍需按公开契约修复并验证。现行 Vitest、Storybook 与 Playwright 分层见已实施的[测试方案](../testing/vue-testing-strategy-proposal.md)。
+| 目标                               | 编辑位置                                                    |
+| ---------------------------------- | ----------------------------------------------------------- |
+| 用户指南与组件页                   | [站点正文](../../apps/docs/content/zh-CN/)                  |
+| 可运行的 Vue 示例                  | [示例目录](../../apps/docs/.vitepress/theme/demo/examples/) |
+| 只展示源码的示例                   | [代码清单](../../apps/docs/data/code-sources.json)          |
+| API、React 到 Vue 的映射与已知差异 | [组件契约](../components/README.md)                         |
+| 主题编辑与预览功能                 | [Theme Studio](../../apps/theme-studio/README.md)           |
 
-旧站点源码、映射与文字决策可通过 Git 历史查阅，例如 `git log -- apps/docs docs/documentation`。为缩减推送体积，`docs/documentation/evidence/`、`docs/documentation/coverage.json` 与 `ai-work/` 下的非 Markdown 附件已从当前树及未发布历史清理，原始报告、日志、诊断截图、补丁和外部快照不再保留。
+修改公开行为时，同步核对组件契约、站点 API 表和示例。站点直接消费公开包，示例应使用包的公开导出。
 
-保留的组件记录或研究材料可能引用已清理附件的历史路径和当时结果；这些路径仅说明历史背景，不再提供原始附件，也不替代当前候选的有效证据。后续运行附件放入本地已忽略目录或 CI artifacts，不提交 Git；`tests/browser/snapshots/` 中现行测试使用的基线继续保留。
+## 预览和验证
+
+在仓库根目录执行以下命令。
+
+```bash
+pnpm docs:prepare
+pnpm docs:dev
+```
+
+打开 <http://127.0.0.1:4321> 查看页面。仅修改正文或示例时，无需重复构建公开包。
+
+- 用 `pnpm --filter @workspace/docs prepare:index` 检查页面元数据、分类和示例引用。
+- 用 `pnpm --filter @workspace/docs typecheck` 检查主题与示例的类型，用 `pnpm docs:build` 验证生产构建。
+- 根据[示例梯次](component-example-complexity-tiers.md)选择浏览器测试。测试会自行构建并启动预览服务，默认使用 4321 端口。
+
+## 验证记录
+
+当前组件状态以对应契约与适用的[验证结果](../testing/validation.md)为准。日志、截图和报告放在已忽略的本地目录或 CI artifacts 中。仓库只跟踪现行测试使用的快照基线。工作记录中引用的已清理附件不随仓库提供。

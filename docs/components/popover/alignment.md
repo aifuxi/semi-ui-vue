@@ -1,9 +1,8 @@
 # Popover v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 `OverflowList`；`Popover` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`packages/semi-ui/popover/index.tsx`、`Arrow.tsx`。
 - 常量、样式、动效与 RTL：`packages/semi-foundation/popover/constants.ts`、`variables.scss`、`animation.scss`、`popover.scss`、`rtl.scss`。
 - 默认主题与 Token：`packages/semi-theme-default/scss/index.scss`、`global.scss`、`variables.scss`。
@@ -86,7 +85,7 @@ Popover 具有多个默认值为 true 的可选 Boolean prop。实现必须通�
 
 ## 验收结论
 
-当前为 `ready`，验收基于固定 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
+当时为 `ready`，验收基于固定 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
 
 - `pnpm check` 通过：84 个 Vitest 文件、616 项单元/SSR/应用契约测试全部通过；格式、Lint、全部 workspace 类型检查、源码边界、构建、主题根入口与逐组件入口、SSR-safe import 均通过。
 - Popover 定向 Playwright 回归 10/10 通过；完整 `pnpm test:browser` 327/327 通过，锁定 Chromium 覆盖 Portal、bottom/right 定位、click/hover/custom、ArrowUp/ArrowDown、Escape、焦点恢复、Element/Document scroll 重定位、桌面/移动 light/dark 与 RTL。

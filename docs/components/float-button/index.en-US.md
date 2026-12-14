@@ -1,6 +1,6 @@
 # FloatButton
 
-FloatButton hosts frequent page-level actions. It targets Semi Design v2.102.0 and preserves the `.semi-floatButton*`, `.semi-badge*`, and `--semi-*` compatibility surface.
+FloatButton hosts frequent page-level actions. It targets Semi Design and preserves the `.semi-floatButton*`, `.semi-badge*`, and `--semi-*` compatibility surface.
 
 ## Import
 

@@ -1,10 +1,8 @@
 # Checkbox v2.102.0 对齐矩阵
 
-## 选择与证据
+## 证据
 
-固定文档顺序中 `Cascader` 位于 AutoComplete 之后，但它直接依赖尚未公开验收的 Input、Popover、Trigger、Tag、TagInput、Spin、Locale、Checkbox，并复用 Tree 工具链。Checkbox 是其后的核心输入组件，也是 Cascader 与 Form 的前置依赖，因此本切片先交付 `Checkbox / CheckboxGroup`，不把多个未验收依赖域混入 Cascader。
-
-权威源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
+初次对照源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
 
 - Adapter/API/DOM：`packages/semi-ui/checkbox/{checkbox,checkboxInner,checkboxGroup,index}.tsx`、`context.ts`
 - 状态机：`packages/semi-foundation/checkbox/{checkboxFoundation,checkboxGroupFoundation,constants}.ts`

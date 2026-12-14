@@ -32,7 +32,7 @@ const themeStudioUrl = getThemeStudioUrl(import.meta.env.VITE_THEME_STUDIO_URL);
 
 ## 从默认主题开始
 
-Semi UI Vue 的默认主题以 Semi Design `v2.102.0` 为基线。使用 CSS 自定义属性调整排版，或使用下方的颜色生成器创建品牌主题。Vite 和 Rspack 的浏览器构建会随组件加载默认样式，在组件导入之后加载业务 CSS 即可。定制主题无需编写 SCSS、安装 Sass 或配置专用 Vite/Webpack 插件。
+Semi UI Vue 的默认主题以 Semi Design `v2.105.2` 为基线。使用 CSS 自定义属性调整排版，或使用下方的颜色生成器创建品牌主题。Vite 和 Rspack 的浏览器构建会随组件加载默认样式，在组件导入之后加载业务 CSS 即可。定制主题无需编写 SCSS、安装 Sass 或配置专用 Vite/Webpack 插件。
 
 ```vue
 <script setup lang="ts">
@@ -183,7 +183,7 @@ await writeFile('brand.css', css);
 | success / danger / warning  | green / red / orange |
 | tertiary、正文及灰阶填充    | grey，沿用基线映射   |
 
-状态级别、透明度和深浅差异沿用固定 Semi `v2.102.0`。浅色 primary 默认、hover、active 引用品牌 `5/6/7`；深色浅版背景引用品牌第 5 级及基线透明度。AI 渐变、数据可视化专用色、背景和浮层阴影保留基线规则和值；颜色输出不包含排版、圆角或布局覆盖。
+状态级别、透明度和深浅差异沿用固定 Semi `v2.105.2`。浅色 primary 默认、hover、active 引用品牌 `5/6/7`；深色浅版背景引用品牌第 5 级及基线透明度。AI 渐变、数据可视化专用色、背景和浮层阴影保留基线规则和值；颜色输出不包含排版、圆角或布局覆盖。
 
 生成算法独立实现并对照固定 DSM 参考结果验收，生成色盘与保存的默认主题属于两个契约。例如输入 `#0077fa` 得到的浅色第 5 级是 `0,119,250`，默认 CSS 的 `--semi-blue-5` 则保持 `0,100,250`（`#0064fa`）。不要用生成器重新生成默认主题。
 
