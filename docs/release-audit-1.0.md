@@ -21,8 +21,6 @@
 
 外部接入与 next 发布已在 2026-09-18 完成：GitHub App、仓库变量/secret、master 保护、npm Environment 和五包 Trusted Publisher 都在真实发布中生效，机器人版本 PR 的创建与更新都实测触发了 CI；next 候选的质量、Chromium、隔离消费门禁、provenance、五包版本与精确依赖、包级标签/Release 和 registry 安装均已核对，见下方历史证据。
 
-Nuxt 文档站及旧逐示例验收已[退役](documentation/README.md)；现行 VitePress 站点作为文档入口维护，但不属于公开包发布门禁。
-
 ## Semi v2.105.2 基线升级（2026-11-28）
 
 `vendor/semi-design`、React 对照应用、Inventory 和包内归属信息使用同一官方 tag。基线范围与修复条目见 [上游差异](https://github.com/DouyinFE/semi-design/compare/v2.102.0...v2.105.2) 和 [上游更新日志](https://github.com/DouyinFE/semi-design/blob/v2.105.2/content/ecosystem/changelog/index.md)。旧矩阵、静态文档素材与历史测试保留原始来源版本。

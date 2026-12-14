@@ -81,7 +81,7 @@
 - DOM、SSR 和 prop 更新回归 9/9 通过；真实 tarball 根入口与图标子路径均验证 1/2/3/4 色顺序。
 - Icon 文档双语 light/dark 和适用 RTL 共 48/48 通过，computed style、几何与逐图标截图门槛未放宽。
 - 全仓 Chromium 回归 434/434 通过。
-- [修复记录](../../../ai-work/20260906-101246-icon-fill-acceptance.md)保留当时的验证结论，原始附件已随[旧站点清理](../../documentation/README.md)。该回归已关闭，无新增 accepted deviation。
+- [修复记录](../../../ai-work/20260906-101246-icon-fill-acceptance.md)保留当时的验证结论，原始附件已清理。该回归已关闭，无新增 accepted deviation。
 
 ## 公开入口契约锁
 

@@ -10,7 +10,7 @@
 | 发布源码检查                     | `pnpm check:publish-source`：仅检查公开包、发布工具与公开生成资产，不运行文档站                            |
 | 日常本地源码集成                 | `pnpm check`：静态源码检查与 Vitest 单测                                                                   |
 | 静态组件文档                     | 格式、链接与公开契约核对；示例代码变化按实际行为选择类型或组件测试                                         |
-| 独立主题工作台                   | `pnpm theme-studio:build`、应用 lint 与 `pnpm test:theme-studio`；文档入口迁移另跑受影响 docs 测试         |
+| 独立主题工作台                   | `pnpm theme-studio:build`、应用 lint 与 `pnpm test:theme-studio`；修改文档入口时另跑相关的文档站测试       |
 | 文档示例梯次                     | 修改示例时先跑定向 hydration 单测，再以 `DOCS_EXAMPLE_TIER=tN pnpm test:docs` 构建并巡检所选梯次和公共页面 |
 | 公开 API、样式、依赖、构建链变化 | `pnpm check:artifacts`：构建、主题、SSR 与 Node tarball 消费；浏览器消费风险另跑 `pnpm test:consumer`      |
 | 共享行为全量回归或全仓审计       | `pnpm check:full`：check、artifacts、组件 Chromium 与真实安装包浏览器消费                                  |
@@ -37,8 +37,6 @@
 
 文档梯次开发使用“定向 hydration 单测 → 一次生产构建与浏览器巡检”的顺序。首次准备或资源包变化运行 `pnpm docs:prepare`；仅 UI/主题变化运行 `pnpm docs:prepare:ui`，随后 `test:docs` 只构建文档应用，不重复构建所有公开包。生产环境只输出笼统 hydration 警告时，给同一次巡检增加 `DOCS_HYDRATION_DIAGNOSTICS=1`，构建会启用 Vue 的详细 mismatch 信息。
 
-Nuxt 文档站、旧 Vue 工作台、逐示例批次、覆盖账本与正式文档证据协议已[退役](../documentation/README.md)。历史通过 Git 追溯，不恢复旧 accepted 数量；删除旧机制不能计作组件或示例通过。Rstest 配置、覆盖率补丁、旧 App 外壳测试及其专用 stubs、测试别名生成器均已移除。
-
 主题与安装包断言共用 `scripts/theme-contracts.json`；SCSS 导入顺序由主题检查验证。产物 SSR 按 exports 枚举公开 JavaScript 入口，缺失产物不能跳过。
 
 ## 隔离安装与 CI
@@ -46,5 +44,3 @@ Nuxt 文档站、旧 Vue 工作台、逐示例批次、覆盖账本与正式文�
 日常 tarball 检查复用已安装外部依赖以支持离线运行。`pnpm verify:pack-isolated` 或 `PACK_ISOLATED=1 pnpm check:artifacts` 使用临时 store、官方 registry 与严格 peer 校验，不链接 workspace 运行时依赖；它验证消费，不发布包。离线通过不能称为隔离安装通过。
 
 所有 PR 均运行 `check:changesets`。普通 PR 还运行 `test:changesets`、全仓 `check:source` 和 `verify:artifacts`。可信的纯版本 PR 仅在满足[证据复用条件](../releasing.md#构建与检查证据复用)时省略后三项。发布流水线使用 `check:publish-source`，文档站不会阻塞 npm 发布。CI 不自动运行组件单测、Storybook 交互、组件浏览器或 consumer 浏览器测试。发布时验证准确的 pack artifact 后交给 publish，详见[发布手册](../releasing.md)。CI 通过不能代替所需本地组件结果。
-
-新测试体系已实施并完成本次迁移验证。单测、覆盖率、浏览器、consumer 与故障注入证据及其适用边界见[迁移方案](vue-testing-strategy-proposal.md#当前验证状态)；后续变更应按实际影响重新选择检查范围，未运行的检查不得计为通过。
