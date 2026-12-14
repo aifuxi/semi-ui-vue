@@ -1,4 +1,4 @@
-# Toast v2.102.0 对齐矩阵
+# Toast v2.105.2 对齐矩阵
 
 ## 权威源码
 
@@ -18,7 +18,7 @@
 
 ## API 与 Vue 映射
 
-| React v2.102.0                                        | 默认值 / 行为                                            | Vue 公开契约                                                      |
+| React v2.105.2                                        | 默认值 / 行为                                            | Vue 公开契约                                                      |
 | ----------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
 | `Toast.info/warning/error/success(options \| string)` | 创建指定 type，返回 id                                   | 同名方法；内容可传字符串或 `ToastOptions`                         |
 | `Toast.close(id)`                                     | 单条离场，wrapper 保留                                   | 等价，返回 id 便于组合调用                                        |
@@ -90,9 +90,11 @@
 
 - React hook 返回 ReactElement；Vue 返回可直接渲染的 `Component`，这是框架原生 holder 映射，不损失上下文能力。
 - ReactNode 映射为 Vue `VNodeChild`；React component ref 不进入公开契约。
-- 当前无 accepted visual/behavior deviation。
+- **有意的视觉差异（2026-12-14）**：固定基线 v2.105.2 的 `toast/toast.scss` 直接用状态色覆盖内容背景。暗色模式下，默认主题的四种 `--semi-color-*-light-default` 只有 20% 不透明度，浮层下方的文字会透出。
+- Vue 的 `theme="light"` 在 `.semi-toast-content` 上以 `--semi-color-bg-3` 打底，再叠加原状态色。info、success、warning、error 分别使用 info、success、warning、danger 色。亮色模式的默认状态色完全不透明，视觉保持不变。边框、图标、`normal` 样式和全局主题变量均沿用基线。自定义主题需保持 `--semi-color-bg-3` 不透明。
+- 全量 `index.css` 和按需 `toast.css` 共用该规则。`tests/browser/components/toast.spec.ts` 在明暗模式下对照 React 的状态色，切换黑白底板核对四种提示内部像素，并在相同浮层底色上比较警告提示的渲染结果。
 
-## 验收结论
+## 历史验收结论（v2.102.0）
 
 - `./toast` 子路径公开入口提供 default `Toast`、named `Toast`、`ToastFactory`、`useToast`、常量与类型；单元与 SSR 均从公开入口导入，覆盖无 DOM 导入边界。
 - 单元与 SSR 覆盖公开入口、静态 API、Factory 隔离、holder 上下文、默认值优先级、同 id 更新、timer/hover、关闭回调、Portal、stack、RTL、自定义图标和 SSR-safe import。

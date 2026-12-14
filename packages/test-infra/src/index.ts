@@ -3387,7 +3387,8 @@ export const PARITY_SCENARIOS = [
       {
         id: 'toast-warning-light',
         selector: '.toast-scenario__warning .semi-toast-content',
-        computedStyleProperties: ['backgroundColor', 'borderColor', 'borderStyle', 'borderWidth'],
+        // light 背景分层绘制，在 Toast 专项中分别核对底色和状态色。
+        computedStyleProperties: ['borderColor', 'borderStyle', 'borderWidth'],
       },
     ],
   },

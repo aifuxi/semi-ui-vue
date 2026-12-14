@@ -28,6 +28,7 @@ const uploadKeyboardImport = './internal/upload-keyboard';
 const carouselKeyboardImport = './internal/carousel-keyboard';
 const transferKeyboardImport = './internal/transfer-keyboard';
 const aiChatInputKeyboardImport = './internal/ai-chat-input-keyboard';
+const toastLightImport = './internal/toast-light';
 const expectedImports = [
   vendorImport('semi-theme-default/scss/index.scss'),
   vendorImport('semi-theme-default/scss/global.scss'),
@@ -69,6 +70,7 @@ expectedImports.push(
   carouselKeyboardImport,
   transferKeyboardImport,
   aiChatInputKeyboardImport,
+  toastLightImport,
 );
 
 const entrySource = await readFile(themeSource('index.scss'), 'utf8');
@@ -930,6 +932,7 @@ const expectedToastImports = [
   vendorImport('semi-foundation/toast/toast.scss'),
   vendorImport('semi-icons/src/styles/icons.scss'),
   vendorImport('semi-foundation/button/iconButton.scss'),
+  toastLightImport,
 ];
 const toastEntrySource = await readFile(themeSource('toast.scss'), 'utf8');
 const actualToastImports = [...toastEntrySource.matchAll(/@import\s+['"]([^'"]+)['"];/g)].map(
