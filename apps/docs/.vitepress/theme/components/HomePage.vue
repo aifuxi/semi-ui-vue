@@ -1,49 +1,40 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { withBase } from 'vitepress';
-import {
-  IconApps,
-  IconArrowRight,
-  IconChevronRight,
-  IconCommentStroked,
-  IconConfigStroked,
-  IconCopy,
-  IconGridStroked,
-  IconMoonStroked,
-  IconTick,
-} from '@aifuxi/semi-icons-vue';
+import { IconApps, IconArrowRight, IconCopy, IconTick } from '@aifuxi/semi-icons-vue';
 import { Lottie, type LottieAnimationItem } from '@aifuxi/semi-ui-vue/lottie';
 import { version } from '@aifuxi/semi-ui-vue/package.json';
 import { docsNav, splitPageTitle } from '../composables/use-docs-data';
+import HomeResourceIcon from './HomeResourceIcon.vue';
 import { createHomeMotion } from './home-motion';
 import '@aifuxi/semi-theme-default/lottie.css';
 
 const resources = [
   {
-    icon: IconGridStroked,
+    icon: 'icons',
     title: '图标库',
     description: '查找并复制图标代码',
     path: '/zh-CN/basic/icon',
   },
   {
-    icon: IconConfigStroked,
+    icon: 'theme',
     title: '定制主题',
-    description: '设置配色、字体与圆角',
+    description: '调整配色与圆角',
     path: '/zh-CN/advanced/customize-theme',
   },
   {
-    icon: IconMoonStroked,
+    icon: 'night',
     title: '暗色模式',
     description: '切换页面或局部主题',
     path: '/zh-CN/advanced/dark-mode',
   },
   {
-    icon: IconCommentStroked,
+    icon: 'chat',
     title: 'AI 对话',
-    description: '展示流式消息与思考块',
+    description: '查看流式对话示例',
     path: '/zh-CN/ai/aiChatDialogue',
   },
-];
+] as const;
 const groups = docsNav.categories.filter(
   ({ id }) => !['start', 'advanced', 'experience'].includes(id),
 );
@@ -91,7 +82,13 @@ onBeforeUnmount(() => {
     <section class="hero" aria-labelledby="home-title">
       <div class="intro">
         <div class="title">
-          <h1 id="home-title">Semi UI Vue</h1>
+          <h1 id="home-title">
+            Semi UI
+            <span
+              >Vue<svg viewBox="0 0 175 16" fill="currentColor" aria-hidden="true">
+                <path d="M1 12Q65 -5 168 5C177 6 174 11 170 11Q83 7 5 16Z" /></svg
+            ></span>
+          </h1>
           <a
             class="release"
             href="https://www.npmjs.com/package/@aifuxi/semi-ui-vue"
@@ -126,8 +123,9 @@ onBeforeUnmount(() => {
     </section>
     <nav class="resources" aria-label="设计与开发资源">
       <a v-for="resource in resources" :key="resource.path" :href="withBase(resource.path)">
-        <component :is="resource.icon" class="resource-icon" aria-hidden="true" />
-        <strong>{{ resource.title }} <IconChevronRight size="small" aria-hidden="true" /></strong>
+        <HomeResourceIcon :name="resource.icon" class="resource-icon" />
+        <IconArrowRight class="resource-arrow" aria-hidden="true" />
+        <strong>{{ resource.title }}</strong>
         <span>{{ resource.description }}</span>
       </a>
     </nav>

@@ -148,7 +148,7 @@ test('首页可复制安装命令，按分类浏览组件并进入文档', async
   await expect(page.locator('.header-title')).toHaveText('选择器');
 });
 
-test('首页图层自动浮动，开启减少动态效果后保持静止', async ({ page }) => {
+test('首页组件画布自动播放，开启减少动态效果后保持静止', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const illustration = page.locator('main .semi-lottie');

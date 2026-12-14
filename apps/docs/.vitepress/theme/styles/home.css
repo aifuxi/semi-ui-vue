@@ -2,33 +2,55 @@
   --ink: var(--semi-color-text-0);
   --muted: var(--semi-color-text-1);
   --line: var(--semi-color-border);
-  --blue: var(--semi-color-primary);
+  --blue: #3454ed;
+  --paper: #f5f7ff;
+  --card: var(--semi-color-bg-0);
+  --outline: var(--semi-color-border);
   margin: auto;
   max-width: 1248px;
   padding: 0 48px;
   color: var(--ink);
+}
+:global(body[theme-mode='dark'] .home) {
+  --blue: #98aeff;
+  --paper: #1d2134;
+  --card: #202127;
+  --outline: #484b56;
 }
 .home a {
   color: inherit;
 }
 .hero {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 0.96fr 1.04fr;
   align-items: center;
-  padding: 36px 0;
+  padding: 44px 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
 }
 .title {
   display: flex;
   align-items: baseline;
   gap: 16px;
-  margin-bottom: 22px;
+  margin-bottom: 32px;
 }
 h1 {
   font:
-    700 clamp(52px, 5.5vw, 80px)/1.08 'Inter',
+    750 clamp(52px, 5.6vw, 84px)/1.08 'Inter',
     sans-serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.065em;
   margin: 0;
+}
+h1 span {
+  position: relative;
+  color: var(--blue);
+}
+h1 svg {
+  position: absolute;
+  bottom: -0.04em;
+  left: 0;
+  width: 105%;
 }
 a.release {
   color: var(--muted);
@@ -64,12 +86,13 @@ a.release {
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   height: 44px;
   gap: 9px;
   padding: 0 23px;
-  border-radius: var(--semi-border-radius-medium);
-  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--outline);
 }
 .actions a:hover {
   color: var(--blue);
@@ -78,10 +101,10 @@ a.release {
 .actions .primary {
   border: 0;
   color: var(--semi-color-bg-0);
-  background: var(--blue);
+  background: var(--ink);
 }
 .actions .primary:hover {
-  background: var(--semi-color-primary-hover);
+  background: var(--blue);
   color: var(--semi-color-bg-0);
 }
 .command {
@@ -131,7 +154,7 @@ a.release {
   color: var(--blue);
 }
 .art {
-  aspect-ratio: 620 / 500;
+  aspect-ratio: 620 / 450;
   width: 100%;
   pointer-events: none;
 }
@@ -142,42 +165,55 @@ a.release {
 .resources {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 30px 0;
-  border-block: 1px solid var(--line);
+  gap: 18px;
+  margin-top: 36px;
 }
 .resources a {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 6px 16px;
-  padding: 4px 0;
-}
-.resources a + a {
-  padding-left: clamp(16px, 2.6vw, 38px);
-  border-left: 1px solid var(--line);
+  padding: 24px 26px;
+  border: 1px solid var(--outline);
+  border-radius: 16px;
+  background-color: var(--card);
 }
 .resource-icon {
-  font-size: 23px;
+  width: 76px;
+  margin: -4px 0 18px -6px;
+}
+.resource-arrow {
+  align-self: start;
+  margin-top: 3px;
+  font-size: 20px;
+  transform: rotate(-45deg);
 }
 .resources strong {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 17px;
+  grid-column: 1 / -1;
+  font-size: 19px;
   line-height: 1.5;
-  font-weight: 600;
-}
-.resources strong .semi-icon {
-  color: var(--semi-color-text-2);
+  font-weight: 650;
 }
 .resources a > span:last-child {
-  grid-column: 2;
+  grid-column: 1 / -1;
   color: var(--muted);
+  margin-top: 5px;
   line-height: 1.6;
 }
-.resources a:is(:hover, :focus-visible),
-.resources a:is(:hover, :focus-visible) .semi-icon {
+.resources a:is(:hover, :focus-visible) {
+  border-color: var(--blue);
   color: var(--blue);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resource-icon,
+  .resource-arrow {
+    transition: transform 180ms ease;
+  }
+  .resources a:is(:hover, :focus-visible) .resource-icon {
+    transform: rotate(-7deg) scale(1.08);
+  }
+  .resources a:is(:hover, :focus-visible) .resource-arrow {
+    transform: translate(3px, -3px) rotate(-45deg);
+  }
 }
 .directory {
   margin: 52px auto 72px;
@@ -257,11 +293,11 @@ footer a:hover,
   .home {
     padding: 0 32px;
   }
-  .resources a {
-    column-gap: 10px;
+  .resources {
+    gap: 14px;
   }
-  .resources a + a {
-    padding-left: 16px;
+  .resources a {
+    padding: 20px 18px;
   }
   .resources a > span:last-child {
     font-size: clamp(12px, 3.7vw, 13px);
@@ -273,11 +309,6 @@ footer a:hover,
 @media (max-width: 900px) {
   .resources {
     grid-template-columns: repeat(2, 1fr);
-    row-gap: 24px;
-  }
-  .resources a:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
   }
   .hero {
     min-height: 460px;
@@ -306,7 +337,7 @@ footer a:hover,
   .title {
     justify-content: center;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 22px;
   }
   a.release {
     font-size: 12px;
@@ -345,15 +376,19 @@ footer a:hover,
     margin: 12px auto 0;
   }
   .resources {
-    padding: 20px 0;
-    text-align: left;
+    margin-top: 20px;
+    gap: 10px;
   }
-  .resources a > span:last-child {
-    grid-column: 1 / -1;
-    text-wrap: pretty;
+  .resources a {
+    padding: 16px 12px;
+    border-radius: 12px;
   }
   .resource-icon {
-    font-size: 20px;
+    width: 58px;
+    margin: 0 0 10px -4px;
+  }
+  .resource-arrow {
+    font-size: 16px;
   }
   .resources strong {
     font-size: 16px;

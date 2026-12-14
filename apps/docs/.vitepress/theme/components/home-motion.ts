@@ -1,117 +1,80 @@
-// 在同一坐标系生成 Lottie 路径，让各层玻璃的轮廓和高光始终贴合。
+// 画布坐标以插画左上角为原点，关键帧单位为帧（30 fps）。
 type Point = [number, number];
-type Paint = string | string[];
-const duration = 144;
-const origin: Point = [0, 0];
+type Key = [frame: number, ...values: number[]];
+const duration = 210;
+const ink = '#161933';
+const blue = '#3454fa';
+const white = '#ffffff';
 
-function rgb(hex: string) {
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+function fixed<T>(k: T) {
+  return { a: 0, k };
 }
 
-// Lottie 会就地把相对控制点转为绝对坐标，每个顶点需要独立的数组。
-function path(vertices: Point[], tangents: Point[] = vertices.map(() => [0, 0])) {
+function tween(...keys: Key[]) {
   return {
-    ty: 'sh',
-    ks: { a: 0, k: { c: true, v: vertices, i: tangents.map(([x, y]) => [-x, -y]), o: tangents } },
+    a: 1,
+    k: keys.map(([t, ...s]) => ({ t, s, i: { x: 0.55, y: 1 }, o: { x: 0.35, y: 0 } })),
   };
 }
 
-function surface(shape: ReturnType<typeof path>, paint: Paint, opacity = 100, width = 0) {
-  const fill =
-    typeof paint === 'string'
-      ? {
-          ty: width ? 'st' : 'fl',
-          c: { a: 0, k: [...rgb(paint), 1] },
-          w: { a: 0, k: width },
-          lj: 2,
-        }
-      : {
-          ty: 'gf',
-          t: 1,
-          s: { a: 0, k: [-194, -20] },
-          e: { a: 0, k: [194, 20] },
-          g: {
-            p: paint.length,
-            k: { a: 0, k: paint.flatMap((color, i) => [i / (paint.length - 1), ...rgb(color)]) },
-          },
-        };
+// Lottie 在加载时会把相对控制点改写为绝对坐标，各顶点不共享数组。
+function path(v: Point[], closed = true, incoming?: Point[], outgoing?: Point[]) {
+  const zeros = () => v.map(() => [0, 0]);
+  return { ty: 'sh', ks: fixed({ c: closed, v, i: incoming ?? zeros(), o: outgoing ?? zeros() }) };
+}
+
+function rect(w: number, h: number, radius: number, x = 0, y = 0) {
+  return { ty: 'rc', s: fixed([w, h]), p: fixed([x, y]), r: fixed(radius) };
+}
+
+function oval(x: number, y: number, w: number, h = w) {
+  return { ty: 'el', s: fixed([w, h]), p: fixed([x, y]) };
+}
+
+function color(hex: string) {
+  return fixed([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).concat(1));
+}
+
+function paint(
+  shape: ReturnType<typeof path | typeof oval | typeof rect>,
+  fill?: string,
+  stroke?: string,
+  width = 4,
+) {
   return {
     ty: 'gr',
     it: [
       shape,
-      { ...fill, o: { a: 0, k: opacity } },
+      ...(stroke
+        ? [{ ty: 'st', c: color(stroke), w: fixed(width), lc: 2, lj: 2, o: fixed(100) }]
+        : []),
+      ...(fill ? [{ ty: 'fl', c: color(fill), o: fixed(100) }] : []),
       {
         ty: 'tr',
-        p: { a: 0, k: origin },
-        a: { a: 0, k: origin },
-        s: { a: 0, k: [100, 100] },
-        r: { a: 0, k: 0 },
-        o: { a: 0, k: 100 },
+        p: fixed([0, 0]),
+        a: fixed([0, 0]),
+        s: fixed([100, 100]),
+        r: fixed(0),
+        o: fixed(100),
       },
     ],
   };
-}
-
-// 以切点构造等轴测圆角矩形，侧面在两端的竖直切线处收口。
-function plate(y: number, depth = 0, scale = 1) {
-  const vertices: Point[] = [
-    [-194, 0],
-    [-179, -14],
-    [-26, -100],
-    [26, -100],
-    [179, -14],
-    [194, 0],
-    [194, depth],
-    [179, 14 + depth],
-    [26, 100 + depth],
-    [-26, 100 + depth],
-    [-179, 14 + depth],
-    [-194, depth],
-  ];
-  const tangents: Point[] = [
-    [0, -6],
-    [10, -5.62],
-    [16, -9],
-    [16, 9],
-    [10, 5.62],
-    [0, 6],
-    [0, 6],
-    [-10, 5.62],
-    [-16, 9],
-    [-16, -9],
-    [-10, -5.62],
-    [0, -6],
-  ];
-  return path(
-    vertices.map(([x, h]) => [x * scale, h * scale + y]),
-    tangents.map(([x, h]) => [x * scale, h * scale]),
-  );
-}
-
-function glass(face: Paint, edge: Paint) {
-  return [
-    surface(plate(0), '#ffffff', 94, 2),
-    surface(plate(0), face, 96),
-    surface(plate(3), '#ffffff', 46, 1),
-    surface(plate(16), '#ffffff', 40, 1),
-    surface(plate(0, 19), edge, 95),
-    surface(plate(0, 21), '#4977df', 30),
-  ];
 }
 
 function layer(
   name: string,
   x: number,
   y: number,
-  lift: number,
-  shapes: ReturnType<typeof surface>[],
+  shapes: ReturnType<typeof paint>[],
+  motion: {
+    parent?: string;
+    r?: number | ReturnType<typeof tween>;
+    p?: ReturnType<typeof tween>;
+    s?: ReturnType<typeof tween>;
+    o?: ReturnType<typeof tween>;
+  } = {},
 ) {
-  const move = [y, y - lift, y].map((height, index) => ({
-    t: (index * duration) / 2,
-    s: [x, height, 0],
-    i: { x: 0.58, y: 1 },
-    o: { x: 0.42, y: 0 },
-  }));
+  const { r = 0, p = fixed([x, y, 0]), s = fixed([100, 100, 100]), o = fixed(100) } = motion;
   return {
     ty: 4,
     nm: name,
@@ -119,95 +82,248 @@ function layer(
     ip: 0,
     op: duration,
     st: 0,
-    ks: {
-      o: { a: 0, k: 100 },
-      r: { a: 0, k: 0 },
-      p: lift ? { a: 1, k: move } : { a: 0, k: [x, y, 0] },
-      a: { a: 0, k: [0, 0, 0] },
-      s: { a: 0, k: [100, 100, 100] },
-    },
+    ks: { o, r: typeof r === 'number' ? fixed(r) : r, p, a: fixed([0, 0, 0]), s },
+    parent: motion.parent,
     shapes,
   };
 }
 
-function mark(y: number) {
-  return path([
-    [-99, y],
-    [-39, y],
-    [0, 39 + y],
-    [39, y],
-    [99, y],
-    [0, 102 + y],
-  ]);
+// 每段三次贝塞尔曲线连接相邻的两个谷点，构成一个花瓣。
+function blossom() {
+  const polar = (angle: number, radius: number): Point => [
+    Math.cos(angle) * radius,
+    Math.sin(angle) * radius,
+  ];
+  const angles = Array.from({ length: 12 }, (_, i) => ((i + 0.5) * Math.PI) / 6);
+  return path(
+    angles.map((a) => polar(a, 106)),
+    true,
+    angles.map((a) => polar(a - 0.56, 38)),
+    angles.map((a) => polar(a + 0.56, 38)),
+  );
+}
+
+function star(points: number, outer: number, inner: number) {
+  return path(
+    Array.from({ length: points * 2 }, (_, i): Point => {
+      const a = (Math.PI * i) / points;
+      const radius = i % 2 ? inner : outer;
+      return [Math.cos(a) * radius, Math.sin(a) * radius];
+    }),
+  );
+}
+
+function character() {
+  const box = 139;
+  const handles = [-box, box].flatMap((x) =>
+    [-box, box].map((y) => paint(rect(14, 14, 0, x, y), white, blue, 3)),
+  );
+  const smile = path(
+    [
+      [-34, 36],
+      [34, 36],
+    ],
+    false,
+    [
+      [0, 0],
+      [-12, 34],
+    ],
+    [
+      [12, 34],
+      [0, 0],
+    ],
+  );
+  return [
+    ...handles,
+    paint(rect(box * 2, box * 2, 0), undefined, blue, 2),
+    paint(smile, undefined, white, 9),
+    paint(blossom(), blue),
+  ];
+}
+
+function eyes() {
+  const blink = tween(
+    ...[0, 43, 47, 51, 148, 152, 156, 210].map((t): Key => [
+      t,
+      100,
+      t === 47 || t === 152 ? 5 : 100,
+      100,
+    ]),
+  );
+  const look = tween(
+    [0, 9, 6, 0],
+    [72, 9, 6, 0],
+    [88, -10, 6, 0],
+    [160, -10, 6, 0],
+    [178, 9, 6, 0],
+    [210, 9, 6, 0],
+  );
+  return [
+    layer(
+      '视线',
+      0,
+      0,
+      [-29, 29].map((x) => paint(oval(x, 0, 24, 39), ink)),
+      { p: look, parent: '眼睛' },
+    ),
+    layer(
+      '眼睛',
+      0,
+      -15,
+      [-29, 29].map((x) => paint(oval(x, 0, 54, 76), white)),
+      { s: blink, parent: '选框' },
+    ),
+  ];
 }
 
 export function createHomeMotion() {
+  // 光标按住右下角缩小选框，松开后回弹，再移到开关处切换状态。
+  const pointer = path([
+    [0, 0],
+    [4, 72],
+    [23, 54],
+    [41, 85],
+    [58, 75],
+    [39, 45],
+    [66, 41],
+  ]);
+  const cursor = tween(
+    [0, 470, 330, 0],
+    [16, 460, 330, 0],
+    [42, 407, 292, 0],
+    [62, 472, 339, 0],
+    [78, 472, 339, 0],
+    [110, 152, 311, 0],
+    [120, 152, 311, 0],
+    [141, 88, 324, 0],
+    [150, 88, 324, 0],
+    [162, 140, 336, 0],
+    [198, 470, 330, 0],
+    [210, 470, 330, 0],
+  );
+  const scale = tween(
+    [0, 100, 100, 100],
+    [16, 100, 100, 100],
+    [42, 83, 83, 100],
+    [56, 104, 104, 100],
+    [68, 100, 100, 100],
+    [210, 100, 100, 100],
+  );
+  const track = tween([0, 100], [111, 100], [120, 0], [149, 0], [158, 100], [210, 100]);
+  const knob = tween(
+    [0, 33, 0, 0],
+    [111, 33, 0, 0],
+    [123, -33, 0, 0],
+    [149, -33, 0, 0],
+    [161, 33, 0, 0],
+    [210, 33, 0, 0],
+  );
+  const loop = path(
+    [
+      [46, 228],
+      [121, 169],
+      [76, 156],
+      [188, 224],
+      [494, 275],
+      [588, 198],
+    ],
+    false,
+    [
+      [0, 0],
+      [-8, 56],
+      [25, -45],
+      [-70, -26],
+      [-74, 14],
+      [-10, 43],
+    ],
+    [
+      [36, 4],
+      [9, -56],
+      [-25, 45],
+      [82, 30],
+      [46, -9],
+      [0, 0],
+    ],
+  );
+  // Lottie 从前往后绘制，子图层用父级的局部坐标跟随选框和开关运动。
   const layers = [
-    layer('Vue', 310, 172, 19, [
-      surface(
-        path([
-          [-69, -46],
-          [-34, -46],
-          [0, -10],
-          [34, -46],
-          [69, -46],
-          [0, 26],
-        ]),
-        '#203654',
+    layer('指针', 0, 0, [paint(pointer, ink, white, 5)], { p: cursor, r: -8 }),
+    layer('开关滑块', 0, 0, [paint(oval(0, 0, 49), white, ink, 3.5)], { p: knob, parent: '开关' }),
+    layer('选中', 0, 0, [paint(rect(140, 73, 36), '#55e4ad', ink)], { o: track, parent: '开关' }),
+    layer(
+      '开关',
+      118,
+      314,
+      [paint(rect(140, 73, 36), '#c6cbda', ink), paint(rect(140, 73, 36, 0, 6), ink)],
+      { r: -12 },
+    ),
+    layer(
+      '代码',
+      475,
+      122,
+      [
+        paint(
+          path(
+            [
+              [-24, -15],
+              [-42, 0],
+              [-24, 15],
+            ],
+            false,
+          ),
+          undefined,
+          ink,
+          7,
+        ),
+        paint(
+          path(
+            [
+              [24, -15],
+              [42, 0],
+              [24, 15],
+            ],
+            false,
+          ),
+          undefined,
+          ink,
+          7,
+        ),
+        paint(
+          path(
+            [
+              [7, -21],
+              [-7, 21],
+            ],
+            false,
+          ),
+          undefined,
+          ink,
+          7,
+        ),
+        paint(rect(128, 88, 16), '#ffda57', ink),
+        paint(rect(128, 88, 16, 0, 6), ink),
+      ],
+      { r: tween([0, 13], [50, 6], [112, 13], [152, 17], [210, 13]) },
+    ),
+    ...eyes(),
+    layer('选框', 300, 213, character(), {
+      r: -9,
+      s: scale,
+      p: tween(
+        [0, 300, 213, 0],
+        [16, 300, 213, 0],
+        [42, 273, 193, 0],
+        [56, 306, 218, 0],
+        [68, 300, 213, 0],
+        [210, 300, 213, 0],
       ),
-      surface(mark(-46), ['#048b9a', '#10b594', '#36e6ae', '#0dcfaf', '#069480']),
-      surface(
-        path([
-          [-99, -46],
-          [-99, -37],
-          [0, 66],
-          [0, 56],
-        ]),
-        '#159b91',
-      ),
-      surface(
-        path([
-          [0, 56],
-          [0, 66],
-          [99, -37],
-          [99, -46],
-        ]),
-        '#00867c',
-      ),
-      surface(mark(-32), '#276dcc', 13),
-      ...glass(
-        ['#b7e4ff', '#f6ffff', '#f8ffff', '#daf5ff', '#95d7ff'],
-        [
-          '#479bff',
-          '#bbeaff',
-          '#e6ffff',
-          '#8ed0ff',
-          '#f6ffff',
-          '#55bdff',
-          '#68caff',
-          '#419bef',
-          '#a3e6ff',
-        ],
-      ),
-    ]),
-    layer('交互层', 310, 246, 4, [
-      surface(plate(-26, 0, 0.8), '#205bd5', 24),
-      ...glass(
-        ['#39dacf', '#65f3ef', '#38daff', '#388aff'],
-        ['#1688fc', '#42efff', '#6bffff', '#2de0ff', '#89faff', '#1375f7', '#31d2ff'],
-      ),
-    ]),
-    layer('基础层', 310, 318, -9, [
-      surface(plate(-24, 0, 0.8), '#221bc9', 32),
-      ...glass(
-        ['#889dff', '#5685ff', '#4535fb', '#6750fe'],
-        ['#2538ee', '#5f80ff', '#6594ff', '#9eabff', '#3d2ade', '#4c49f7', '#746cff'],
-      ),
-    ]),
-    layer('定位线', 310, 354, 0, [
-      surface(plate(0, 0, 1.17), '#709ffb', 55, 1.2),
-      surface(plate(0, 0, 1.06), '#96afff', 25),
-    ]),
+    }),
+    layer('花火', 85, 67, [paint(star(8, 39, 17), '#ff6543')], {
+      r: tween([0, 0], [105, 90], [210, 180]),
+    }),
+    layer('蓝星', 577, 163, [paint(star(4, 23, 6), blue)]),
+    layer('橙星', 310, 399, [paint(star(4, 18, 5), '#ff794f')]),
+    layer('轨迹', 0, 0, [paint(loop, undefined, '#838fc4', 2.5)]),
   ];
   return {
     v: '5.7.4',
@@ -215,8 +331,12 @@ export function createHomeMotion() {
     ip: 0,
     op: duration,
     w: 620,
-    h: 500,
+    h: 450,
     assets: [],
-    layers: layers.map((item, index) => ({ ...item, ind: index + 1 })),
+    layers: layers.map((item, index) => ({
+      ...item,
+      ind: index + 1,
+      parent: item.parent ? layers.findIndex((entry) => entry.nm === item.parent) + 1 : undefined,
+    })),
   };
 }
