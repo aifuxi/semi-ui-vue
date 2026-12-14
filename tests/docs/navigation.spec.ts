@@ -76,7 +76,7 @@ test('文档站使用基线的页眉字标、站点标题和浏览器图标', as
   await homeLink.click();
   await expect(page).toHaveTitle('Semi Design');
   await expect(
-    page.getByRole('heading', { level: 1, name: '连接设计师与开发者', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Semi UI Vue', exact: true }),
   ).toBeVisible();
 });
 
@@ -123,4 +123,66 @@ test('移动端首页导航支持打开、关闭、重开与文档跳转', async
   await expect(sidebar).not.toBeInViewport();
   await expect(close).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('首页可复制安装命令，按分类浏览组件并进入文档', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const home = page.getByRole('main');
+  await expect(home.getByRole('link', { name: '开始使用' })).toHaveAttribute(
+    'href',
+    '/zh-CN/start/getting-started',
+  );
+  await expect(home.getByRole('link', { name: '浏览组件' })).toHaveAttribute(
+    'href',
+    '/zh-CN/components',
+  );
+  await home.getByRole('button', { name: '复制安装命令' }).click();
+  await expect(home.getByRole('status')).toHaveText('已复制');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'pnpm add @aifuxi/semi-ui-vue',
+  );
+  await home.getByRole('button', { name: '输入类' }).click();
+  await home.getByRole('link', { name: 'Select 选择器', exact: true }).click();
+  await expect(page).toHaveURL(/\/zh-CN\/input\/select$/);
+  await expect(page.locator('.header-title')).toHaveText('选择器');
+});
+
+test('首页图层自动浮动，开启减少动态效果后保持静止', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const illustration = page.locator('main .semi-lottie');
+  await expect(illustration.locator('svg')).toBeVisible();
+  await expect(illustration.locator('button, [role="button"]')).toHaveCount(0);
+  // 读取连续绘制帧的实际路径位置，避免依赖播放器的内部状态。
+  const paths = illustration.locator('svg path');
+  const positions = () =>
+    paths.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().y));
+  const first = await positions();
+  expect(first.length).toBeGreaterThan(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(positions).not.toEqual(first);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(positions).toEqual(first);
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  expect(await positions()).toEqual(first);
+});
+
+test.describe('首页首屏', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('脚本执行前已显示动画首帧和文档入口', async ({ page }) => {
+    const [poster] = await Promise.all([
+      page.waitForResponse((response) => response.url().includes('/home-poster.') && response.ok()),
+      page.goto('/'),
+    ]);
+    expect(poster.headers()['content-type']).toContain('image/webp');
+    await expect(page.locator('main .semi-lottie:empty')).toBeInViewport();
+    await expect(page.getByRole('link', { name: '开始使用' })).toBeVisible();
+  });
 });

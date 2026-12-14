@@ -5,14 +5,14 @@ async function shadowOf(locator: Locator): Promise<string> {
   return locator.evaluate((element) => getComputedStyle(element).boxShadow);
 }
 
-test('modern theme 的 Dropdown 保留圆角及默认的全局与局部主题阴影', async ({ page }) => {
+test('默认主题的 Dropdown 保留圆角及默认的全局与局部主题阴影', async ({ page }) => {
   await page.goto('/zh-CN/show/dropdown');
   await page.locator('[data-demo-id="zh-CN-show-dropdown-2"] .semi-button').hover();
 
   const dropdown = page.locator('.semi-dropdown-wrapper-show').filter({ hasText: 'Menu Item 1' });
   await expect(dropdown).toBeVisible();
   const lightShadow = await expectElevatedShadow(dropdown);
-  await expect(dropdown).toHaveCSS('border-radius', '16px');
+  await expect(dropdown).toHaveCSS('border-radius', '6px');
 
   const portal = dropdown.locator('..');
   await portal.evaluate((element) => element.classList.add('semi-always-dark'));
@@ -26,7 +26,7 @@ test('modern theme 的 Dropdown 保留圆角及默认的全局与局部主题阴
   expect(await shadowOf(dropdown)).toBe(lightShadow);
 });
 
-test('modern theme 的 Popover 与 Popconfirm 保留默认浮层阴影', async ({ page }) => {
+test('默认主题的 Popover 与 Popconfirm 保留默认浮层阴影', async ({ page }) => {
   await page.goto('/zh-CN/show/popover');
   await page.locator('[data-demo-id="zh-CN-show-popover-2"] span:has-text("DOM")').hover();
   const popover = page
@@ -35,7 +35,7 @@ test('modern theme 的 Popover 与 Popconfirm 保留默认浮层阴影', async (
     .first();
   await expect(popover).toBeVisible();
   await expectElevatedShadow(popover);
-  await expect(popover).toHaveCSS('border-radius', '16px');
+  await expect(popover).toHaveCSS('border-radius', '6px');
 
   const arrowPopover = page.locator(
     '[data-demo-id="zh-CN-show-popover-9"] .semi-popover-wrapper-show',
@@ -55,12 +55,12 @@ test('modern theme 的 Popover 与 Popconfirm 保留默认浮层阴影', async (
   await expectElevatedShadow(popconfirm);
 });
 
-test('modern theme 的 Tooltip 在亮暗模式下只保留圆角覆盖', async ({ page }) => {
+test('默认主题的 Tooltip 在亮暗模式下使用默认圆角', async ({ page }) => {
   await page.goto('/zh-CN/show/tooltip');
   await page.locator('[data-demo-id="zh-CN-show-tooltip-2"] span:has-text("DOM")').hover();
   const tooltip = page.locator('.semi-tooltip-wrapper-show').filter({ hasText: 'semi design' });
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveCSS('border-radius', '16px');
+  await expect(tooltip).toHaveCSS('border-radius', '6px');
   await expect(tooltip).toHaveCSS('box-shadow', 'none');
 
   await page.getByRole('button', { name: '切换到暗色模式' }).click();
@@ -69,17 +69,17 @@ test('modern theme 的 Tooltip 在亮暗模式下只保留圆角覆盖', async (
   await expect(page.locator('body')).toHaveAttribute('theme-mode', 'dark');
   await page.locator('[data-demo-id="zh-CN-show-tooltip-2"] span:has-text("DOM")').hover();
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveCSS('border-radius', '16px');
+  await expect(tooltip).toHaveCSS('border-radius', '6px');
   await expect(tooltip).toHaveCSS('box-shadow', 'none');
 });
 
-test('modern theme 的 Modal 保留默认边框与阴影，普通和全屏圆角分别生效', async ({ page }) => {
+test('默认主题的 Modal 保留默认边框与阴影，普通和全屏圆角分别生效', async ({ page }) => {
   await page.goto('/zh-CN/show/modal');
   await page.locator('[data-demo-id="zh-CN-show-modal-2"] .semi-button').click();
   const modal = page.locator('.semi-modal-content:not(.semi-modal-content-fullScreen)');
   await expect(modal).toBeVisible();
   const lightShadow = await expectElevatedShadow(modal);
-  await expect(modal).toHaveCSS('border-radius', '24px');
+  await expect(modal).toHaveCSS('border-radius', '12px');
   await expect(modal).toHaveCSS('border-top-style', 'solid');
 
   await page.goto('/zh-CN/show/modal');
@@ -99,7 +99,7 @@ test('modern theme 的 Modal 保留默认边框与阴影，普通和全屏圆角
 });
 
 // 选择面板沿用各组件的固定前缀，不能把专用 TimePicker 面板误判为未打开。
-test('复用 Popover 的选择面板保留现代圆角与默认阴影', async ({ page }) => {
+test('复用 Popover 的选择面板保留默认圆角与默认阴影', async ({ page }) => {
   /** 路由、示例与操作固定到现有页面；TimePicker 的菜单样式按基线由内层 ScrollList 承载。 */
   const panels = [
     [
@@ -161,6 +161,6 @@ test('复用 Popover 的选择面板保留现代圆角与默认阴影', async ({
       );
     }
     await expectElevatedShadow(panel);
-    await expect(panel).toHaveCSS('border-radius', '16px');
+    await expect(panel).toHaveCSS('border-radius', '6px');
   }
 });

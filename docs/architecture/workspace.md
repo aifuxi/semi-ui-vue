@@ -42,8 +42,8 @@ JsonViewer 的固定 core 与 jsonc-parser 经私有构建插件编入内联 Wor
 `apps/docs` 是不参与公开包发布的私有 VitePress 应用。仓库维护 `content/**/*.md` 正文、
 `.vitepress/theme/demo/examples/` 中的可运行 Vue 示例、`data/code-sources.json` 中的展示源码和本地静态资源。
 `scripts/prepare-index.mjs` 只读取这些本地内容，校验页面、分类与示例引用，并生成已忽略的导航和检索索引；构建不从 vendor 生成正文。
-站点保留已编译的上游站点排版素材及归属说明，控件与主题消费公开包 `@aifuxi/semi-ui-vue`、
-`@aifuxi/semi-theme-default` 和 `@aifuxi/semi-theme-modern`。类型与文档生产态 Playwright 测试按影响运行，
+站点保留已编译的上游站点排版素材及归属说明，控件与主题消费公开包 `@aifuxi/semi-ui-vue` 和
+`@aifuxi/semi-theme-default`。类型与文档生产态 Playwright 测试按影响运行，
 入口和编辑方式见 [apps/docs/README.md](../../apps/docs/README.md)。
 
 Vue 场景由 Storybook Vue 3/Vite 承载，React 参考应用使用 Rsbuild、React 16 classic JSX；两端共享 harness CSS。React 的 Rspack 模块图与 Storybook 的 Vite 模块图分别生成来源证明，核对页面实际请求的代码。Vue 场景保持 pending，直到契约可对照；场景从组件子路径导入，避免根入口加载全库。Storybook 仅承载场景和调试，交互、布局和像素断言统一由 Playwright Test 执行。

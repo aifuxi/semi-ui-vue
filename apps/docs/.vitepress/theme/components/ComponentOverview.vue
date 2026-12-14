@@ -2,7 +2,7 @@
 import { withBase } from 'vitepress';
 import { docsNav, iconUrl, splitPageTitle } from '../composables/use-docs-data';
 
-/** 首页与组件总览共用；`start` 分组本身是当前页所在分组，不需要再列一遍。 */
+/** `start` 分组本身是当前页所在分组，不需要再列一遍。 */
 const categories = docsNav.categories.filter((category) => category.id !== 'start');
 </script>
 
