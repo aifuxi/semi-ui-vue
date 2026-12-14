@@ -148,7 +148,29 @@ test('首页可复制安装命令，按分类浏览组件并进入文档', async
   await expect(page.locator('.header-title')).toHaveText('选择器');
 });
 
-test('首页组件画布自动播放，开启减少动态效果后保持静止', async ({ page }) => {
+test('首页入口、图标和趋势线跟随 Semi 主题主色', async ({ page }) => {
+  await page.goto('/');
+  const home = page.getByRole('main');
+  const line = home.locator('.semi-lottie .trend-line');
+  await expect(line).toBeVisible();
+  const original = await line.evaluate((el) => getComputedStyle(el).stroke);
+  const color = await home.evaluate((el) => {
+    el.style.setProperty('--semi-color-primary', 'var(--semi-color-success)');
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--semi-color-success)';
+    el.append(probe);
+    const result = getComputedStyle(probe).color;
+    probe.remove();
+    return result;
+  });
+  expect(color).not.toBe(original);
+  await expect(home.getByRole('link', { name: '开始使用' })).toHaveCSS('background-color', color);
+  await expect(home.locator('.resource-icon').first()).toHaveCSS('fill', color);
+  await expect(line).toHaveCSS('stroke', color);
+  await expect(home.locator('.semi-lottie .trend-area')).toHaveCSS('fill', color);
+});
+
+test('首页趋势图自动播放，开启减少动态效果后保持静止', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const illustration = page.locator('main .semi-lottie');
@@ -177,11 +199,11 @@ test.describe('首页首屏', () => {
   test.use({ javaScriptEnabled: false });
 
   test('脚本执行前已显示动画首帧和文档入口', async ({ page }) => {
-    const [poster] = await Promise.all([
-      page.waitForResponse((response) => response.url().includes('/home-poster.') && response.ok()),
-      page.goto('/'),
-    ]);
-    expect(poster.headers()['content-type']).toContain('image/webp');
+    await page.goto('/');
+    const frame = page.locator('main .first-frame');
+    await expect(frame).toBeInViewport();
+    await expect(frame.locator('.trend-line')).toBeVisible();
+    await expect(frame.locator('.trend-area')).toBeVisible();
     await expect(page.locator('main .semi-lottie:empty')).toBeInViewport();
     await expect(page.getByRole('link', { name: '开始使用' })).toBeVisible();
   });

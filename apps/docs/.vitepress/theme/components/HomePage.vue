@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { withBase } from 'vitepress';
-import { IconApps, IconArrowRight, IconCopy, IconTick } from '@aifuxi/semi-icons-vue';
-import { Lottie, type LottieAnimationItem } from '@aifuxi/semi-ui-vue/lottie';
+import {
+  IconApps,
+  IconArrowRight,
+  IconChevronRight,
+  IconCopy,
+  IconTick,
+} from '@aifuxi/semi-icons-vue';
+import HomePreview from './HomePreview.vue';
 import { version } from '@aifuxi/semi-ui-vue/package.json';
 import { docsNav, splitPageTitle } from '../composables/use-docs-data';
 import HomeResourceIcon from './HomeResourceIcon.vue';
-import { createHomeMotion } from './home-motion';
-import '@aifuxi/semi-theme-default/lottie.css';
 
 const resources = [
   {
@@ -56,25 +60,7 @@ async function copyCommand() {
   }, 2200);
 }
 
-const params = { animationData: createHomeMotion(), autoplay: false };
-let animation: LottieAnimationItem | null = null;
-let motion: MediaQueryList | undefined;
-function syncMotion() {
-  if (motion?.matches) animation?.goToAndStop(0, true);
-  else animation?.play();
-}
-function setAnimation(instance: LottieAnimationItem | null) {
-  animation = instance;
-}
-onMounted(() => {
-  motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  syncMotion();
-  motion.addEventListener('change', syncMotion);
-});
-onBeforeUnmount(() => {
-  motion?.removeEventListener('change', syncMotion);
-  clearTimeout(feedbackTimer);
-});
+onBeforeUnmount(() => clearTimeout(feedbackTimer));
 </script>
 
 <template>
@@ -82,13 +68,7 @@ onBeforeUnmount(() => {
     <section class="hero" aria-labelledby="home-title">
       <div class="intro">
         <div class="title">
-          <h1 id="home-title">
-            Semi UI
-            <span
-              >Vue<svg viewBox="0 0 175 16" fill="currentColor" aria-hidden="true">
-                <path d="M1 12Q65 -5 168 5C177 6 174 11 170 11Q83 7 5 16Z" /></svg
-            ></span>
-          </h1>
+          <h1 id="home-title">Semi UI <span>Vue</span></h1>
           <a
             class="release"
             href="https://www.npmjs.com/package/@aifuxi/semi-ui-vue"
@@ -99,10 +79,16 @@ onBeforeUnmount(() => {
         <p class="tagline">基于 Semi Design 的 Vue 3 组件库</p>
         <p class="detail">适用于 Vue 3.5+，支持 TypeScript、按需加载和主题定制。</p>
         <div class="actions">
-          <a class="primary" :href="withBase('/zh-CN/start/getting-started')"
+          <a
+            class="semi-button semi-button-size-large semi-button-primary semi-button-solid"
+            :href="withBase('/zh-CN/start/getting-started')"
             >开始使用 <IconArrowRight
           /></a>
-          <a :href="withBase('/zh-CN/components')"><IconApps /> 浏览组件</a>
+          <a
+            class="semi-button semi-button-size-large semi-button-tertiary semi-button-light"
+            :href="withBase('/zh-CN/components')"
+            ><IconApps /> 浏览组件</a
+          >
         </div>
         <div class="command">
           <code>{{ command }}</code>
@@ -112,20 +98,12 @@ onBeforeUnmount(() => {
           <span role="status">{{ copied }}</span>
         </div>
       </div>
-      <div class="art" aria-hidden="true">
-        <Lottie
-          :params="params"
-          :get-animation-instance="setAnimation"
-          width="100%"
-          height="100%"
-        />
-      </div>
+      <HomePreview />
     </section>
     <nav class="resources" aria-label="设计与开发资源">
       <a v-for="resource in resources" :key="resource.path" :href="withBase(resource.path)">
         <HomeResourceIcon :name="resource.icon" class="resource-icon" />
-        <IconArrowRight class="resource-arrow" aria-hidden="true" />
-        <strong>{{ resource.title }}</strong>
+        <strong>{{ resource.title }} <IconChevronRight size="small" aria-hidden="true" /></strong>
         <span>{{ resource.description }}</span>
       </a>
     </nav>
