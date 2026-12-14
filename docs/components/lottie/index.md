@@ -1,7 +1,6 @@
 # Lottie 动画
 
-Lottie 在 Vue 中管理 `lottie-web` 的容器、实例创建、参数更新与销毁。实现以本地
-Semi Design v2.102.0 源码为唯一基线，并锁定 `lottie-web@5.13.0`。
+Lottie 在 Vue 中管理 `lottie-web` 的容器、实例创建、参数更新与销毁。项目锁定 `lottie-web@5.13.0`。
 
 ## 基本用法
 

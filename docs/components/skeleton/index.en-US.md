@@ -1,6 +1,6 @@
 # Skeleton
 
-Skeleton shows structural placeholders while content is loading. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Skeleton shows structural placeholders while content is loading.
 
 ## Basic usage
 

@@ -1,6 +1,6 @@
 # AutoComplete 自动完成
 
-AutoComplete 为输入框提供候选建议，用户既可以继续输入，也可以选择候选项。本实现对齐 Semi Design v2.102.0，并保留 `.semi-autocomplete*`、Input/Popover DOM、状态 class 和 `--semi-*` Token。
+AutoComplete 为输入框提供候选建议，用户既可以继续输入，也可以选择候选项。本实现对齐 Semi Design，并保留 `.semi-autocomplete*`、Input/Popover DOM、状态 class 和 `--semi-*` Token。
 
 ## 基础使用
 

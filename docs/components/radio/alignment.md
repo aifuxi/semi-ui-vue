@@ -1,8 +1,6 @@
 # Radio v2.102.0 对齐矩阵
 
-## 选择与源码证据
-
-Radio 是固定 `content/order.js` 中 PinCode 之后的下一项。Cascader、ColorPicker、DatePicker 与 Form 仍属于更大的依赖域；Radio 的图标、布局、主题和输入基础设施已经进入 `ready`，可以独立形成可发布、可验证的垂直切片。
+## 源码证据
 
 - 公开入口：`vendor/semi-design/packages/semi-ui/radio/index.tsx`、`radio.tsx`、`radioGroup.tsx`
 - 内部 Adapter：`radioInner.tsx`、`context.ts`

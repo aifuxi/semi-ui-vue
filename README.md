@@ -2,6 +2,8 @@
 
 面向 Vue 3.5+ 的独立组件库，以 Semi Design `v2.105.2` 为固定基线，对齐视觉、行为、可访问性和主题。
 
+[Vue 文档站](https://semi.fuxiaochen.com/) · [快速开始](https://semi.fuxiaochen.com/zh-CN/start/getting-started) · [组件总览](https://semi.fuxiaochen.com/zh-CN/components)
+
 ## 致谢与声明
 
 Semi UI Vue 是个人维护、借助大量 AI 辅助开发的非官方项目，并非 Semi Design 官方推出或维护的 Vue 3 组件库。项目仍在持续完善，可能存在不稳定、不完整或与官方实现行为不一致的情况，请在使用前自行评估风险。
@@ -32,7 +34,7 @@ import { Button } from '@aifuxi/semi-ui-vue/button';
 </template>
 ```
 
-主包为 ESM，支持根入口和逐组件导入；浏览器构建会自动按需加载默认主题，消费者无需克隆上游 submodule 或单独安装主题、图标与插画包。
+主包为 ESM，支持根入口和逐组件导入。Vite 和 Rspack 的浏览器构建会按需加载默认主题。主包已声明所需主题、图标和插画依赖，消费者无需克隆上游 submodule。如果应用直接从这些包导入，请将对应包添加为直接依赖并与主包保持同版。
 
 | 公开包                           | 内容                        |
 | -------------------------------- | --------------------------- |
@@ -68,8 +70,13 @@ mise run dev
 
 Storybook Vue 场景站默认运行于 `http://127.0.0.1:4174`，固定 React 参考应用通过 `mise exec -- pnpm dev:reference` 启动于 `http://127.0.0.1:4173`。浏览器检查前运行 `mise exec -- pnpm playwright:install`。`pnpm test:browser` 自行构建并启动 React/Storybook preview，默认完整 Chromium 新 headless、3 workers、0 retries；请先关闭占用相同端口的手动服务。真实安装包浏览器消费使用独立的 `pnpm test:consumer`。WebStorm 可直接使用 [.run](.run/) 中的共享配置，环境准备见[工具链](docs/architecture/toolchain.md)。
 
-日常本地集成用 `pnpm check`（静态检查与 Vitest 单测），公开产物用 `pnpm check:artifacts`，完整本地回归用 `pnpm check:full`，发布候选用 `pnpm release:check`。组件单测（含源码 SSR）与浏览器消费测试在本地执行；PR CI 保留全仓 `check:source`，发布流水线使用不含文档站的 `check:publish-source`。按影响选择，详见[验证入口](docs/testing/validation.md)。工程边界见[工作区架构](docs/architecture/workspace.md)，代理规则见 [AGENTS.md](AGENTS.md)。
+日常本地集成用 `pnpm check`（静态检查与 Vitest 单测），公开产物用 `pnpm check:artifacts`，完整本地回归用 `pnpm check:full`，发布候选用 `pnpm release:check`。组件单测（含源码 SSR）与浏览器消费测试在本地执行；普通 PR 的 CI 运行全仓 `check:source` 和 `verify:artifacts`，发布流水线使用不含文档站的 `check:publish-source`。按影响选择，详见[验证入口](docs/testing/validation.md)。工程边界见[工作区架构](docs/architecture/workspace.md)，代理规则见 [AGENTS.md](AGENTS.md)。
 
-原 Nuxt 文档站及旧逐示例验收体系已移除。当前 VitePress 组件文档站使用 `pnpm docs:prepare` 准备依赖、`pnpm docs:dev` 本地启动，维护方式见[文档站说明](apps/docs/README.md)；退役范围与历史追溯见[说明](docs/documentation/README.md)。
+| 本地应用                                    | 首次准备                    | 启动                    | 地址                             |
+| ------------------------------------------- | --------------------------- | ----------------------- | -------------------------------- |
+| [VitePress 文档站](apps/docs/README.md)     | `pnpm docs:prepare`         | `pnpm docs:dev`         | <http://127.0.0.1:4321>          |
+| [Theme Studio](apps/theme-studio/README.md) | `pnpm theme-studio:prepare` | `pnpm theme-studio:dev` | <http://127.0.0.1:4322/#/tokens> |
+
+两个应用独立构建和部署。旧 Nuxt 站点和逐示例验收体系的退役范围见[历史说明](docs/documentation/README.md)。
 
 本项目使用 [MIT License](LICENSE)。发布包携带 Semi Design 及适用第三方许可证、归属声明和 SPDX SBOM。

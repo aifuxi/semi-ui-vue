@@ -1,6 +1,6 @@
 # Icon 图标
 
-图标包对齐 Semi Design v2.102.0：`@aifuxi/semi-icons-vue` 提供 `Icon` 基类与 523 个稳定图标，`@aifuxi/semi-icons-lab-vue` 提供 `Icon` 基类与 84 个 Lab 彩色图标；主 UI 包根入口与 `@aifuxi/semi-ui-vue/icon` 子路径都转发稳定 `Icon` 基类。图标保留固定 `<span role="img">` + `<svg>` 结构、class、尺寸 Token、旋转与双色契约。
+图标包对齐 Semi Design：`@aifuxi/semi-icons-vue` 提供 `Icon` 基类与 527 个稳定图标，`@aifuxi/semi-icons-lab-vue` 提供 `Icon` 基类与 84 个 Lab 彩色图标；主 UI 包根入口与 `@aifuxi/semi-ui-vue/icon` 子路径都转发稳定 `Icon` 基类。图标保留固定 `<span role="img">` + `<svg>` 结构、class、尺寸 Token、旋转与双色契约。
 
 ## 基础使用
 
@@ -73,7 +73,7 @@ Slots：`default`（自定义 SVG 内容）。Exposed：`element`（根 `span` �
 
 ### 图标导出
 
-- `@aifuxi/semi-icons-vue`：default `Icon`、`convertIcon` 与 523 个命名图标（如 `IconHome`、`IconDelete`）。
+- `@aifuxi/semi-icons-vue`：default `Icon`、`convertIcon` 与 527 个命名图标（如 `IconHome`、`IconDelete`）。
 - `@aifuxi/semi-icons-lab-vue`：default `Icon` 与 84 个 Lab 彩色图标。
 - `@aifuxi/semi-ui-vue` 根入口与 `@aifuxi/semi-ui-vue/icon` 子路径转发稳定 `Icon` 基类，default 与 named 导出一致。
 

@@ -1,10 +1,8 @@
 # Input v2.102.0 对齐矩阵
 
-## 选择与证据
+## 证据
 
-固定文档顺序中 Checkbox 之后依次是 ColorPicker、DatePicker、Form、Input。前三者都直接依赖尚未公开验收的 Input，并进一步牵涉 InputNumber、Popover、Trigger、Locale 或日期体系；Input 自身只需要现有 Icon/ConfigProvider 基础设施即可独立闭环，也是 Cascader、ColorPicker、Form、InputNumber、PinCode、Select、TreeSelect 等组件的公共前置依赖。因此本切片先交付 `Input / InputGroup / TextArea`，不把多个未验收依赖域混入当前范围。
-
-权威源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
+初次对照源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
 
 - Adapter/API/DOM：`packages/semi-ui/input/{index,inputGroup,textarea}.tsx`
 - 状态机与工具：`packages/semi-foundation/input/{foundation,textareaFoundation,constants}.ts`、`util/{calculateNodeHeight,getSizingData,truncateValue}.ts`
@@ -81,7 +79,7 @@ InputGroup 必须装饰直接子 VNode，模板无法准确表达 `React.Childre
 | TextArea DOM/class | 根 `div.semi-input-textarea-wrapper`；可选 lineNumber、textarea、clear、counter；autosize/native resize 包装不改变目标 class            |
 | 受控事件           | 受控组件先通知 change/update，但视觉值在父级回写前保持 prop；非受控先提交内部值再通知                                                   |
 | 清除顺序           | Input/TextArea 先按 Foundation 处理值和必要 blur，再 change/update，随后 clear，最后阻止冒泡                                            |
-| 密码按钮           | `role=button`、`tabindex=0`、动态英文 aria-label；click/Enter/Space 切换并把焦点留在 input                                              |
+| 密码按钮           | `role=button`、`tabindex=0`、随语言与显隐状态更新 aria-label；click/Enter/Space 切换并把焦点留在 input                                  |
 | 键盘/焦点          | 原生 Tab/Shift+Tab；keypress Enter 发 enterPress；TextArea Enter 同时支持禁换行门禁；公开 focus 支持 preventScroll                      |
 | IME                | composition=false 沿用原生每次 change；composition=true 只在结束时发一次业务 change，composition 事件本身仍按顺序发出                   |
 | ARIA               | 原生 input/textarea 接收 aria-*；error 覆盖 aria-invalid=true；InputGroup=`role=group` 并提供 aria-label/disabled                       |

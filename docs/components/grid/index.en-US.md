@@ -1,6 +1,6 @@
 # Grid
 
-A 24-column page layout system. The implementation targets Semi Design v2.102.0 and preserves the `.semi-row`, `.semi-col-*`, and `--semi-*` compatibility surface.
+A 24-column page layout system. The implementation targets Semi Design and preserves the `.semi-row`, `.semi-col-*`, and `--semi-*` compatibility surface.
 
 ## Import
 

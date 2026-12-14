@@ -1,6 +1,6 @@
 # Cropper
 
-A Vue 3 image cropper aligned with Semi Design `v2.102.0`. It supports moving the image and crop box, ratio resizing, wheel zoom, rotation, live preview, and canvas export.
+A Vue 3 image cropper aligned with Semi Design. It supports moving the image and crop box, ratio resizing, wheel zoom, rotation, live preview, and canvas export.
 
 ```vue
 <script setup lang="ts">

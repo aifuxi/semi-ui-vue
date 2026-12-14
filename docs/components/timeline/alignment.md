@@ -1,10 +1,9 @@
 # Timeline v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：实时提交历史已完成 `Tag`；`Timeline` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Icons、ConfigProvider RTL、主题、SSR、发布与 Chromium 基础设施均已进入 `ready`。Timeline 不依赖后续 Banner、Notification 或 Feedback，可独立形成验收闭环。
-- 唯一基线：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter/DOM：`packages/semi-ui/timeline/index.tsx`、`item.tsx`；样式/常量/RTL：`packages/semi-foundation/timeline/`；中英文 API、测试与示例：`content/show/timeline/`、`packages/semi-ui/timeline/__test__/` 与 `_story/`。
 
 ## 组件边界

@@ -1,7 +1,7 @@
 # AudioPlayer
 
 AudioPlayer plays one audio source or loops through a playlist. It follows the pinned local Semi
-Design v2.102.0 source and preserves dark/light themes, progress, rate, volume, seeking, covers,
+Design source and preserves dark/light themes, progress, rate, volume, seeking, covers,
 and error states.
 
 ## Basic usage

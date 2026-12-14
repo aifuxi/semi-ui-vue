@@ -1,6 +1,6 @@
 # Radio 单选框
 
-Radio 用于在互斥选项中选择一项。本实现对齐本地 Semi Design `v2.102.0`，支持单项、组合、按钮、卡片、纯卡片与高级取消模式，并保留 `.semi-radio*` / `.semi-radioGroup*` 样式契约。
+Radio 用于在互斥选项中选择一项。本实现对齐本地 Semi Design，支持单项、组合、按钮、卡片、纯卡片与高级取消模式，并保留 `.semi-radio*` / `.semi-radioGroup*` 样式契约。
 
 ## 基本使用
 

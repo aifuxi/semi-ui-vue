@@ -1,6 +1,6 @@
 # TimePicker 时间选择器
 
-TimePicker 用于输入或从滚动面板选择单个时间、时间范围，并与 Semi Design v2.102.0 的格式、状态、Portal、主题和键盘契约对齐。
+TimePicker 用于输入或从滚动面板选择单个时间、时间范围，并与 Semi Design 的格式、状态、Portal、主题和键盘契约对齐。
 
 ## 基本用法
 

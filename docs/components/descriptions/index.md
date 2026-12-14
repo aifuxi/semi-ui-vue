@@ -1,6 +1,6 @@
 # Descriptions 描述列表
 
-Descriptions 用稳定的键值结构展示对象详情。本实现只以本地 Semi Design v2.102.0 为对齐基线。
+Descriptions 用稳定的键值结构展示对象详情。
 
 ## 基础用法
 

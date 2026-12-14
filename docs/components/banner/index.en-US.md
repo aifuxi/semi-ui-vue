@@ -1,6 +1,6 @@
 # Banner
 
-Banner presents page-level or container-level status and notices. This implementation uses the local Semi Design v2.102.0 source as its only baseline and preserves the four types, DOM/classes, close behavior, theme, RTL, and accessibility contracts.
+Banner presents page-level or container-level status and notices. The Vue component preserves the four types, DOM/classes, close behavior, theme, RTL, and accessibility contracts.
 
 ## Basic usage
 

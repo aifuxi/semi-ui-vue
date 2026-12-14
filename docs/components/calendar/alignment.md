@@ -1,8 +1,7 @@
 # Calendar v2.105.2 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 Badge；Calendar 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 固定基线：Semi Design `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - Adapter 与公开类型：`packages/semi-ui/calendar/index.tsx`、`interface.ts`、`dayCalendar.tsx`、`dayCol.tsx`、`timeCol.tsx`、`weekCalendar.tsx`、`rangeCalendar.tsx`、`monthCalendar.tsx`。
 - Foundation 与事件算法：`packages/semi-foundation/calendar/foundation.ts`、`eventUtil.ts`、`constants.ts`。

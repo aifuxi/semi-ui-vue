@@ -1,6 +1,6 @@
 # Sidebar
 
-`Sidebar` is aligned with Semi Design `v2.102.0` for AI workspaces that expose code, files, citations, and MCP configuration. The slice exports `Sidebar.Container`, `Sidebar.CodeContent`, `Sidebar.CodeItem`, `Sidebar.FileContent`, `Sidebar.FileItem`, `Annotation`, and `MCPConfigure`.
+`Sidebar` is aligned with Semi Design for AI workspaces that expose code, files, citations, and MCP configuration. The slice exports `Sidebar.Container`, `Sidebar.CodeContent`, `Sidebar.CodeItem`, `Sidebar.FileContent`, `Sidebar.FileItem`, `Annotation`, and `MCPConfigure`.
 
 ```vue
 <script setup lang="ts">

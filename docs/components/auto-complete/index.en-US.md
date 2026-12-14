@@ -1,6 +1,6 @@
 # AutoComplete
 
-AutoComplete adds candidate suggestions to an input while still allowing free-form text. This implementation targets Semi Design v2.102.0 and preserves the `.semi-autocomplete*` classes, Input/Popover DOM, state classes, and `--semi-*` tokens.
+AutoComplete adds candidate suggestions to an input while still allowing free-form text. This implementation targets Semi Design and preserves the `.semi-autocomplete*` classes, Input/Popover DOM, state classes, and `--semi-*` tokens.
 
 ## Basic usage
 

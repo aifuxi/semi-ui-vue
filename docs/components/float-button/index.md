@@ -1,6 +1,6 @@
 # FloatButton 悬浮按钮
 
-用于承载页面级高频快捷操作。实现基线为 Semi Design v2.102.0，并保留 `.semi-floatButton*`、`.semi-badge*` 与 `--semi-*` 兼容契约。
+用于承载页面级高频快捷操作。Vue 实现保留 `.semi-floatButton*`、`.semi-badge*` 与 `--semi-*` 兼容契约。
 
 ## 引入
 

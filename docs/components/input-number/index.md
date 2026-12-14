@@ -1,6 +1,6 @@
 # InputNumber 数字输入框
 
-InputNumber 对齐 Semi Design v2.102.0，复用 Input 的 DOM 与交互，并保留 `.semi-input-number*` 步进器、精度、格式化、货币、科学计数法、键盘、ARIA、暗色与 RTL 契约。
+InputNumber 对齐 Semi Design，复用 Input 的 DOM 与交互，并保留 `.semi-input-number*` 步进器、精度、格式化、货币、科学计数法、键盘、ARIA、暗色与 RTL 契约。
 
 ## 基础使用
 

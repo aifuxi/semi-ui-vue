@@ -1,10 +1,9 @@
 # TagInput v2.102.0 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 组件顺序：最近完成 Slider；其后的 Switch 已提前完成，所以 `content/order.js` 中首个未完成输入类组件是 TagInput。
-- 依赖：Input、Tooltip、Typography、Icon、ConfigProvider 已完成；Tag 与 Popover 的本组件所需 DOM/样式封装在私有子组件内，不把尚未完成的公开组件伪装成已交付依赖。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 依赖 Input、Tooltip、Typography、Icon、ConfigProvider。标签和弹层的 DOM 与样式由私有子组件封装。
 
 ## 组件边界
 

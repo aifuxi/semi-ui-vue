@@ -1,6 +1,6 @@
 # Cascader
 
-Cascader selects a path from hierarchical data. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Cascader selects a path from hierarchical data.
 
 ## Basic usage
 

@@ -1,10 +1,9 @@
 # Notification v2.102.0 对齐矩阵
 
-状态：`ready`。基线固定为 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+初次验收状态：`ready`。初次对照来源为 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
-## 路线与边界
+## 边界
 
-- Notification 是固定 `vendor/semi-design/content/order.js` 中 Banner 之后的下一项。
 - 已就绪依赖：Button/Icon、ConfigProvider、Portal/命令式挂载、默认主题与 Chromium 测试基础设施均已完成；本切片不提前声明 Feedback、Popconfirm、Progress、Skeleton、Spin 或 Toast ready。
 - 公开根导出只有 `Notification`；`notice.tsx`、`HookNotice` 与列表容器是内部实现，不新增公开 `NotificationCard`。
 - Vue 内部组件图：`NotificationNotice` 负责单条 alert、timer 和关闭事件；`NotificationHost` 负责六个位置、顺序和离场动效；命令式单例负责 wrapper 生命周期；`useNotification` 返回局部 methods 与 context holder。

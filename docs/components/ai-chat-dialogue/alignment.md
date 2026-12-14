@@ -2,7 +2,7 @@
 
 ## 固定基线与组件边界
 
-- 唯一基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter：`packages/semi-ui/aiChatDialogue/`；Foundation：`packages/semi-foundation/aiChatDialogue/`；主题：`aiChatDialogue.scss` / `variables.scss` / `rtl.scss`；文档：`content/ai/aiChatDialogue/`。
 - Vue 组件图：`AIChatDialogue` 负责受控消息、选择和滚动；`AIChatDialogueItem` 负责单条消息布局；`AIChatDialogueContent` 负责 Markdown、多模态、推理、annotation 与 reference；`AIChatDialogueAction` 负责复制、反馈、重置、分享、编辑和删除；`AIChatDialogueHint` 负责建议项；`AIChatDialogueCode` 提供默认代码块渲染。
 

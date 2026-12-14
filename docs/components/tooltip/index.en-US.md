@@ -1,6 +1,6 @@
 # Tooltip
 
-Tooltip presents supplemental information on hover, focus, click, or context menu. This implementation uses local Semi Design v2.102.0 as its sole baseline and preserves its DOM classes, Portal, placement, delays, keyboard behavior, and ARIA contract.
+Tooltip presents supplemental information on hover, focus, click, or context menu. The Vue component preserves its DOM classes, Portal, placement, delays, keyboard behavior, and ARIA contract.
 
 ## Basic usage
 

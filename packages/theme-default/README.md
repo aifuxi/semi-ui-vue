@@ -7,7 +7,7 @@
 ## 安装与使用
 
 ```bash
-pnpm add @aifuxi/semi-theme-default@next
+pnpm add @aifuxi/semi-theme-default
 ```
 
 ```ts
@@ -27,7 +27,7 @@ import '@aifuxi/semi-theme-default/icon.css';
 
 本包的样式以编译后的 CSS 发布，不要求消费者初始化上游 submodule 或安装 Sass。独立颜色工具通过 `./colors` 子路径提供，不会在导入默认 CSS 时执行。
 
-预览版使用 `next` 渠道，后续稳定版使用 `latest`；六个公开包同步升版。发布记录随包提供，见 [CHANGELOG](CHANGELOG.md)。
+六个公开包同步升版，稳定版使用 `latest`，预发布版使用 `next`。在同一项目中直接安装多个包时，请保持版本一致。发布记录随包提供，见 [CHANGELOG](CHANGELOG.md)。
 
 ## CSS 排版主题
 

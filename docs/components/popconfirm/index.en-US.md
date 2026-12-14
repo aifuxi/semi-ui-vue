@@ -1,6 +1,6 @@
 # Popconfirm
 
-Use Popconfirm before destructive or irreversible actions. This Vue implementation is aligned with the pinned Semi Design v2.102.0 source and reuses Popover for Portal placement, keyboard handling, and focus management.
+Use Popconfirm before destructive or irreversible actions. This Vue implementation is aligned with the pinned Semi Design source and reuses Popover for Portal placement, keyboard handling, and focus management.
 
 ## Basic usage
 

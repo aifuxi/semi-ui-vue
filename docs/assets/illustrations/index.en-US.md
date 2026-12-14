@@ -1,6 +1,6 @@
 # Illustrations
 
-`@aifuxi/semi-illustrations-vue` converts all 16 public illustrations from pinned Semi Design v2.102.0 into Vue 3 components while preserving multicolor SVG markup, theme tokens, masks, clip paths, and the default 200×200 canvas.
+`@aifuxi/semi-illustrations-vue` converts all 16 public illustrations from pinned Semi Design v2.105.2 into Vue 3 components while preserving multicolor SVG markup, theme tokens, masks, clip paths, and the default 200×200 canvas.
 
 ## Import
 

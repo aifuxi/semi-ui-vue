@@ -1,6 +1,6 @@
 # Highlight 高亮文本
 
-Highlight 把源文本中匹配的关键词替换为可定制的行内高亮标签。本实现以固定 Semi Design v2.102.0 Adapter、Foundation、SCSS 与文档为唯一基线。
+Highlight 把源文本中匹配的关键词替换为可定制的行内高亮标签。
 
 ## 引入
 

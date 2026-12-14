@@ -12,7 +12,7 @@
 - 上游故事：`vendor/semi-design/packages/semi-ui/iconButton/_story/iconButton.stories.tsx`
 - 上游变更记录：固定 changelog 明确 IconButton 已不再推荐，但仍保留公开导出。
 
-固定版本为 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。IconButton
+初次对照版本为 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。IconButton
 没有独立 Foundation 类；它是 Button Adapter 与 `button/iconButton.scss` 之上的公开轻量层。本实现
 复用已经进入 `ready` 的 Vue Button，不复制 Foundation，也不形成运行时 `vendor/**` 依赖。
 

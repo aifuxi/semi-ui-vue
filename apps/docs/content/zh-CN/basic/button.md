@@ -238,6 +238,6 @@ icon: 'doc-button'
 
 ## FAQ
 
-- #### 为什么Button中的icon属性不起作用？
+### 为什么按钮没有显示图标？
 
-请检查你的Button import路径，正确的import路径应该为`import { Button } from '@aifuxi/semi-ui-vue;'`，如果你错误地从 @aifuxi/semi-ui-vue/button/button中import的话，获取到的是不带icon功能的基础Button组件
+Vue 版通过 `#icon` 插槽接收图标。请从公开入口导入按钮，例如 `import { Button } from '@aifuxi/semi-ui-vue/button';`。从根入口 `@aifuxi/semi-ui-vue` 导入的 Button 也支持同一插槽。

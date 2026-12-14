@@ -105,7 +105,7 @@ curl -fSI https://semi.fuxiaochen.com/
 
 品牌与排版编辑由独立的 [`apps/theme-studio`](../theme-studio/README.md) 提供，文档站只保留 API、使用说明、代码示例和外部入口，不导入工作台布局或状态。入口位于 `content/zh-CN/advanced/customize-theme.md`。
 
-本地运行 `pnpm theme-studio:dev` 后可直接访问 <http://localhost:4322/#/tokens>。在 GitHub 仓库级 Variables 中通过 `VITE_THEME_STUDIO_URL` 指定工作台的公开 HTTPS 根地址，例如 `https://themes.example.com/`。文档站仅在配置了可用的 HTTPS 地址时显示入口。该变量在开发服务启动或生产构建时读取，修改后需重新启动或构建。工作台独立部署，不随 `docs:build` 构建。
+首次运行先执行 `pnpm theme-studio:prepare`，随后用 `pnpm theme-studio:dev` 启动并直接访问 <http://127.0.0.1:4322/#/tokens>。在 GitHub 仓库级 Variables 中通过 `VITE_THEME_STUDIO_URL` 指定工作台的公开 HTTPS 根地址，例如 `https://themes.example.com/`。文档站仅在配置了可用的 HTTPS 地址时显示入口。该变量在开发服务启动或生产构建时读取，修改后需重新启动或构建。工作台独立部署，不随 `docs:build` 构建。
 
 ## 验收
 

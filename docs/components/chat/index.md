@@ -1,6 +1,6 @@
 # Chat 对话
 
-`Chat` 对齐 Semi Design `v2.102.0`，提供受控消息、角色气泡、Markdown、附件、建议问题、反馈操作、上下文分隔和输入区。
+`Chat` 对齐 Semi Design，提供受控消息、角色气泡、Markdown、附件、建议问题、反馈操作、上下文分隔和输入区。
 
 ```vue
 <script setup lang="ts">

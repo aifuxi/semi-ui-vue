@@ -68,4 +68,4 @@
 - `pnpm check` 全量通过：64 个单元/SSR 测试文件、482 项测试，以及 lint、类型、构建、主题产物、SSR import 和真实 tarball 消费门禁均通过。
 - `pnpm test:browser` 全量通过：固定 Chromium 中 252 项测试全部通过；其中 Collapsible 专项 7 项，覆盖运行时来源、开合动效终态、DOM 保留、懒渲染、动态重测、桌面/移动 light/dark 与 RTL。
 - 5 组 React/Vue 成对截图既通过 Playwright 阈值，也通过独立 `cmp` 字节相等验证；未使用 mask，未共享截图文件名。
-- 固定 vendor 仍为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`，且没有修改。
+- 当时的 vendor 为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`，且没有修改。

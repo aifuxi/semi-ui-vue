@@ -1,6 +1,6 @@
 # Layout 布局
 
-用于快速划分页面整体结构。实现基线为 Semi Design v2.102.0，并保留 `.semi-layout*` 与 `--semi-*` 样式兼容契约。
+用于快速划分页面整体结构。Vue 实现保留 `.semi-layout*` 与 `--semi-*` 样式兼容契约。
 
 ## 引入
 

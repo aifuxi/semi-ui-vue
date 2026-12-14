@@ -2,10 +2,9 @@
 
 状态：`ready`。唯一基线为 Semi Design `v2.105.2` / `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 
-## 路线与依赖
+## 依赖
 
-- 当前 README 已完成 76/85，最新为 Feedback。固定 `content/order.js` 中 UserGuide 位于 Tooltip 之后；当前剩余路线里的 AIChatInput 需要新增 Tiptap/ProseMirror 链，Sidebar 依赖尚未 ready 的 JsonViewer 与相同富文本链。
-- UserGuide 的 Button、Popover、Modal、Locale、Portal 与默认主题依赖均已 `ready`，没有新增第三方运行时，可在当前工作区独立完成源码、SSR、浏览器和真实包验收，因此作为本次切片。
+- UserGuide 复用 Button、Popover、Modal、Locale、Portal 与默认主题。
 - 固定源码证据：`packages/semi-ui/userGuide/index.tsx`、`packages/semi-foundation/userGuide/{foundation,constants,userGuide,variables,animation}.*`、`content/show/userGuide/` 与 `_story/`。
 
 ## 组件边界

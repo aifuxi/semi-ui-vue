@@ -1,6 +1,6 @@
 # AIChatDialogue 智能对话
 
-`AIChatDialogue` 对齐 Semi Design v2.102.0 的 AI 对话展示组件，覆盖受控消息、三种气泡模式、角色布局、OpenAI Response 内容项、附件、推理、引用、反馈操作、选择与滚动。
+`AIChatDialogue` 对齐 Semi Design 的 AI 对话展示组件，覆盖受控消息、三种气泡模式、角色布局、OpenAI Response 内容项、附件、推理、引用、反馈操作、选择与滚动。
 
 ```vue
 <script setup lang="ts">

@@ -1,6 +1,6 @@
 # Badge
 
-Badge displays a count, status dot, or custom marker next to an avatar, icon, or other content. The implementation baseline is Semi Design React v2.102.0.
+Badge displays a count, status dot, or custom marker next to an avatar, icon, or other content.
 
 ## Basic usage
 

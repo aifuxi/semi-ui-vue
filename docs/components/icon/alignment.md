@@ -1,10 +1,10 @@
-# Icon v2.102.0 对齐矩阵
+# Icon v2.105.2 对齐矩阵
 
 ## 固定证据
 
 - Semi UI 转发入口：`vendor/semi-design/packages/semi-ui/icons/index.tsx`
 - 稳定图标基类：`vendor/semi-design/packages/semi-icons/src/components/Icon.tsx`
-- 稳定图标入口与 523 个组件：`vendor/semi-design/packages/semi-icons/src/index.ts`、`src/icons/`
+- 稳定图标入口与 527 个组件：`vendor/semi-design/packages/semi-icons/src/index.ts`、`src/icons/`
 - Lab 图标基类、入口与 84 个组件：`vendor/semi-design/packages/semi-icons-lab/src/components/Icon.tsx`、`src/icons/`
 - 样式：`vendor/semi-design/packages/semi-icons/src/styles/icons.scss`、`variables.scss`
 - 中英文文档：`vendor/semi-design/content/basic/icon/index.md`、`index-en-US.md`
@@ -20,11 +20,11 @@
 | `scripts/generate-icons.mjs`            | 从只读 TSX 机械生成 Vue render 文件并检查漂移               | 构建期读取 vendor，不进入发布产物     |
 | `packages/ui/src/icon/index.ts`         | 提供主 UI 包的 `Icon` 转发入口                              | 无运行时逻辑                          |
 
-生成管线保留 TSX 中已经确定的 path、mask、clipPath、gradient、固定颜色、`currentColor`、fill 顺序和 SVG attrs，不复制 React 生命周期或 JSX 运行时。生成文件不可手改；`pnpm check:icons` 会逐字检查 523 + 84 个输出。
+生成管线保留 TSX 中已经确定的 path、mask、clipPath、gradient、固定颜色、`currentColor`、fill 顺序和 SVG attrs，不复制 React 生命周期或 JSX 运行时。生成文件不可手改；`pnpm check:icons` 会逐字检查 527 + 84 个输出。
 
 ## 公开 API 与 React→Vue 映射
 
-| React v2.102.0                   | 默认值    | Vue 3.5                                                                     | 结论         |
+| React v2.105.2                   | 默认值    | Vue 3.5                                                                     | 结论         |
 | -------------------------------- | --------- | --------------------------------------------------------------------------- | ------------ |
 | `size`                           | `default` | 同名 prop：`inherit / extra-small / small / default / large / extra-large`  | 保留         |
 | `spin`                           | `false`   | 同名 boolean prop                                                           | 保留         |
@@ -37,7 +37,7 @@
 | React `ref<HTMLSpanElement>`     | -         | 组件 ref 暴露只读 `element` computed ref                                    | Vue 原生映射 |
 | `convertIcon(Svg, type)`         | -         | 同名生成器，接收返回 SVG VNode 的 renderer                                  | 保留用途     |
 
-`@aifuxi/semi-icons-vue` 根运行时导出与固定稳定包一致：default Icon、`convertIcon` 和 523 个命名图标；`@aifuxi/semi-icons-lab-vue` 根导出 default Icon 和 84 个命名图标。主 UI 包根入口与 `@aifuxi/semi-ui-vue/icon` 都转发稳定 Icon 基类。
+`@aifuxi/semi-icons-vue` 根运行时导出与固定稳定包一致：default Icon、`convertIcon` 和 527 个命名图标；`@aifuxi/semi-icons-lab-vue` 根导出 default Icon 和 84 个命名图标。主 UI 包根入口与 `@aifuxi/semi-ui-vue/icon` 都转发稳定 Icon 基类。
 
 ## DOM、class 与样式
 
@@ -61,8 +61,8 @@
 
 | 维度       | 门禁                                                                                      |
 | ---------- | ----------------------------------------------------------------------------------------- |
-| 生成完整性 | 固定入口名称、523 稳定组件、84 Lab 组件与生成文件逐字漂移检查                             |
-| 单元/SSR   | props、attrs 覆盖、slot、双色/四色 fill、渐变 id、全部 607 图标可渲染、代表图标 hydration |
+| 生成完整性 | 固定入口名称、527 稳定组件、84 Lab 组件与生成文件逐字漂移检查                             |
+| 单元/SSR   | props、attrs 覆盖、slot、双色/四色 fill、渐变 id、全部 611 图标可渲染、代表图标 hydration |
 | Chromium   | 尺寸、旋转、spin、继承色、多色、Lab、ARIA、计算样式与几何                                 |
 | 视觉       | desktop/mobile × light/dark；组件局部截图，阈值 0.1 / 0.001                               |
 | 发布       | icons/icons-lab/UI 根与子路径、types、`icon.css`、SSR import、真实 tarball 安装           |
@@ -81,7 +81,7 @@
 - DOM、SSR 和 prop 更新回归 9/9 通过；真实 tarball 根入口与图标子路径均验证 1/2/3/4 色顺序。
 - Icon 文档双语 light/dark 和适用 RTL 共 48/48 通过，computed style、几何与逐图标截图门槛未放宽。
 - 全仓 Chromium 回归 434/434 通过。
-- 原始失败报告与已应用补丁保留在 `ai-work/20260906-095242-icon-*`；有效文档证据见 `docs/documentation/evidence/icon.json`。该回归已关闭，无新增 accepted deviation。
+- [修复记录](../../../ai-work/20260906-101246-icon-fill-acceptance.md)保留当时的验证结论，原始附件已随[旧站点清理](../../documentation/README.md)。该回归已关闭，无新增 accepted deviation。
 
 ## 公开入口契约锁
 
@@ -93,4 +93,4 @@
 - 单元/SSR：Icon 包单测与 SSR 用例在 `pnpm check` 内通过（该轮 226 个测试文件、1295 条用例）。
 - Chromium：`tests/browser/components/icon.spec.ts` 4/4 通过，覆盖固定源码来源、尺寸/旋转/动画/颜色/AI fill/Lab 契约与 computed style/几何，以及 desktop light/dark 成对截图（该组件与方向无关，spec 无 RTL 专项）。
 - 发布：`pnpm check:artifacts` 通过，覆盖 build、图标与插画生成校验、SSR dist 枚举与真实 tarball 的 exports、类型、tree-shaking、许可与 SBOM。
-- 静态文档：本轮补齐仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md)，覆盖 Icon props/slot/expose、`convertIcon`、稳定与 Lab 图标导出、尺寸/旋转/双色、可访问性与 SSR；`coverage.md` 保留退役站点的历史映射。
+- 静态文档：本轮补齐仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md)，覆盖 Icon props/slot/expose、`convertIcon`、稳定与 Lab 图标导出、尺寸/旋转/双色、可访问性与 SSR。旧站点的映射见[历史清单](coverage.md)。

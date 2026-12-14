@@ -1,6 +1,6 @@
 # DatePicker
 
-DatePicker aligns date, date-time, range, month, and year selection with Semi Design v2.102.0. The Vue adapter retains the pinned `.semi-datepicker-*` DOM/classes, Foundation parsing, and event order while exposing native `v-model` and slots.
+DatePicker aligns date, date-time, range, month, and year selection with Semi Design. The Vue adapter retains the pinned `.semi-datepicker-*` DOM/classes, Foundation parsing, and event order while exposing native `v-model` and slots.
 
 ## Basic usage
 

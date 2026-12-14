@@ -1,6 +1,6 @@
 # PinCode
 
-PinCode provides segmented input for verification and invitation codes. This Vue implementation targets the local Semi Design `v2.102.0` source, reuses the Vue Input, and preserves the `.semi-pincode-*` and `.semi-input-*` style contract.
+PinCode provides segmented input for verification and invitation codes. This Vue implementation targets the local Semi Design source, reuses the Vue Input, and preserves the `.semi-pincode-*` and `.semi-input-*` style contract.
 
 ## Basic usage
 

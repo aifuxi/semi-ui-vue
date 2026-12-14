@@ -1,11 +1,10 @@
 # Progress v2.102.0 对齐矩阵
 
-状态：`ready`。唯一基线为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+当前仍缺少 `indeterminate`。原有确定进度模式已验收，初次对照来源为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
-## 选择理由与边界
+## 边界
 
-- 当前提交历史已完成 `Popconfirm`；固定 `vendor/semi-design/content/order.js` 中其后的首个公开组件是 `Progress`。
-- Progress 只依赖既有 ConfigProvider RTL、默认主题 Token、Semi Animation 与私有颜色计算，不需要提前发布后续 Skeleton、Spin 或 Toast，能够独立完成源码、文档、浏览器和真实 tarball 验收。
+- Progress 使用 ConfigProvider RTL、默认主题 Token、Semi Animation 与私有颜色计算。
 - 组件边界：`Progress.vue` 负责公开 props、数字动画、百分比钳制、颜色选择和 line/circle 分派；`ProgressLine.vue` 与 `ProgressCircle.vue` 只负责各自 DOM/几何；`ProgressNodeRenderer.ts` 安全承载 `format` 返回的 `VNodeChild`。
 - 固定 `generateColor` 与 Semi Animation 通过 `@workspace/foundation-integration` 私有边界接入并在发布时内联，公开源码与声明不泄漏 `vendor/**` 或私有 workspace 路径。
 

@@ -1,6 +1,6 @@
 # JsonViewer
 
-JsonViewer aligns with Semi Design v2.102.0 (`plus/jsonviewer`) and keeps the pinned JSON core DOM/classes, editable `contentEditable` semantics, search/replace, folding, completion, theme tokens and RTL contracts. The pinned `semi-json-viewer-core` and its inline Worker are compiled into the public artifact through the private integration boundary. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/json-viewer` subpath.
+JsonViewer aligns with Semi Design v2.105.2 (`plus/jsonviewer`) and keeps the pinned JSON core DOM/classes, editable `contentEditable` semantics, search/replace, folding, completion, theme tokens and RTL contracts. The pinned `semi-json-viewer-core` and its inline Worker are compiled into the public artifact through the private integration boundary. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/json-viewer` subpath.
 
 ## Basic usage
 
@@ -59,16 +59,18 @@ const options = {
 
 ### Props
 
-| Prop                            | Type                                            | Default                                       |
-| ------------------------------- | ----------------------------------------------- | --------------------------------------------- |
-| `value`                         | `string`                                        | `''`                                          |
-| `width` / `height`              | `number \| string`                              | `400` / `400`                                 |
-| `showSearch`                    | `boolean`                                       | `true`                                        |
-| `options`                       | `JsonViewerOptions`                             | `{ readOnly: false, autoWrap: true }`         |
-| `limitSearchButtonBounds`       | `boolean`                                       | `false`                                       |
-| `renderSearchButton`            | `(defaultSearchButton, controls) => VNodeChild` | -                                             |
-| `renderTooltip`                 | `(value, element) => HTMLElement`               | - (never fires in the pinned baseline either) |
-| `class` / `className` / `style` | Vue native class/style and compatible props     | -                                             |
+| Prop                            | Type                                            | Default                               |
+| ------------------------------- | ----------------------------------------------- | ------------------------------------- |
+| `value`                         | `string`                                        | `''`                                  |
+| `width` / `height`              | `number \| string`                              | `400` / `400`                         |
+| `showSearch`                    | `boolean`                                       | `true`                                |
+| `options`                       | `JsonViewerOptions`                             | `{ readOnly: false, autoWrap: true }` |
+| `limitSearchButtonBounds`       | `boolean`                                       | `false`                               |
+| `renderSearchButton`            | `(defaultSearchButton, controls) => VNodeChild` | -                                     |
+| `renderTooltip`                 | `(value, element) => HTMLElement`               | -                                     |
+| `class` / `className` / `style` | Vue native class/style and compatible props     | -                                     |
+
+After the pointer rests on a string value for 700 ms, `renderTooltip` receives the displayed text and the corresponding DOM element. The editor displays the returned `HTMLElement` in a tooltip.
 
 ### Events
 

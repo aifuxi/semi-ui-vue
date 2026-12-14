@@ -1,8 +1,7 @@
 # List v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：实时提交历史已完成 `Cropper`；`List` 是固定 `vendor/semi-design/content/order.js` 中紧随其后的公开组件，不按目录或字母顺序选择。
 - Adapter/类型/DOM：`vendor/semi-design/packages/semi-ui/list/{index,item,list-context}.tsx`。
 - Foundation/主题：`vendor/semi-design/packages/semi-foundation/list/{constants,list,variables,rtl}.scss`；List 没有运行时 Foundation class。
 - 文档/测试：`vendor/semi-design/content/show/list/` 与 `vendor/semi-design/packages/semi-ui/list/__test__/list.test.js`。

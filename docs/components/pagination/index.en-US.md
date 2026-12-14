@@ -1,6 +1,6 @@
 # Pagination
 
-Pagination navigates large data sets page by page. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Pagination navigates large data sets page by page.
 
 ## Import
 

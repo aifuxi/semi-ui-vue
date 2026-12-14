@@ -1,9 +1,8 @@
 # ScrollList v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 `Popover`；`ScrollList` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`packages/semi-ui/scrollList/index.tsx`、`scrollItem.tsx`。
 - Foundation、滚动算法、常量、样式与 RTL：`packages/semi-foundation/scrollList/foundation.ts`、`itemFoundation.ts`、`scrollTo.ts`、`constants.ts`、`scrollList.scss`、`rtl.scss`。
 - 默认主题与 Token：`packages/semi-theme-default/scss/index.scss`、`global.scss`、`variables.scss`。

@@ -1,6 +1,6 @@
 # Progress
 
-Progress displays the current completion of an operation or task. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Progress displays the current completion of an operation or task.
 
 ## Basic usage
 

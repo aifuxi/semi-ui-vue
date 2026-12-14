@@ -1,8 +1,7 @@
 # Descriptions v2.102.0 对齐矩阵
 
-## 路线、固定源码与组件边界
+## 固定源码与组件边界
 
-- 当前路线：最近完成 `Collapsible`；`Descriptions` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Descriptions 只使用基础 Vue VNode、ConfigProvider 全局默认值和默认主题 Token，不依赖后续 Dropdown、Image、Modal、Popover 等未完成公开切片，可独立形成发布与浏览器验收闭环。
 - React Adapter：`vendor/semi-design/packages/semi-ui/descriptions/index.tsx`、`item.tsx` 与 `descriptions-context.ts`。
 - Foundation：`vendor/semi-design/packages/semi-foundation/descriptions/foundation.ts`、`constants.ts`。
@@ -72,7 +71,7 @@
 - `pnpm check` 全量通过：66 个单元/SSR 测试文件、495 项测试，以及 vendor/inventory/icon/source-boundary、格式、lint、类型、全包构建、主题产物、SSR import 与真实 tarball 安装/类型/样式/许可证/SBOM 门禁均通过。
 - `pnpm test:browser` 全量通过：固定 Chromium 中 259 项测试全部通过；Descriptions 专项 7 项覆盖真实 vendor 来源、vertical/plain/double/horizontal/Item、span/hidden、无交互语义、桌面/移动 light/dark 与 RTL。
 - 6 个专项目标的关键 computed style 精确相等、bounding rect 各轴差值不超过 `0.5 CSS px`；5 组 React/Vue 成对截图既通过 Playwright 阈值，也通过独立 Buffer 字节相等验证。未使用 mask，React/Vue 使用独立截图文件名。
-- 无 accepted visual/behavior deviation；固定 vendor 仍为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21` 且未修改。
+- 无 accepted visual/behavior deviation；当时的 vendor 为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21` 且未修改。
 
 ## Table 展开行消费者回归（2026-09-13）
 

@@ -1,6 +1,6 @@
 # Tabs
 
-Use Tabs to group content and switch between modules. This Vue implementation is pinned to local Semi Design v2.102.0 and preserves the `.semi-tabs-*` DOM/classes, theme tokens, keyboard behavior, and ARIA contract.
+Use Tabs to group content and switch between modules. This Vue implementation is pinned to local Semi Design and preserves the `.semi-tabs-*` DOM/classes, theme tokens, keyboard behavior, and ARIA contract.
 
 ## Basic usage
 

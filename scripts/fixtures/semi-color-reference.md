@@ -1,6 +1,6 @@
 # 颜色生成器参考数据
 
-`semi-color-reference.json` 是颜色生成算法的冻结验收数据，不是默认主题的色值来源。默认主题仍由只读 Semi `v2.102.0` vendor 编译。
+`semi-color-reference.json` 是颜色生成算法的冻结验收数据，不是默认主题的色值来源。默认主题由[固定基线](../../docs/inventory/README.md)中的 SCSS 编译。
 
 ## 来源与生成方式
 

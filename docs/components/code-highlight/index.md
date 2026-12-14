@@ -1,6 +1,6 @@
 # CodeHighlight 代码高亮
 
-`CodeHighlight` 基于固定 Semi Design v2.102.0 的 Prism 集成，对纯文本代码进行语法高亮并可显示行号。
+`CodeHighlight` 基于固定 Semi Design 的 Prism 集成，对纯文本代码进行语法高亮并可显示行号。
 
 ```vue
 <script setup lang="ts">

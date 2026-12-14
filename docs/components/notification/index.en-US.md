@@ -1,6 +1,6 @@
 # Notification
 
-Notification actively presents asynchronous results or status messages. The Vue port aligns with Semi Design v2.102.0 command methods, six placements, timers, updates, themes, motion, ARIA, and the context-holder API.
+Notification actively presents asynchronous results or status messages. The Vue port aligns with Semi Design command methods, six placements, timers, updates, themes, motion, ARIA, and the context-holder API.
 
 ## Basic usage
 

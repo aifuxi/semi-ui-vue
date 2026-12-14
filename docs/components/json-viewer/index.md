@@ -1,6 +1,6 @@
 # JsonViewer JSON 查看器
 
-JsonViewer 对齐 Semi Design v2.102.0（`plus/jsonviewer`），保留固定 JSON core 的 DOM/class、可编辑 contentEditable 语义、搜索/替换、折叠、补全、主题 Token 与 RTL 契约。实现通过私有集成边界把固定 `semi-json-viewer-core` 与内联 Worker 一起编译进公开产物。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/json-viewer` 子路径。
+JsonViewer 对齐 Semi Design v2.105.2（`plus/jsonviewer`），保留固定 JSON core 的 DOM/class、可编辑 contentEditable 语义、搜索/替换、折叠、补全、主题 Token 与 RTL 契约。实现通过私有集成边界把固定 `semi-json-viewer-core` 与内联 Worker 一起编译进公开产物。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/json-viewer` 子路径。
 
 ## 基础用法
 
@@ -67,8 +67,10 @@ const options = {
 | `options`                       | `JsonViewerOptions`                             | `{ readOnly: false, autoWrap: true }` |
 | `limitSearchButtonBounds`       | `boolean`                                       | `false`                               |
 | `renderSearchButton`            | `(defaultSearchButton, controls) => VNodeChild` | -                                     |
-| `renderTooltip`                 | `(value, element) => HTMLElement`               | -（固定基线同样不触发）               |
+| `renderTooltip`                 | `(value, element) => HTMLElement`               | -                                     |
 | `class` / `className` / `style` | Vue 原生 class/style 与兼容 prop                | -                                     |
+
+鼠标在字符串值上停留 700 毫秒后，`renderTooltip` 接收该节点的显示文本与 DOM 元素。返回的 `HTMLElement` 会作为提示内容插入编辑器。
 
 ### Events
 

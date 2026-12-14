@@ -1,10 +1,10 @@
 # AutoComplete v2.102.0 对齐矩阵
 
-## 选择与证据
+## 证据
 
 AutoComplete 是固定文档输入类分组的首个组件。它以 Input 为触发器、以 Popover 为候选层，直接承接已经进入 `ready` 的 Tooltip/Select Portal 与键盘基础设施；相比提前进入 Form、Tree 或日期体系，它不引入新的大型依赖域。
 
-权威源码为只读 `vendor/semi-design` 的固定 `v2.102.0`：
+初次对照源码为只读 `vendor/semi-design` 的固定 `v2.102.0`：
 
 - Adapter/API/DOM：`packages/semi-ui/autoComplete/index.tsx`、`option.tsx`
 - 状态机：`packages/semi-foundation/autoComplete/foundation.ts`、`optionFoundation.ts`、`constants.ts`

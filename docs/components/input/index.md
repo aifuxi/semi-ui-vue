@@ -1,6 +1,6 @@
 # Input 输入框
 
-Input、InputGroup 与 TextArea 对齐 Semi Design v2.102.0，保留 `.semi-input*` DOM/class、状态、主题 Token、键盘、ARIA、IME 与 TextArea resize/行号契约。
+Input、InputGroup 与 TextArea 对齐 Semi Design，保留 `.semi-input*` DOM/class、状态、主题 Token、键盘、ARIA、IME 与 TextArea resize/行号契约。
 
 启用 `showClear` 且有值时，可从输入框按 `Tab` 聚焦清空按钮，再按 `Enter` 或空格清空并返回输入框。
 

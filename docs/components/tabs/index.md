@@ -1,6 +1,6 @@
 # Tabs 标签栏
 
-当内容需要分组并在不同模块间切换时使用 Tabs。本实现以本地 Semi Design v2.102.0 为固定基线，保留 `.semi-tabs-*` DOM/class、主题 Token、键盘与 ARIA 契约。
+当内容需要分组并在不同模块间切换时使用 Tabs。Vue 实现保留 `.semi-tabs-*` DOM/class、主题 Token、键盘与 ARIA 契约。
 
 ## 基本用法
 

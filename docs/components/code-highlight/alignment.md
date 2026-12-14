@@ -1,10 +1,7 @@
 # CodeHighlight v2.102.0 对齐矩阵
 
-## 路线、固定证据与组件边界
+## 固定证据与组件边界
 
-- 当前路线：实时 README 为 `68 / 85`，最新完成 `IconButton`；README 与固定
-  `vendor/semi-design/content/order.js` 都把尚未完成且依赖边界较小的 `CodeHighlight`
-  指定为下一项。完成后进度应为 `69 / 85`。
 - React Adapter 与公开类型：`vendor/semi-design/packages/semi-ui/codeHighlight/index.tsx`。
 - Foundation 与常量：`vendor/semi-design/packages/semi-foundation/codeHighlight/index.ts`、
   `constants.ts`。
@@ -12,7 +9,7 @@
   `variables.scss`，默认主题来自固定 `semi-theme-default/scss/index.scss` 与 `global.scss`。
 - 中英文文档与故事：`vendor/semi-design/content/plus/codehighlight/`、
   `vendor/semi-design/packages/semi-ui/codeHighlight/_story/`。
-- 固定版本为 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照版本为 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
 | 模块                                    | 单一职责                                                    | 状态与副作用                                                 |
 | --------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |

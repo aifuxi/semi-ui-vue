@@ -1,6 +1,6 @@
 # AIChatDialogue
 
-`AIChatDialogue` mirrors Semi Design v2.102.0 for controlled AI conversations, role layouts, three bubble modes, OpenAI Response content items, files, reasoning, references, feedback actions, selection, and scrolling.
+`AIChatDialogue` mirrors Semi Design for controlled AI conversations, role layouts, three bubble modes, OpenAI Response content items, files, reasoning, references, feedback actions, selection, and scrolling.
 
 ```vue
 <script setup lang="ts">

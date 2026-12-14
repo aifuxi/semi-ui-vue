@@ -1,8 +1,8 @@
-# Semi Illustrations v2.102.0 对齐矩阵
+# Semi Illustrations v2.105.2 对齐矩阵
 
 ## 权威来源与范围
 
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 固定基线：Semi Design `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - 公开导出：`vendor/semi-design/packages/semi-illustrations/src/index.ts`。
 - React 组件源码：`vendor/semi-design/packages/semi-illustrations/src/illustrations/*.tsx`。
 - 原始 SVG：`vendor/semi-design/packages/semi-illustrations/src/svgs/*.svg`。
@@ -58,6 +58,6 @@ Vue 使用原生 fallthrough attrs；不复刻 React 专属 `React.SVGProps` 类
 
 ## Deviation 与状态
 
-当前没有 accepted deviation。静态 mask/clipPath id 与上游一致，多个相同插画实例可能复用 id，这是固定 v2.102.0 的既有行为，不在 Vue 侧擅自改写。
+当前没有 accepted deviation。静态 mask/clipPath id 与上游一致，多个相同插画实例可能复用 id，这是固定 v2.105.2 的既有行为，不在 Vue 侧擅自改写。
 
 当前状态：`ready`。16 个公开插画已完成生成漂移、单元/SSR/hydration、React/Vue Chromium、独立 PNG 字节比较、应用构建和真实 tarball 消费门禁；Empty 后续必须从该包选择真实插画，不得再使用自制替代图。

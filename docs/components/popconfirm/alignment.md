@@ -1,10 +1,9 @@
 # Popconfirm v2.102.0 对齐矩阵
 
-状态：`ready`。基线固定为 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+初次验收状态：`ready`。初次对照来源为 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
-## 路线与组件边界
+## 组件边界
 
-- `feedback` 是 `content/order.js` 的文档分组，不是公开根组件；Notification 之后首个未完成公开组件是 Popconfirm。
 - 已就绪依赖：Popover/Tooltip 的 Portal、定位、焦点守卫和 scroll 重定位，Button、Icon、ConfigProvider direction/locale 与默认主题均已完成。
 - `Popconfirm.vue` 负责公开 props/emits/slots、受控/非受控显隐、Promise loading、焦点语义及固定 DOM/class；定位与 Portal 委托给公开 `Popover`。
 - Foundation 仅经 `packages/foundation-integration` 隔离入口使用；公开类型不泄漏 `vendor/**` 或私有 Foundation 类型。

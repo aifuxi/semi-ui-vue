@@ -1,6 +1,6 @@
 # `_base` 基础设施
 
-`_base` 提供固定 Semi v2.102.0 Foundation 架构在 Vue 中的公共基础边界。它不渲染
+`_base` 提供固定 Semi Design Foundation 架构在 Vue 中的公共基础边界。它不渲染
 独立 UI；业务组件继续使用 Composition API，只有需要构造自定义 Foundation adapter
 时才直接使用这里的控制器和类型。
 

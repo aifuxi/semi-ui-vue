@@ -9,7 +9,7 @@
 - 中文/英文文档：`vendor/semi-design/content/other/configprovider/`
 - 场景语料：`vendor/semi-design/packages/semi-ui/configProvider/_story/`
 
-固定版本为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。ConfigProvider 没有独立 Foundation 或组件 SCSS；它只消费基础常量并提供 Context。
+初次对照版本为 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。ConfigProvider 没有独立 Foundation 或组件 SCSS；它只消费基础常量并提供 Context。
 
 ## 组件边界
 
@@ -79,4 +79,4 @@ Chromium 定向回归不能替代 ConfigProvider 新文档组合矩阵；后续�
 
 ## 2026-09-06 消费者续验
 
-用户授权后，DatePicker/TimePicker 按固定上游区分 UTC value 更新与 state.value 的时区重投影；Modal 独立清理 mask/content 入场状态。Typography 改为正式 Tooltip/Popover 集成，ConfigProvider 直接导入 typography-locale 注入键，避免聚合入口产生循环。最终文档矩阵 16/16 通过（双语、light/dark、Direction LTR/RTL），无失败/重试/跳过；真实 tarball 安装、ESM、类型、样式与 SSR import 通过。正式证据为 `docs/documentation/evidence/config-provider.json` 及对应压缩报告；没有 accepted deviation。
+用户授权后，DatePicker/TimePicker 按固定上游区分 UTC value 更新与 state.value 的时区重投影；Modal 独立清理 mask/content 入场状态。Typography 改为正式 Tooltip/Popover 集成，ConfigProvider 直接导入 typography-locale 注入键，避免聚合入口产生循环。最终文档矩阵 16/16 通过（双语、light/dark、Direction LTR/RTL），无失败/重试/跳过；真实 tarball 安装、ESM、类型、样式与 SSR import 通过。当时的[验证记录](../../../ai-work/20260906-133100-config-provider-strict-acceptance.md)保留在仓库中，原始报告已随[旧站点清理](../../documentation/README.md)。

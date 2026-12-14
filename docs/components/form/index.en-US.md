@@ -1,6 +1,6 @@
 # Form
 
-`Form` owns field values, errors, touched state, validation, submit, and reset. The implementation is pinned to Semi Design v2.102.0 while exposing Vue-native props, emits, slots, and composables.
+`Form` owns field values, errors, touched state, validation, submit, and reset. The implementation is pinned to Semi Design while exposing Vue-native props, emits, slots, and composables.
 
 ## Basic usage
 

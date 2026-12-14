@@ -1,8 +1,7 @@
 # Dropdown v2.102.0 对齐矩阵
 
-## 路线与源码证据
+## 源码证据
 
-- 当前路线：最近完成 `Descriptions`；`Dropdown` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Tooltip/Portal/定位、Icon、ConfigProvider 与默认主题基础设施均已进入 `ready`。Dropdown 不依赖后续 Empty、Image、Modal 或 Popover，可独立形成发布与浏览器验收闭环。
 - React Adapter：`vendor/semi-design/packages/semi-ui/dropdown/index.tsx`、`dropdownMenu.tsx`、`dropdownItem.tsx`、`dropdownTitle.tsx`、`dropdownDivider.tsx`、`context.ts`。
 - Foundation：`vendor/semi-design/packages/semi-foundation/dropdown/foundation.ts`、`menuFoundation.ts`、`constants.ts` 与 `utils/a11y.ts`。

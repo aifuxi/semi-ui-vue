@@ -1,9 +1,9 @@
 # Highlight 对齐矩阵
 
-## 选择与固定证据
+## 固定证据
 
-- 选择理由：Highlight 是固定 `content/order.js` 中紧随 Empty 的公开组件；它只依赖独立 Highlight Foundation 与 SCSS，不依赖尚未完成的 Image Preview、Modal 等后续组件，可独立完成验证。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- Highlight 使用独立的 Foundation 与 SCSS。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter 与公开类型：`vendor/semi-design/packages/semi-ui/highlight/index.tsx`。
 - Foundation 与样式：`vendor/semi-design/packages/semi-foundation/highlight/foundation.ts`、`constants.ts`、`variables.scss`、`highlight.scss`。
 - 默认主题：`vendor/semi-design/packages/semi-theme-default/scss/index.scss`、`global.scss`。

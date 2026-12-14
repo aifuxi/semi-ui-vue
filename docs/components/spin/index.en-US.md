@@ -1,6 +1,6 @@
 # Spin
 
-Spin informs users that content is loading for an uncertain amount of time. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Spin informs users that content is loading for an uncertain amount of time.
 
 ## Basic usage
 

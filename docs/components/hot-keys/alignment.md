@@ -1,12 +1,9 @@
-# HotKeys v2.102.0 对齐矩阵
+# HotKeys v2.105.2 对齐矩阵
 
-## 基线与路线
+## 对照来源
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，commit
-  `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 上游顺序：`content/order.js` 在 DragMove、JsonViewer 后列出 HotKeys，再列出
-  Lottie。JsonViewer 仍依赖独立 Worker 核心；HotKeys 只依赖自身 Foundation，能
-  独立验证组合键状态机、监听清理、SSR 与视觉主题，因此在 DragMove 后回补。
+- 唯一基线：`vendor/semi-design` tag `v2.105.2`，commit
+  `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - 源码证据：
   - Adapter/API/DOM：`packages/semi-ui/hotKeys/index.tsx`。
   - Foundation/键表/样式：`packages/semi-foundation/hotKeys/{foundation,constants}.ts`
@@ -27,18 +24,18 @@
 
 ## 公开 API 与默认值
 
-| React v2.102.0                          | 默认值                             | Vue 映射                                         | 结论                                            |
-| --------------------------------------- | ---------------------------------- | ------------------------------------------------ | ----------------------------------------------- |
-| `hotKeys?: KeyboardEvent['key'][]`      | `null`，但 Foundation 要求合法组合 | 必填同名 prop `HotKeysKey[]`                     | 收紧类型以表达固定运行时不变量；运行时仍校验    |
-| `content?: string[]`                    | `null`                             | 同名 prop；缺省显示 `hotKeys`                    | 等价                                            |
-| `preventDefault?: boolean`              | `false`                            | 同名 prop                                        | 等价；只在匹配成功时阻止                        |
-| `mergeMetaCtrl?: boolean`               | `false`                            | 同名 prop                                        | 固定 Foundation 读取但未使用，按基线保留该行为  |
-| `getListenerTarget?: () => HTMLElement` | `document.body`                    | 同名 prop，允许返回 `null/undefined` 后回退 body | Vue setup/SSR 阶段不访问 document               |
-| `onHotKey(event)`                       | noop                               | `@hot-key` / `onHotKey`                          | payload 与时序等价                              |
-| `onClick()`                             | noop                               | `@click` / `onClick`                             | Vue 额外提供原生 `MouseEvent` payload           |
-| `render`                                | `undefined`                        | 默认 slot                                        | slot 有可渲染内容时替代键帽；空 slot 输出空节点 |
-| `className` / `style`                   | `''` / `null`                      | `className`、`class`、`style` 与原生 attrs       | class/style 合并；data/ARIA/role 可透传         |
-| `HotKeys.Keys`                          | 固定完整键表                       | 同名静态对象，并导出类型化常量                   | 值与大小写完全一致                              |
+| React v2.105.2                          | 默认值                   | Vue 映射                                         | 结论                                            |
+| --------------------------------------- | ------------------------ | ------------------------------------------------ | ----------------------------------------------- |
+| `hotKeys?: KeyboardEvent['key'][]`      | 可省略，缺省时不匹配按键 | 必填同名 prop `HotKeysKey[]`                     | 待对齐可选输入，详见下文                        |
+| `content?: string[]`                    | `null`                   | 同名 prop；缺省显示 `hotKeys`                    | 等价                                            |
+| `preventDefault?: boolean`              | `false`                  | 同名 prop                                        | 等价；只在匹配成功时阻止                        |
+| `mergeMetaCtrl?: boolean`               | `false`                  | 同名 prop                                        | 固定 Foundation 读取但未使用，按基线保留该行为  |
+| `getListenerTarget?: () => HTMLElement` | `document.body`          | 同名 prop，允许返回 `null/undefined` 后回退 body | Vue setup/SSR 阶段不访问 document               |
+| `onHotKey(event)`                       | noop                     | `@hot-key` / `onHotKey`                          | payload 与时序等价                              |
+| `onClick()`                             | noop                     | `@click` / `onClick`                             | Vue 额外提供原生 `MouseEvent` payload           |
+| `render`                                | `undefined`              | 默认 slot                                        | slot 有可渲染内容时替代键帽；空 slot 输出空节点 |
+| `className` / `style`                   | `''` / `null`            | `className`、`class`、`style` 与原生 attrs       | class/style 合并；data/ARIA/role 可透传         |
+| `HotKeys.Keys`                          | 固定完整键表             | 同名静态对象，并导出类型化常量                   | 值与大小写完全一致                              |
 
 ConfigProvider 的 `overrideDefaultProps.HotKeys` 位于显式 prop 与固定默认值之间；布尔
 prop 使用原始 VNode prop 存在性区分缺省和显式 `false`。
@@ -54,11 +51,11 @@ prop 使用原始 VNode prop 存在性区分缺省和显式 `false`。
 4. 命中时先 `preventDefault()`（若启用），再触发 `hotKey`；不阻止冒泡。组件根点击
    只触发 `click`，不影响快捷键状态。
 5. `hotKeys`、`preventDefault`、`mergeMetaCtrl` 更新后 Foundation 在下一次事件读取
-   最新值；与上游空 `componentDidUpdate` 一致，不因 prop 更新重绑目标。
+   最新值。Vue 在挂载期间不会重绑监听目标。
 6. unmount 从实际注册目标移除同一 handler。Vue 记录首次注册目标以保证 getter 返回值
    后续变化时仍能可靠清理；这只修复潜在监听泄漏，不改变已挂载期间的触发目标。
 
-固定 Foundation 虽解构 `mergeMetaCtrl`，但 v2.102.0 没有用它合并 Meta/Control；该
+固定 Foundation 虽解构 `mergeMetaCtrl`，但 v2.105.2 没有用它合并 Meta/Control；该
 prop 在此基线是可接受的已知 no-op，不擅自实现更新版本语义。
 
 ## DOM、class 与样式
@@ -87,9 +84,8 @@ prop 在此基线是可接受的已知 no-op，不擅自实现更新版本语义
 
 - Accepted：React `render` 映射为 Vue 默认 slot，slot 只求值一次；不复制 ReactNode、
   render function 双求值或 React ref 语义。最终 DOM 与可见内容等价。
-- Accepted：Vue 将 `hotKeys` 标为必填并在无值时给出固定组合错误，而不是保留上游
-  `null.map/forEach` 的偶发 TypeError；合法输入的行为不变。
-- Accepted：卸载从实际注册目标清理，避免动态 getter 让上游实现从错误目标移除监听。
+- 待对齐：`v2.105.2` 的 Foundation 在省略 `hotKeys` 时跳过校验与匹配。Vue 的 `types.ts` 和 `HotKeys.vue` 仍要求传入该 prop，缺省时归一化为 `[]`，挂载校验会失败。
+- 待对齐：React Adapter 在 `componentDidUpdate` 中重新读取监听目标，目标变化后迁移监听。Vue 仅在挂载时注册，改变 getter 后仍监听原目标，切换时需重新挂载。两端卸载时都从实际注册目标移除监听。
 - 当前没有视觉 deviation。`mergeMetaCtrl` 的 no-op 是固定 Foundation 本身的行为，
   不是 Vue 侧偏差。
 
@@ -105,7 +101,7 @@ prop 在此基线是可接受的已知 no-op，不擅自实现更新版本语义
 - 发布：根/子路径运行时与声明、静态 Keys、逐组件 CSS、SSR-safe import、真实 tarball
   consumer、许可/SBOM 与 source-boundary 门禁。
 
-## 完成证据
+## 初次实现的验收记录
 
 - 当前组件单元与 SSR 共 13 项通过；共享 scenario registry、React 工作台与 Vue 工作台
   定向测试通过，受影响的 UI/Foundation/test-infra/React/Vue 类型检查通过。
@@ -125,7 +121,7 @@ prop 在此基线是可接受的已知 no-op，不擅自实现更新版本语义
 
 - `HotKeys.test.ts`、`HotKeys.ssr.test.ts` 与 `HotKeys.hydration.test.ts` 均改为从 `./index` 挂载，锁定默认 `HotKeys`、命名 `HotKeys`、`HotKeys.Keys` 与 `HOT_KEYS` 常量的公开入口关系。
 
-## 验收结论（2026-09-18 复核）
+## 历史验收结论（2026-09-18 复核）
 
 - 状态：`ready`。
 - 单元/SSR：HotKeys 单测、SSR 与 hydration 用例在 `pnpm check` 内通过（该轮 226 个测试文件、1295 条用例）。

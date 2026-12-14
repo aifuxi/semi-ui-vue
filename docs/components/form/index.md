@@ -1,6 +1,6 @@
 # Form 表单
 
-`Form` 管理字段值、错误、触碰状态、校验、提交与重置。实现基线固定为 Semi Design v2.102.0；公开接口使用 Vue 原生 props、emits、slots 与 composable。
+`Form` 管理字段值、错误、触碰状态、校验、提交与重置。公开接口使用 Vue 原生 props、emits、slots 与 composable。
 
 ## 基础用法
 

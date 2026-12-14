@@ -1,6 +1,6 @@
 # Avatar 头像
 
-Avatar 用图片、图标或字符展示用户/实体身份；`AvatarGroup` 用于重叠展示一组头像。本实现以 Semi Design v2.102.0 固定源码为唯一基线。
+Avatar 用图片、图标或字符展示用户/实体身份；`AvatarGroup` 用于重叠展示一组头像。
 
 ## 引入
 

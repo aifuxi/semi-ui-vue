@@ -1,6 +1,6 @@
 # Breadcrumb
 
-Breadcrumb shows the current page within a hierarchy and provides navigation back to ancestor pages. The implementation uses the pinned local Semi Design v2.102.0 source as its sole parity baseline.
+Breadcrumb shows the current page within a hierarchy and provides navigation back to ancestor pages.
 
 ## Basic usage
 

@@ -1,6 +1,6 @@
 # ColorPicker
 
-ColorPicker matches Semi Design v2.102.0 for the saturation/value area, hue and alpha sliders, formatted input, EyeDropper, and Popover mode. It exposes native Vue `v-model`, events, and slots while retaining the reusable upstream names and color types.
+ColorPicker matches Semi Design for the saturation/value area, hue and alpha sliders, formatted input, EyeDropper, and Popover mode. It exposes native Vue `v-model`, events, and slots while retaining the reusable upstream names and color types.
 
 ## Basic usage
 

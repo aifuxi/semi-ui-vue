@@ -1,8 +1,7 @@
 # Cascader v2.105.2 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：Navigation 已完成后，既定路线与 `README.md` 都指向依赖已就绪的 Cascader；它依赖的 Input、Popover、Tag、TagInput、Spin、Checkbox、Locale 与 Tree 工具链均已进入 `ready`。
 - 唯一基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - React Adapter：`packages/semi-ui/cascader/{index,item,virtualRow}.tsx`。
 - Foundation：`packages/semi-foundation/cascader/{foundation,util,constants}.ts`，多选关系计算复用固定 Tree 工具。

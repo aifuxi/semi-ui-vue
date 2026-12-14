@@ -1,6 +1,6 @@
 # HotKeys
 
-HotKeys uses the shortcut state machine pinned to Semi Design v2.102.0 while rendering the same
+HotKeys uses the shortcut state machine pinned to Semi Design v2.105.2 while rendering the same
 keyboard-hint structure. A combination must contain exactly one non-modifier key and may include
 Meta, Shift, Alt, and Control.
 
@@ -55,9 +55,7 @@ const panel = useTemplateRef<HTMLElement>('panel');
 </template>
 ```
 
-The default target is `document.body`. The target is resolved on mount and is not rebound when the
-getter changes, matching the pinned v2.102.0 Adapter. Unmount removes the listener from the target
-that was actually registered.
+The default target is `document.body`. Vue resolves the target on mount. To switch targets, change the component’s `key` to remount it. Unmounting removes the listener from the original target.
 
 ## Custom rendering
 
@@ -72,15 +70,15 @@ caps while retaining the `.semi-hotKeys` root.
 
 ## API
 
-| Property              | Description                                                   | Type                                     | Default         |
-| --------------------- | ------------------------------------------------------------- | ---------------------------------------- | --------------- |
-| `hotKeys`             | Valid combination with exactly one ordinary key               | `HotKeysKey[]`                           | required        |
-| `content`             | Display labels; does not change the actual combination        | `string[]`                               | `hotKeys`       |
-| `getListenerTarget`   | Returns the keydown listener target                           | `() => HTMLElement \| null \| undefined` | `document.body` |
-| `preventDefault`      | Prevents the matched event's default action                   | `boolean`                                | `false`         |
-| `mergeMetaCtrl`       | v2.102.0 compatibility prop; a no-op in the pinned Foundation | `boolean`                                | `false`         |
-| `class` / `className` | Root classes                                                  | `HTMLAttributes['class']`                | -               |
-| `style`               | Root inline style                                             | `StyleValue`                             | -               |
+| Property              | Description                                            | Type                                     | Default         |
+| --------------------- | ------------------------------------------------------ | ---------------------------------------- | --------------- |
+| `hotKeys`             | Valid combination with exactly one ordinary key        | `HotKeysKey[]`                           | required        |
+| `content`             | Display labels; does not change the actual combination | `string[]`                               | `hotKeys`       |
+| `getListenerTarget`   | Returns the keydown listener target                    | `() => HTMLElement \| null \| undefined` | `document.body` |
+| `preventDefault`      | Prevents the matched event's default action            | `boolean`                                | `false`         |
+| `mergeMetaCtrl`       | Compatibility prop. Meta and Control remain distinct.  | `boolean`                                | `false`         |
+| `class` / `className` | Root classes                                           | `HTMLAttributes['class']`                | -               |
+| `style`               | Root inline style                                      | `StyleValue`                             | -               |
 
 Events are `hotKey(event: KeyboardEvent)` and `click(event: MouseEvent)`. The default slot replaces
 the key-cap display. The component does not add focusability or an ARIA role; pass business-specific

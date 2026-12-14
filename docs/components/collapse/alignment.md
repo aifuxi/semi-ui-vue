@@ -1,9 +1,8 @@
 # Collapse v2.105.2 对齐矩阵
 
-## 路线、固定源码与组件边界
+## 固定源码与组件边界
 
-- 当前路线：实时 README 为 `66 / 85`，最近完成 `Form`；固定 `vendor/semi-design/content/order.js` 与 README 均把 `Collapse` 指定为下一项。
-- 已就绪依赖：Collapse 复用已经 `ready` 的公共 `Collapsible` 与 `IconChevronDown` / `IconChevronUp`，不依赖未完成的 Chat、Markdown、音视频或 AI 模块，可独立完成发布与浏览器闭环。
+- Collapse 复用 Collapsible 与 `IconChevronDown` / `IconChevronUp`。
 - React Adapter：`vendor/semi-design/packages/semi-ui/collapse/index.tsx`、`item.tsx`、`collapse-context.tsx`。
 - Foundation：`vendor/semi-design/packages/semi-foundation/collapse/foundation.ts`、`constants.ts`。
 - 样式：`vendor/semi-design/packages/semi-foundation/collapse/collapse.scss`、`variables.scss`、`rtl.scss`，并包含运行时依赖的 Collapsible 样式。

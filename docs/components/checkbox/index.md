@@ -1,6 +1,6 @@
 # Checkbox 复选框
 
-Checkbox 用于在两个相反状态之间选择；CheckboxGroup 用于管理一组可多选项。Vue 版本对齐固定 Semi Design v2.102.0 的 DOM、状态、键盘、ARIA、卡片样式和事件顺序。
+Checkbox 用于在两个相反状态之间选择；CheckboxGroup 用于管理一组可多选项。Vue 版本对齐固定 Semi Design 的 DOM、状态、键盘、ARIA、卡片样式和事件顺序。
 
 ## 基本用法
 

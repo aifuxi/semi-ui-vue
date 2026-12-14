@@ -1,6 +1,6 @@
 # Tooltip 文字提示
 
-Tooltip 在悬停、聚焦、点击或右键时展示补充信息。本实现以本地 Semi Design v2.102.0 为唯一基线，保留固定 DOM class、Portal、方位、延迟、键盘与 ARIA 契约。
+Tooltip 在悬停、聚焦、点击或右键时展示补充信息。Vue 实现保留固定 DOM class、Portal、方位、延迟、键盘与 ARIA 契约。
 
 ## 基本用法
 

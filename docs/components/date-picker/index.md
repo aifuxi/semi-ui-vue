@@ -1,6 +1,6 @@
 # DatePicker 日期选择器
 
-DatePicker 对齐 Semi Design v2.102.0 的日期、日期时间、范围、月份和年份选择。Vue 版本保留固定 `.semi-datepicker-*` DOM/class、Foundation 解析与事件顺序，并提供原生 `v-model` 和插槽。
+DatePicker 对齐 Semi Design 的日期、日期时间、范围、月份和年份选择。Vue 版本保留固定 `.semi-datepicker-*` DOM/class、Foundation 解析与事件顺序，并提供原生 `v-model` 和插槽。
 
 ## 基本用法
 

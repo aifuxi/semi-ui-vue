@@ -2,7 +2,7 @@
 
 ## 固定基线与组件边界
 
-- 唯一基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter：`packages/semi-ui/chat/`；Foundation：`packages/semi-foundation/chat/`；主题：`chat.scss` / `variables.scss` / `rtl.scss`；文档：`content/plus/chat/`。
 - Vue 组件图：`Chat` 负责受控消息、滚动/拖放和公开方法；`ChatContent` 负责消息/分割线列表；`ChatBox` 负责头像、标题、内容、操作区；`ChatInputBox` 负责文本、附件与热键；`ChatHint` 负责建议项；`ChatMarkdownContent` 负责安全 Markdown、代码块和附件内容。
 

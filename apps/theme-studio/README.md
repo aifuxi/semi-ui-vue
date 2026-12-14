@@ -17,9 +17,9 @@ pnpm theme-studio:build
 pnpm test:theme-studio
 ```
 
-开发入口为 `http://localhost:4322/#/tokens`。WebStorm 可复用 `pnpm theme-studio:dev` 运行配置。`package.json` 的应用身份为 `@workspace/theme-studio`，`private: true`，不进入 npm 发布；`preview` 使用 4322，`clean` 只移除本应用 dist。构建使用普通 Vue/Vite 插件，用户定制主题不需要 Sass 或专用主题插件。
+开发入口为 `http://127.0.0.1:4322/#/tokens`。WebStorm 可复用 `pnpm theme-studio:dev` 运行配置。`package.json` 的应用身份为 `@workspace/theme-studio`，`private: true`，不进入 npm 发布；`preview` 使用 4322，`clean` 只移除本应用 dist。构建使用普通 Vue/Vite 插件，用户定制主题不需要 Sass 或专用主题插件。
 
-`base: './'` 与 hash 路由支持独立域名或静态子目录部署，无需服务器配置 history 回退。文档站通过构建环境变量 `VITE_THEME_STUDIO_URL` 配置工作台部署根地址；不设置时指向上述本地服务。开发与正式测试均不隐式重建公开包，冷启动先执行 prepare；源码类型检查通过 tsconfig paths 指向 workspace 自有源码，运行页面仍通过真实公开 exports 消费已构建的包。
+`base: './'` 与 hash 路由支持独立域名或静态子目录部署，无需服务器配置 history 回退。文档站通过构建环境变量 `VITE_THEME_STUDIO_URL` 配置工作台部署根地址；仅当地址为有效的公开 HTTPS 地址时才显示入口，未配置时请直接访问本地工作台。开发与正式测试均不隐式重建公开包，冷启动先执行 prepare；源码类型检查通过 tsconfig paths 指向 workspace 自有源码，运行页面仍通过真实公开 exports 消费已构建的包。
 
 ## 开发迭代反馈
 

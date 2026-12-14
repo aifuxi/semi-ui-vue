@@ -2,10 +2,9 @@
 
 状态：`ready`。唯一基线为 Semi Design `v2.105.2` / `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 
-## 路线与依赖
+## 依赖
 
-- `content/order.js` 在 VideoPlayer 后进入 AIChatInput，但 AIChatInput 需要新的 Tiptap/ProseMirror 富文本运行时、多个自定义 Node/Plugin 与公开依赖；Sidebar 又依赖尚未 ready 的 JsonViewer 和同一富文本链，当前不能独立验收。
-- Feedback 是剩余公开根模块中依赖已闭合的一项：TextArea、RadioGroup、CheckboxGroup、Button、Modal、SideSheet、Locale 和默认主题均已 `ready`，且不增加第三方运行时，因此作为本次垂直切片。
+- Feedback 使用 TextArea、RadioGroup、CheckboxGroup、Button、Modal、SideSheet、Locale 和默认主题。
 - 固定源码证据：`packages/semi-ui/feedback/index.tsx`、`packages/semi-foundation/feedback/{foundation,constants,feedback,variables,rtl}.*`、`content/feedback/feedback/` 与对应 stories。
 
 ## 组件边界

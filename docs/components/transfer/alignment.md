@@ -91,7 +91,7 @@
 
 ## 验收结论
 
-- 状态：`ready`，固定基线 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次验收状态：`ready`，固定基线 `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Vue API、Foundation 隔离桥、默认主题及 `transfer.css` 子入口、中英文文档、React→Vue 迁移表与 React/Vue 场景均已落地。
 - Transfer 聚焦单元/SSR 为 12/12，通过连同场景注册测试在内的聚焦套件 153/153；完整 `pnpm check` 为 110 个测试文件、781 个测试全部通过，UI 与 React 参考应用类型检查、源码边界、dist SSR import、主题产物与真实 tarball 消费验证均通过。
 - Chromium 固定构建完成 7 个关键节点的 computed style/geometry 对照；desktop/mobile 的 light/dark 与 RTL 共 5 组独立 React/Vue 截图均直接字节相等，未使用 mask，也没有 accepted visual/behavior deviation。

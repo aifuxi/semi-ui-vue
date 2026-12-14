@@ -1,7 +1,7 @@
 # Lottie Animation
 
 Lottie manages the `lottie-web` container, instance creation, parameter updates, and teardown in
-Vue. It follows the pinned local Semi Design v2.102.0 source and locks `lottie-web@5.13.0`.
+Vue. It follows the pinned local Semi Design source and locks `lottie-web@5.13.0`.
 
 ## Basic usage
 

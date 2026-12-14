@@ -1,13 +1,9 @@
 # DragMove v2.102.0 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 固定基线：`vendor/semi-design` 的 `v2.102.0`，提交
+- 初次对照来源：`vendor/semi-design` 的 `v2.102.0`，提交
   `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 路线：CodeHighlight 已完成；固定 `content/order.js` 在 Chat、CodeHighlight、
-  MarkdownRender 后列出 DragMove。Chat/MarkdownRender 仍依赖较重的 Markdown/AI
-  链路，DragMove 只依赖独立 Foundation，能够单独验证鼠标、触摸、约束、SSR
-  与发布边界，因此作为下一垂直切片。
 - React Adapter 与公开类型：
   `vendor/semi-design/packages/semi-ui/dragMove/index.ts`。
 - Foundation：

@@ -67,7 +67,7 @@
 
 ## 键盘、焦点、ARIA、Portal、RTL、国际化与 SSR
 
-- 每条固定 `role="alert"`、`aria-label="{type || default} type"`；close 复用 Button 的原生键盘与焦点契约。
+- 每条固定 `role="alert"`、`aria-label="{type || default} type"`；两种堆叠模式下的关闭按钮均使用 `actionLabels.close` 提供本地化名称，复用 Button 的原生键盘与焦点契约。
 - Toast 不声明 Escape、焦点捕获、焦点归还或 roving focus。
 - 自定义容器首次调用必须立即成为 wrapper 父节点；同一实例后续 container/zIndex 不迁移，factory 实例必须隔离。
 - RTL 增加 `.semi-toast-rtl`，文本右对齐并交换左右 margin；wrapper 位置仍由 top/right/bottom/left 决定。
@@ -102,9 +102,9 @@
 - 18 张 Toast 裁剪基线均由 React/Vue 独立截图生成并通过严格阈值，未使用截图 mask；每个场景还会在同一稳定时刻独立抓取 React/Vue buffer，并以 `Buffer.equals` 验证直接字节相同。
 - 根入口、`@aifuxi/semi-ui-vue/toast` 子路径、`@aifuxi/semi-theme-default/toast.css`、声明文件、SSR import 和隔离 tarball 消费均验证通过。
 
-## ConfigProvider 反馈文档续验
+## ConfigProvider 反馈文档续验（历史）
 
-固定 `toast/toast.tsx:159` 的关闭 Button 不设置 aria-label，名称由 IconClose 提供。移除 Vue 两种 stack 渲染分支额外注入的 `aria-label="Close"`；保留图标和原生 Button 键盘关闭行为，新增属性回归并运行 Toast 定向 Chromium。
+固定 `toast/toast.tsx:159` 的关闭 Button 不设置 aria-label，名称由 IconClose 提供。当时移除了 Vue 两种 stack 渲染分支额外注入的 `aria-label="Close"`；保留图标和原生 Button 键盘关闭行为，新增属性回归并运行 Toast 定向 Chromium。
 
 ## 文档严格验收补充（2026-09-11）
 

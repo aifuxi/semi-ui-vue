@@ -1,6 +1,6 @@
 # Typography
 
-Typography provides headings, text, paragraphs, links, copy actions, ellipsis, and numeral formatting. It targets Semi Design v2.102.0 while preserving the `.semi-typography*` and `--semi-*` compatibility contracts.
+Typography provides headings, text, paragraphs, links, copy actions, ellipsis, and numeral formatting. It targets Semi Design while preserving the `.semi-typography*` and `--semi-*` compatibility contracts.
 
 ## Import
 

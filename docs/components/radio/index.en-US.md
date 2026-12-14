@@ -1,6 +1,6 @@
 # Radio
 
-Radio selects one value from mutually exclusive choices. This Vue implementation targets the local Semi Design `v2.102.0` source, supports standalone, group, button, card, pure-card, and advanced deselection modes, and preserves the `.semi-radio*` / `.semi-radioGroup*` style contract.
+Radio selects one value from mutually exclusive choices. This Vue implementation targets the local Semi Design source, supports standalone, group, button, card, pure-card, and advanced deselection modes, and preserves the `.semi-radio*` / `.semi-radioGroup*` style contract.
 
 ## Basic usage
 

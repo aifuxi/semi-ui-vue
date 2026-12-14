@@ -1,8 +1,6 @@
 # Rating v2.102.0 对齐矩阵
 
-## 选择与源码证据
-
-Rating 是固定 `vendor/semi-design/content/order.js` 中 Radio 之后的下一项。它只依赖已经进入 `ready` 的 Icon、Tooltip、ConfigProvider 与基础主题能力，不需要提前引入 Form、日期或 Tree 依赖域，因此可以独立形成可发布、可验证的垂直切片。
+## 源码证据
 
 - 公开 Adapter：`vendor/semi-design/packages/semi-ui/rating/index.tsx`、`item.tsx`
 - Foundation：`vendor/semi-design/packages/semi-foundation/rating/{foundation,constants}.ts`
