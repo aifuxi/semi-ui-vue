@@ -148,12 +148,12 @@ test('首页可复制安装命令，按分类浏览组件并进入文档', async
   await expect(page.locator('.header-title')).toHaveText('选择器');
 });
 
-test('首页入口、图标和趋势线跟随 Semi 主题主色', async ({ page }) => {
+test('首页入口、图标和演示光标跟随 Semi 主题主色', async ({ page }) => {
   await page.goto('/');
   const home = page.getByRole('main');
-  const line = home.locator('.semi-lottie .trend-line');
-  await expect(line).toBeVisible();
-  const original = await line.evaluate((el) => getComputedStyle(el).stroke);
+  const pointer = home.locator('.semi-lottie .cursor-fill');
+  await expect(pointer).toBeVisible();
+  const original = await pointer.evaluate((el) => getComputedStyle(el).fill);
   const color = await home.evaluate((el) => {
     el.style.setProperty('--semi-color-primary', 'var(--semi-color-success)');
     const probe = document.createElement('span');
@@ -166,11 +166,11 @@ test('首页入口、图标和趋势线跟随 Semi 主题主色', async ({ page 
   expect(color).not.toBe(original);
   await expect(home.getByRole('link', { name: '开始使用' })).toHaveCSS('background-color', color);
   await expect(home.locator('.resource-icon').first()).toHaveCSS('fill', color);
-  await expect(line).toHaveCSS('stroke', color);
-  await expect(home.locator('.semi-lottie .trend-area')).toHaveCSS('fill', color);
+  await expect(pointer).toHaveCSS('fill', color);
+  await expect(home.locator('.selection')).toHaveCSS('border-top-color', color);
 });
 
-test('首页趋势图自动播放，开启减少动态效果后保持静止', async ({ page }) => {
+test('首页按钮示例自动播放，开启减少动态效果后保持静止', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const illustration = page.locator('main .semi-lottie');
@@ -184,8 +184,11 @@ test('首页趋势图自动播放，开启减少动态效果后保持静止', as
   expect(first.length).toBeGreaterThan(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect.poll(positions).not.toEqual(first);
+  await expect(page.locator('.snippet code')).toContainText('theme="light"');
+  await expect(page.locator('.selection .semi-button-light')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(positions).toEqual(first);
+  await expect(page.locator('.snippet code')).toContainText('theme="solid"');
   await page.evaluate(
     () =>
       new Promise<void>((resolve) =>
@@ -195,6 +198,23 @@ test('首页趋势图自动播放，开启减少动态效果后保持静止', as
   expect(await positions()).toEqual(first);
 });
 
+test('首页手动切换按钮样式时，预览与 Vue 代码同步并停止演示', async ({ page }) => {
+  await page.goto('/');
+  const preview = page.getByRole('region', { name: 'Button 组件示例' });
+  for (const [name, theme] of [
+    ['描边', 'outline'],
+    ['浅色', 'light'],
+    ['填充', 'solid'],
+  ] as const) {
+    const option = preview.getByRole('button', { name });
+    await option.click();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    await expect(preview.locator(`.selection .semi-button-${theme}`)).toBeVisible();
+    await expect(preview.locator('code')).toHaveText(`<Button theme="${theme}">示例按钮</Button>`);
+    await expect(preview.locator('.semi-lottie')).toBeHidden();
+  }
+});
+
 test.describe('首页首屏', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -202,8 +222,9 @@ test.describe('首页首屏', () => {
     await page.goto('/');
     const frame = page.locator('main .first-frame');
     await expect(frame).toBeInViewport();
-    await expect(frame.locator('.trend-line')).toBeVisible();
-    await expect(frame.locator('.trend-area')).toBeVisible();
+    await expect(frame.locator('.cursor-fill')).toBeVisible();
+    await expect(page.locator('.selection .semi-button-solid')).toBeVisible();
+    await expect(page.locator('.snippet code')).toContainText('theme="solid"');
     await expect(page.locator('main .semi-lottie:empty')).toBeInViewport();
     await expect(page.getByRole('link', { name: '开始使用' })).toBeVisible();
   });
