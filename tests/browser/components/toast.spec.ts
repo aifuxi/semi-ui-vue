@@ -167,7 +167,7 @@ test('Toast React/Vue RTL 文本、几何与像素一致', async ({ context }) =
   expect(pair.vue.runtimeErrors).toEqual([]);
 });
 
-async function keepsBackground(content: Locator) {
+async function compareBackdrops(content: Locator, label: string) {
   const page = content.page();
   // 避开圆角与外阴影，比较包含文字和图标的内部区域。
   const clip = await content.evaluate((el) => {
@@ -178,7 +178,7 @@ async function keepsBackground(content: Locator) {
   await page.evaluate(() => document.body.style.setProperty('--backdrop', 'white'));
   const white = await page.screenshot({ clip });
   await page.evaluate(() => document.body.style.removeProperty('--backdrop'));
-  return white.equals(black);
+  await expectScreenshotPixelsToMatch(page, white, black, label);
 }
 
 for (const theme of ['light', 'dark'] as const) {
@@ -214,8 +214,13 @@ for (const theme of ['light', 'dark'] as const) {
         await captureComputedStyle(reference, ['borderColor', 'color']),
       );
       // 同样的底板切换必须能在暗色 React 基线上检出透底。
-      expect(await keepsBackground(reference), `React ${type}`).toBe(theme === 'light');
-      expect(await keepsBackground(content), `Vue ${type}`).toBe(true);
+      const baseline = compareBackdrops(reference, `React ${type}`);
+      if (theme === 'dark') {
+        await expect(baseline).rejects.toThrow(`React ${type} 像素差异超限`);
+      } else {
+        await baseline;
+      }
+      await compareBackdrops(content, `Vue ${type}`);
     }
   });
 }
