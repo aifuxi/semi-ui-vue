@@ -1,20 +1,28 @@
-# Semi UI Vue
+<h1 align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Semi UI Vue · Vue 3 组件库，开关、滑块与计数按钮的明暗主题对照" />
+</h1>
 
-面向 Vue 3.5+ 和 TypeScript 的组件库，提供表单、表格、导航、反馈、数据展示和 AI 对话等组件。支持按需导入、明暗主题和国际化。
+<p align="center">
+  <a href="https://semi.fuxiaochen.com/">文档站</a> ·
+  <a href="https://semi.fuxiaochen.com/zh-CN/start/getting-started">快速开始</a> ·
+  <a href="https://semi.fuxiaochen.com/zh-CN/components/">组件总览</a> ·
+  <a href="https://semi.fuxiaochen.com/zh-CN/advanced/customize-theme">定制主题</a> ·
+  <a href="packages/ui/CHANGELOG.md">更新日志</a>
+</p>
 
-[文档站](https://semi.fuxiaochen.com/) · [快速开始](https://semi.fuxiaochen.com/zh-CN/start/getting-started) · [组件总览](https://semi.fuxiaochen.com/zh-CN/components) · [定制主题](https://semi.fuxiaochen.com/zh-CN/advanced/customize-theme)
+**Semi UI Vue** 是面向 Vue 3.5+ 和 TypeScript 的组件库。用 [Form](https://semi.fuxiaochen.com/zh-CN/input/form) 和 [Table](https://semi.fuxiaochen.com/zh-CN/show/table) 搭建带筛选的列表页，或用 [AIChatInput](https://semi.fuxiaochen.com/zh-CN/ai/aiChatInput) 和 [AIChatDialogue](https://semi.fuxiaochen.com/zh-CN/ai/aiChatDialogue) 构建对话界面。
 
-Semi UI Vue 由个人独立维护，开发过程中大量使用了 AI 辅助，并非 Semi Design 官方项目。组件以 Semi Design `v2.105.2` 为对照基线，具体行为和已知差异见[组件契约](docs/components/README.md)。
+本项目由个人独立维护，开发过程中大量使用 AI 辅助，并非 Semi Design 官方项目。组件以 Semi Design `v2.105.2` 为对照基线，具体行为和已知差异见[组件契约](docs/components/README.md)。
 
-## 安装
+## 快速开始
 
-在已有的 Vue 项目中安装主包即可。
+在已有的 Vue 项目中安装主包。使用 Vite 或 Rspack 构建浏览器应用时，组件会按需加载默认主题 CSS。
 
 ```bash
 pnpm add @aifuxi/semi-ui-vue
 ```
 
-在 `App.vue` 中添加一个按钮，每次点击时更新计数。
+将下面的代码复制到 `src/App.vue`。每次点击[按钮](https://semi.fuxiaochen.com/zh-CN/basic/button)，计数都会加一。
 
 ```vue
 <script setup lang="ts">
@@ -29,11 +37,17 @@ const count = ref(0);
 </template>
 ```
 
-也可以从 `@aifuxi/semi-ui-vue` 根入口导入组件。主包提供 ESM 和 TypeScript 声明，Vite 和 Rspack 的浏览器构建会按需加载默认主题。
+也可以从 `@aifuxi/semi-ui-vue` 根入口导入组件。主包提供 ESM 和 TypeScript 声明，支持在无 DOM 的环境中导入。
 
-## 主题与资源
+## 主题与多语言
 
-主包会安装默认主题、图标和插画依赖。若应用代码直接从这些包导入，请将对应包列为直接依赖，并与主包保持同一版本。
+- **切换明暗模式**　给 `body` 添加 `theme-mode="dark"` 开启[暗色模式](https://semi.fuxiaochen.com/zh-CN/advanced/dark-mode)，移除该属性即可恢复亮色。
+- **定制品牌色**　在 [Theme Studio](apps/theme-studio/README.md) 中预览组件效果，导出 CSS 或 JSON。
+- **切换语言**　在应用根组件使用 [LocaleProvider](https://semi.fuxiaochen.com/zh-CN/other/locale) 设置组件文案的语言，默认为中文。
+
+## 组件与资源包
+
+安装主包时会一并安装默认主题、图标和插画。应用代码直接导入其他包时，请将其列为直接依赖，并与主包保持同一版本。
 
 | 包                                                                   | 用途                                |
 | -------------------------------------------------------------------- | ----------------------------------- |
@@ -44,13 +58,11 @@ const count = ref(0);
 | [`@aifuxi/semi-icons-lab-vue`](packages/icons-lab/README.md)         | 实验图标                            |
 | [`@aifuxi/semi-illustrations-vue`](packages/illustrations/README.md) | 亮色和暗色插画                      |
 
-给 `body` 添加 `theme-mode="dark"` 即可开启[暗色模式](https://semi.fuxiaochen.com/zh-CN/advanced/dark-mode)。多语言应用可通过 [LocaleProvider](https://semi.fuxiaochen.com/zh-CN/other/locale) 切换组件文案。
-
-支持 Agent Skills 的编码客户端可以加载 [Semi UI Vue Skill](skills/semi-ui-vue/SKILL.md)，按用途查找组件，并核对安装版本的 API 和示例。
+如果编程助手支持 Agent Skills，可加载 [Semi UI Vue Skill](skills/semi-ui-vue/SKILL.md)，按用途查找组件并核对已安装版本的 API 和示例。
 
 ## 本地开发
 
-以下步骤用于开发组件库。克隆仓库后，在根目录用 mise 安装 [mise.toml](mise.toml) 指定的 Node.js 和 pnpm 版本。
+克隆仓库后，在根目录初始化子模块，用 mise 安装 [mise.toml](mise.toml) 指定的 Node.js 和 pnpm 版本，再安装工作区依赖。
 
 ```bash
 git submodule update --init --recursive
@@ -59,18 +71,18 @@ mise install
 mise run deps:install
 ```
 
-按需启动应用。未在终端启用 mise 时，可用 `mise exec -- pnpm <命令>` 执行下表中的脚本。
+首次启动文档站或 Theme Studio 前，先执行对应的 `prepare` 命令。终端未启用 mise 时，可用 `mise exec -- pnpm <命令>` 运行脚本。
 
-| 应用                                        | 首次准备                    | 启动                    | 本地地址                         |
-| ------------------------------------------- | --------------------------- | ----------------------- | -------------------------------- |
-| [组件文档站](apps/docs/README.md)           | `pnpm docs:prepare`         | `pnpm docs:dev`         | <http://127.0.0.1:4321>          |
-| [Theme Studio](apps/theme-studio/README.md) | `pnpm theme-studio:prepare` | `pnpm theme-studio:dev` | <http://127.0.0.1:4322/#/tokens> |
-| Storybook Vue 组件场景                      | —                           | `pnpm dev`              | <http://127.0.0.1:4174>          |
-| React 对照场景                              | —                           | `pnpm dev:reference`    | <http://127.0.0.1:4173>          |
+| 本地应用                                              | 运行命令                                              |
+| ----------------------------------------------------- | ----------------------------------------------------- |
+| [文档站 · 4321](http://127.0.0.1:4321)                | `pnpm docs:prepare` → `pnpm docs:dev`                 |
+| [Theme Studio · 4322](http://127.0.0.1:4322/#/tokens) | `pnpm theme-studio:prepare` → `pnpm theme-studio:dev` |
+| [Vue Storybook · 4174](http://127.0.0.1:4174)         | `pnpm dev`                                            |
+| [React 对照场景 · 4173](http://127.0.0.1:4173)        | `pnpm dev:reference`                                  |
 
 日常开发使用 `pnpm check` 运行静态检查和单测。首次运行浏览器测试前执行 `pnpm playwright:install`。按改动范围选择[验证命令](docs/testing/validation.md)。
 
-[工具链与 IDE](docs/architecture/toolchain.md) · [工作区架构](docs/architecture/workspace.md) · [文档维护](docs/documentation/README.md) · [项目协作](AGENTS.md) · [发布手册](docs/releasing.md)
+[工具链与 IDE](docs/architecture/toolchain.md) · [工作区架构](docs/architecture/workspace.md) · [文档站开发](apps/docs/README.md) · [文档维护](docs/documentation/README.md) · [项目协作](AGENTS.md) · [发布手册](docs/releasing.md)
 
 ## 致谢与许可
 
