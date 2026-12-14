@@ -1,6 +1,6 @@
 # TimePicker
 
-TimePicker accepts typed values or scroll-panel selections for a single time or a range while preserving the Semi Design v2.102.0 format, state, Portal, theme, and keyboard contracts.
+TimePicker accepts typed values or scroll-panel selections for a single time or a range while preserving the Semi Design format, state, Portal, theme, and keyboard contracts.
 
 ## Basic usage
 

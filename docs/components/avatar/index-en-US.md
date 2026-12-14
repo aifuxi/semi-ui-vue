@@ -1,6 +1,6 @@
 # Avatar
 
-Avatar displays an identity with an image, icon, or text. `AvatarGroup` overlaps multiple avatars. The implementation is aligned exclusively with the pinned Semi Design v2.102.0 source.
+Avatar displays an identity with an image, icon, or text. `AvatarGroup` overlaps multiple avatars. The implementation is aligned exclusively with the pinned Semi Design source.
 
 ## Import
 

@@ -1,6 +1,6 @@
 # List 列表
 
-List 用于连续展示同类数据。本实现只以本地 Semi Design v2.102.0 为对齐基线，保留固定 `.semi-list*` DOM/class、Grid、loading、Locale、暗色和 RTL 契约。
+List 用于连续展示同类数据。Vue 实现保留固定 `.semi-list*` DOM/class、Grid、loading、Locale、暗色和 RTL 契约。
 
 ## 基础用法
 

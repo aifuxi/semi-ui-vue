@@ -19,7 +19,7 @@ http://127.0.0.1:4173/?scenario=button-types&theme=dark&direction=ltr&locale=zh-
 http://127.0.0.1:4174/iframe.html?id=parity-button-types--scenario&viewMode=story&globals=theme:dark;direction:ltr;locale:zh-CN
 ```
 
-React 来源验证使用 Rspack 实际模块图，Storybook 使用 Vite 开发模块图或构建 chunk 模块图，两端均输出 `parity-provenance.json`。只认可页面实际请求的资源所包含的模块；动态 story 未被请求时不能计作来源，映射缺失即失败。参考版本文字不能替代来源证明。Vue 子路径加载由 Divider 的 200 请求预算及根入口排除断言保护。旧 App 外壳单测及其专用 stubs 已移除，真实来源与页面加载由浏览器规格验证。
+React 来源验证使用 Rspack 实际模块图，Storybook 使用 Vite 开发模块图或构建 chunk 模块图，两端均输出 `parity-provenance.json`。只认可页面实际请求的资源所包含的模块；动态 story 未被请求时不能计作来源，映射缺失即失败。参考版本文字不能替代来源证明。Vue 子路径加载由 Divider 的 200 请求预算及根入口排除断言保护。
 
 ## 运行入口
 
@@ -44,10 +44,6 @@ React/Vue 对应截图解码为像素后直接比较。组件、Portal 和动效
 
 正式本地测试保留宿主 `toHaveScreenshot()` 断言，截图默认禁用动画。实时 React/Vue 对照仍需独立截取两端局部图片，显式使用 `animations: 'disabled'` 并比较像素；宿主基线不能替代两端比较，快照通过也不能替代行为和布局断言。
 
-平台快照独立保留，不以 Linux 覆盖 macOS。更新基线前核对固定来源、公开行为、样式和实际图片；只更新受影响场景。历史移动端或 PNG 字节比较记录不改变当前兼容性承诺。
+平台快照独立保留，不以 Linux 覆盖 macOS。更新基线前核对固定来源、公开行为、样式和实际图片；只更新受影响场景。
 
-2026-09-13 切换新 headless 时，以 Playwright 1.62.1 / Chrome for Testing 151.0.7922.34、macOS arm64、DPR 1 校准了 Breadcrumb Popover light、ColorPicker inline light / popup dark、Illustrations light / dark 的 10 张 React/Vue 宿主快照。相同 13 项用例在旧 shell 下通过；新模式先独立验证了固定来源、行为、样式、几何及实时 React/Vue 像素对照，再核对历史图中的边缘和渐变栅格化差异。新图尺寸保持不变，5 组 React/Vue 图片逐像素一致。仅迁移这些受影响快照，保留原有门槛及历史 Git 记录。新模式使用浏览器默认渲染后端；没有为匹配旧图添加 SwiftShader 参数。后续变更浏览器或宿主环境仍需重新核对，不能将校准命令的成功当作正式回归通过。
-
-同日迁移 Storybook 后，移除旧工作台标题与运行信息，仅校准另外 8 张宿主快照：Image 完整预览遮罩透出的旧文字（2 张）、Tree dark 裁剪底部的宿主背景行（2 张），以及 UserGuide narrow light/dark 在标题移除后可见区域由 316×327 增至 316×523（4 张）。已分别核对新旧图片及实时 React/Vue 对照；完整遮罩、几何、交互与像素断言全部保留，未加 mask 或放宽阈值。校准后这三个组件的 17 项测试在正常快照模式下全部通过。
-
-构建、Vitest dom/node、SSR、tarball 与发布检查见[验证入口](validation.md)。Storybook 与固定参考应用独立运行，不依赖文档站。本次综合验证状态见[迁移方案](vue-testing-strategy-proposal.md#当前验证状态)。
+构建、Vitest、SSR、tarball 与发布检查见[验证入口](validation.md)。Storybook 与固定参考应用独立运行，不依赖文档站。

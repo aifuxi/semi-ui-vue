@@ -1,6 +1,6 @@
 # Select
 
-Select aligns with Semi Design v2.102.0 and keeps the `.semi-select*` DOM/classes, Portal positioning, multiple tags, virtualization, keyboard and ARIA contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/select` subpath; the default and named `Select` exports are the same object and carry the `Select.Option` / `Select.OptGroup` statics.
+Select aligns with Semi Design and keeps the `.semi-select*` DOM/classes, Portal positioning, multiple tags, virtualization, keyboard and ARIA contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/select` subpath; the default and named `Select` exports are the same object and carry the `Select.Option` / `Select.OptGroup` statics.
 
 ## Basic usage
 

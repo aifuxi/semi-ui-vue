@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: semi-ui-vue 默认设计系统
-description: 与 Semi Design v2.102.0 默认主题对齐的独立 Vue 组件库视觉规范
+description: 与 Semi Design v2.105.2 默认主题对齐的独立 Vue 组件库视觉规范
 colors:
   primary: '#0064FA'
   secondary: '#0095EE'
@@ -86,7 +86,7 @@ components:
 
 ## Overview
 
-`@aifuxi/semi-ui-vue` 是独立的 Vue 3 组件库，视觉与行为基线固定为 Semi Design `v2.102.0`。界面应保持清晰的信息层级、适度紧凑的企业应用密度，以及一致的交互和可访问性。此文件描述默认主题的视觉语言；具体组件 API 和可用能力以消费项目实际安装的版本为准。
+`@aifuxi/semi-ui-vue` 是独立的 Vue 3 组件库，视觉与行为基线固定为 Semi Design `v2.105.2`。界面应保持清晰的信息层级、适度紧凑的企业应用密度，以及一致的交互和可访问性。此文件描述默认主题的视觉语言；具体组件 API 和可用能力以消费项目实际安装的版本为准。
 
 本文件的 YAML 颜色是默认主题的已解析参考值；`fill-default-on-white` 是半透明填充叠在白色表面后的结果。应用代码应使用 `--semi-*` 语义变量，让浅色、深色和主题覆盖继续生效。实际样式以已安装的 `@aifuxi/semi-theme-default` 编译 CSS 为准，不以本文件替代 CSS。
 

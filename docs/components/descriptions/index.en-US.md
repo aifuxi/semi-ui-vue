@@ -1,6 +1,6 @@
 # Descriptions
 
-Descriptions presents object details as stable key/value structures. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Descriptions presents object details as stable key/value structures.
 
 ## Basic usage
 

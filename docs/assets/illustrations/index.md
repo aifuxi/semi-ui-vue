@@ -1,6 +1,6 @@
 # Illustrations 插画
 
-`@aifuxi/semi-illustrations-vue` 将固定 Semi Design v2.102.0 的全部 16 个公开插画转换为 Vue 3 组件，保留原始多色 SVG、主题 Token、mask、clipPath 和 200×200 默认画布。
+`@aifuxi/semi-illustrations-vue` 将固定 Semi Design v2.105.2 的全部 16 个公开插画转换为 Vue 3 组件，保留原始多色 SVG、主题 Token、mask、clipPath 和 200×200 默认画布。
 
 ## 引入
 

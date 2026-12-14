@@ -1,6 +1,6 @@
 # Carousel
 
-Carousel cycles through equally sized content panels. This Vue slice is aligned with the pinned local Semi Design v2.102.0 source, including `.semi-carousel*` DOM, themes, slide/fade motion, RTL, and public methods.
+Carousel cycles through equally sized content panels. This Vue slice is aligned with the pinned local Semi Design source, including `.semi-carousel*` DOM, themes, slide/fade motion, RTL, and public methods.
 
 ## Basic usage
 
@@ -76,4 +76,4 @@ The root also accepts Vue `class`, `style`, `aria-*`, `data-*`, and native liste
 
 ## Accessibility and SSR
 
-The pinned v2.102.0 adapter does not add a complete role/tabindex/keyboard state machine to the root, indicators, or arrow containers. This slice preserves that DOM baseline and the default arrow icons' English `aria-label`s. Imports and server rendering are SSR-safe; timers start only after client mount and are cleaned up on unmount.
+Use Tab to focus an arrow or indicator, then press Enter or Space to switch slides. Default controls have localized accessible names. The active indicator has `aria-current`. Provide an accessible name for custom arrow content. Imports and server rendering are SSR-safe; timers start only after client mount and are cleaned up on unmount.

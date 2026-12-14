@@ -1,6 +1,6 @@
 # Tag
 
-`Tag` aligns the Tag, TagGroup, and SplitTagGroup APIs and visuals with Semi Design v2.102.0. It supports colors, types, sizes, shapes, avatars, icons, closing, controlled visibility, collapsed groups, Popover, and keyboard interaction.
+`Tag` aligns the Tag, TagGroup, and SplitTagGroup APIs and visuals with Semi Design. It supports colors, types, sizes, shapes, avatars, icons, closing, controlled visibility, collapsed groups, Popover, and keyboard interaction.
 
 ```vue
 <script setup lang="ts">

@@ -1,6 +1,6 @@
 # List
 
-List displays a sequence of related data. This implementation uses the pinned local Semi Design v2.102.0 source as its only parity baseline and preserves the fixed `.semi-list*` DOM/classes, Grid, loading, locale, dark theme, and RTL contracts.
+List displays a sequence of related data. The Vue component preserves the fixed `.semi-list*` DOM/classes, Grid, loading, locale, dark theme, and RTL contracts.
 
 ## Basic usage
 

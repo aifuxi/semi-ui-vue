@@ -1,10 +1,9 @@
 # SideSheet v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：实时提交历史已完成 `ScrollList`；`SideSheet` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Button/IconButton、Icons、ConfigProvider、Portal/Teleport、Modal 的 body scroll 与动效测试基础设施均已进入 `ready`。SideSheet 不依赖后续 Table、Tag、Notification 或 Feedback，可独立形成发布与 Chromium 验收闭环。
-- 唯一基线：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` 的 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter/DOM：`packages/semi-ui/sideSheet/index.tsx`、`SideSheetContent.tsx`；Foundation/常量/样式：`packages/semi-foundation/sideSheet/`；中英文 API 与示例：`content/show/sidesheet/`。
 
 ## 组件边界
@@ -78,6 +77,10 @@
 - React `children/ReactNode/className` 映射为 Vue `slots/VNodeChild/class`，并增加原生 `v-model:visible` 与 emits；这是框架原生映射，不构成能力损失。
 - 可访问名称存在明确的行为修正：固定 React 基线声明并下传 `aria-label`，但 `SideSheetContent` 没有将其输出到 dialog；Vue 按公开 API 将显式名称输出到 `role=dialog`，不复刻该缺陷。其他未解释的 DOM、样式、几何、事件或截图差异仍阻止 `pending -> ready`。
 - 当前状态：`ready`；固定源码、单元/SSR、主题/打包与 Chromium 全量门禁均已通过。
+
+## 关闭按钮读屏名称
+
+`SideSheetContent.vue` 从 `useActionLabels()` 读取 `actionLabels.close`，为标题栏的关闭按钮提供本地化名称。调用方传入的 `aria-label` 仍用于对话框本身。
 
 ## 可访问名称修复（2026-11-08）
 

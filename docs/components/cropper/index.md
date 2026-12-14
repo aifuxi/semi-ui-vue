@@ -1,6 +1,6 @@
 # Cropper 图片裁切
 
-基于 Semi Design `v2.102.0` 的 Vue 3 图片裁切组件，支持移动图片和裁切框、调整比例、滚轮缩放、旋转、实时预览与 canvas 导出。
+基于 Semi Design 的 Vue 3 图片裁切组件，支持移动图片和裁切框、调整比例、滚轮缩放、旋转、实时预览与 canvas 导出。
 
 ```vue
 <script setup lang="ts">

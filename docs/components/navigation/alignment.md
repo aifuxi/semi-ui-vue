@@ -1,10 +1,9 @@
 # Navigation v2.102.0 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：Upload 已完成后，`vendor/semi-design/content/order.js` 的下一项是 Navigation。
 - 依赖状态：Navigation 公开依赖的 Dropdown、Collapsible、Tooltip、Button、Icon 与 ConfigProvider 均已进入 `ready`，此前记录的依赖阻塞已经解除。
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - React Adapter：`packages/semi-ui/navigation/{index,Item,SubNav,Header,Footer,CollapseButton,nav-context}.tsx`。
 - Foundation：`packages/semi-foundation/navigation/{foundation,itemFoundation,subNavFoundation,constants,NavItem}.ts`。
 - 主题：`packages/semi-foundation/navigation/{navigation,variables,mixin,animation,rtl}.scss` 与默认主题全局 Token。

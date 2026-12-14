@@ -1,7 +1,7 @@
 # `_base` infrastructure
 
-`_base` exposes the public Vue boundary for the Foundation architecture pinned to Semi
-v2.102.0. It does not render standalone UI. Application components should continue to use the
+`_base` exposes the public Vue boundary for the Foundation architecture pinned to Semi Design.
+It does not render standalone UI. Application components should continue to use the
 Composition API and only reach for this module when implementing a custom Foundation adapter.
 
 ## Import

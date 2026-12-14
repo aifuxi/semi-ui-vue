@@ -1,6 +1,6 @@
 # Rating
 
-Rating matches Semi Design v2.102.0 for full/half values, clearing, disabled state, sizes, custom characters, tooltips, keyboard access, ARIA, RTL, and controlled state.
+Rating matches Semi Design for full/half values, clearing, disabled state, sizes, custom characters, tooltips, keyboard access, ARIA, RTL, and controlled state.
 
 ## Basic usage
 

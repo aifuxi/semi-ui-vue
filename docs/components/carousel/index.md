@@ -1,6 +1,6 @@
 # Carousel 轮播图
 
-Carousel 用于循环展示一组同尺寸内容。本实现以本地只读 Semi Design v2.102.0 为唯一基线，保留 `.semi-carousel*` DOM、主题、滑动/淡入动效、RTL 和实例方法。
+Carousel 用于循环展示一组同尺寸内容。Vue 实现保留 `.semi-carousel*` DOM、主题、滑动/淡入动效、RTL 和实例方法。
 
 ## 基本用法
 
@@ -76,4 +76,4 @@ const carousel = useTemplateRef<CarouselMethods>('carousel');
 
 ## 可访问性与 SSR
 
-固定 v2.102.0 没有为轮播根、指示器和箭头添加完整 role/tabindex/键盘状态机；本实现不擅自改变该 DOM 基线，并保留默认箭头 Icon 的英文 `aria-label`。组件支持 SSR-safe import/render，定时器仅在客户端挂载后创建并在卸载时清理。
+使用 Tab 聚焦箭头或指示器，再按 Enter 或空格切换。默认箭头与指示器的读屏名称跟随 Locale，当前指示器带有 `aria-current`。使用自定义箭头时，请提供可访问名称。组件支持 SSR-safe import/render，定时器仅在客户端挂载后创建并在卸载时清理。

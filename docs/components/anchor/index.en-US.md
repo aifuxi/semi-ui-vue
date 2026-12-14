@@ -1,6 +1,6 @@
 # Anchor
 
-Anchor provides section navigation for long pages and tracks the current section while scrolling. The local Semi Design v2.102.0 source is the sole baseline.
+Anchor provides section navigation for long pages and tracks the current section while scrolling. The local Semi Design v2.105.2 source is the sole baseline.
 
 ## Basic usage
 
@@ -78,7 +78,7 @@ const getContainer = () => document.querySelector<HTMLElement>('.article')!;
 | Event    | Payload                       | Description                                               |
 | -------- | ----------------------------- | --------------------------------------------------------- |
 | `change` | `(currentLink, previousLink)` | Active link changed; repeated clicks do not emit it again |
-| `click`  | `(event, currentLink)`        | An enabled link was clicked or received a keypress        |
+| `click`  | `(event, currentLink)`        | Click an enabled link or press Enter while it has focus   |
 
 ### AnchorLink / Anchor.Link
 
@@ -98,7 +98,7 @@ const getContainer = () => document.querySelector<HTMLElement>('.article')!;
 
 ## React → Vue migration
 
-| React v2.102.0                     | Vue                                                           |
+| React v2.105.2                     | Vue                                                           |
 | ---------------------------------- | ------------------------------------------------------------- |
 | `<Anchor><Anchor.Link /></Anchor>` | Supported as-is; `AnchorLink` can also be imported explicitly |
 | `children`                         | Default slot                                                  |

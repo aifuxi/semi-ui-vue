@@ -1,6 +1,6 @@
 # Card 卡片
 
-Card 是承载标题、封面、正文、操作和页脚的容器。本实现对齐本地 Semi Design `v2.102.0`，保留 `.semi-card*` DOM/class、默认值、loading、暗色与 RTL 契约。
+Card 是承载标题、封面、正文、操作和页脚的容器。本实现对齐本地 Semi Design，保留 `.semi-card*` DOM/class、默认值、loading、暗色与 RTL 契约。
 
 ## 基础用法
 

@@ -1,6 +1,6 @@
 # Checkbox
 
-Checkbox selects between two opposite states; CheckboxGroup manages a set of multiple selections. The Vue port matches the pinned Semi Design v2.102.0 DOM, state, keyboard, ARIA, card styles, and event order.
+Checkbox selects between two opposite states; CheckboxGroup manages a set of multiple selections. The Vue port matches the pinned Semi Design DOM, state, keyboard, ARIA, card styles, and event order.
 
 ## Basic usage
 

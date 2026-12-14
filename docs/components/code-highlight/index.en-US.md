@@ -1,6 +1,6 @@
 # CodeHighlight
 
-`CodeHighlight` uses the Prism integration pinned by Semi Design v2.102.0 to highlight plain-text code and optionally render line numbers.
+`CodeHighlight` uses the Prism integration pinned by Semi Design to highlight plain-text code and optionally render line numbers.
 
 ```vue
 <script setup lang="ts">

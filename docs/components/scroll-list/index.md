@@ -1,6 +1,6 @@
 # ScrollList 滚动列表
 
-ScrollList 用于在有限高度内展示一列或多列可滚动选项。本实现以本地 Semi Design v2.102.0 为唯一基线，保留 normal、wheel、循环滚动、禁用、变换、主题与 RTL 契约。
+ScrollList 用于在有限高度内展示一列或多列可滚动选项。Vue 实现保留 normal、wheel、循环滚动、禁用、变换、主题与 RTL 契约。
 
 ## 基础用法
 

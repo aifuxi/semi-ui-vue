@@ -1,6 +1,6 @@
 # Modal 模态框
 
-Modal 对齐 Semi Design v2.102.0，保留 `.semi-modal*` DOM/class、Portal、遮罩、滚动锁定、焦点陷阱、动效与命令式 API 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/modal` 子路径，命名导出 `Modal`（含静态方法）与 `useModal`，默认导出同一对象。
+Modal 对齐 Semi Design，保留 `.semi-modal*` DOM/class、Portal、遮罩、滚动锁定、焦点陷阱、动效与命令式 API 契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/modal` 子路径，命名导出 `Modal`（含静态方法）与 `useModal`，默认导出同一对象。
 
 ## 基础使用
 

@@ -1,10 +1,9 @@
-# Anchor v2.102.0 对齐矩阵
+# Anchor v2.105.2 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 组件顺序：最近完成 TimePicker。其后的 Transfer 依赖未完成的 Tree/Pagination/Spin，TreeSelect 依赖 Tree/Tag/Popover，Upload 依赖 Modal/Cropper，均无法独立完成公开切片；Anchor 是这些阻塞项之后首个可独立验收的组件。
-- 已就绪依赖：ConfigProvider 提供方向，Typography 提供单行省略与 Tooltip，默认主题已包含 Anchor 上游 SCSS；本切片不把 BackTop、Breadcrumb 等后续组件标记为 ready。
+- 唯一基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
+- 已就绪依赖：ConfigProvider 提供方向，Typography 提供单行省略与 Tooltip，默认主题已包含 Anchor 上游 SCSS。
 
 ## 组件边界
 
@@ -25,7 +24,7 @@
 
 ## 公开 API 与 Vue 映射
 
-| React v2.102.0                                  | 默认值              | Vue 契约                                                                         |
+| React v2.105.2                                  | 默认值              | Vue 契约                                                                         |
 | ----------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
 | `size`                                          | `'default'`         | `'small' \| 'default'`，保留 size class、字体与滑块高度                          |
 | `railTheme`                                     | `'primary'`         | `'primary' \| 'tertiary' \| 'muted'`；muted 隐藏整条滑轨                         |
@@ -78,7 +77,7 @@
 
 - 单元：固定 DOM/class/ARIA、尺寸/主题/数值尺寸、动态注册和 href 更新、点击事件顺序、同链接、禁用、defaultAnchor、autoCollapse 三态、showTooltip 三态、nested level/RTL、Element/Window scroll、ResizeObserver 与卸载清理。
 - SSR：默认、嵌套、禁用、RTL/Tooltip 静态输出与无警告 hydration，无 browser global、Portal 或 vendor/private 路径。
-- Chromium：同 BrowserContext 的 React/Vue 来源、点击/keypress、滚动激活、autoCollapse、disabled、computed style、bounding rect，以及 desktop/mobile light/dark/RTL 裁剪截图。
+- Chromium：同 BrowserContext 的 React/Vue 来源、点击/Enter keydown、滚动激活、autoCollapse、disabled、computed style、bounding rect，以及 desktop/mobile light/dark/RTL 裁剪截图。
 - 发布：根与 `anchor` 子路径导入、类型、`anchor.css`、tree-shaking、SSR-safe import、许可证/SBOM 与真实 tarball 安装验证。
 
 ## Deviation

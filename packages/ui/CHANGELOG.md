@@ -1,5 +1,15 @@
 # @aifuxi/semi-ui-vue
 
+## 2.3.11
+
+### Patch Changes
+
+- Updated dependencies [[`f4362db`](https://github.com/aifuxi/semi-ui-vue/commit/f4362db00af6dc6ec52cc75e8d0b516ca1243029)]:
+  - @aifuxi/semi-theme-default@2.3.11
+  - @aifuxi/semi-icons-vue@2.3.11
+  - @aifuxi/semi-icons-lab-vue@2.3.11
+  - @aifuxi/semi-illustrations-vue@2.3.11
+
 ## 2.3.10
 
 ### Patch Changes

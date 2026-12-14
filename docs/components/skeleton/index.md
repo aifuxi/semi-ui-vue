@@ -1,6 +1,6 @@
 # Skeleton 骨架屏
 
-Skeleton 在内容加载期间显示结构占位。本实现以本地 Semi Design v2.102.0 为唯一对齐基线。
+Skeleton 在内容加载期间显示结构占位。
 
 ## 基础用法
 

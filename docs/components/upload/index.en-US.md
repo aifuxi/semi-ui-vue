@@ -1,6 +1,6 @@
 # Upload
 
-Vue 3.5 parity implementation of Semi Design v2.102.0 file selection, drag-and-drop, clipboard paste, upload lifecycle, file cards, picture wall, and cropping.
+Vue 3.5 parity implementation of Semi Design file selection, drag-and-drop, clipboard paste, upload lifecycle, file cards, picture wall, and cropping.
 
 ## Basic usage
 

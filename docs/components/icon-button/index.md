@@ -1,6 +1,6 @@
 # IconButton 图标按钮
 
-IconButton 对齐 Semi Design `v2.102.0` 中仍保留导出的图标按钮。固定上游 changelog 已将它标记为
+IconButton 对齐 Semi Design 中仍保留导出的图标按钮。固定上游 changelog 已将它标记为
 “不再推荐”，因此新代码通常应直接使用 `Button` 的 `#icon` slot；当你需要兼容既有 IconButton 导入和
 固定 `with-icon` DOM/class 契约时，可以继续使用本组件。
 

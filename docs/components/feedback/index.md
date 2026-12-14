@@ -1,6 +1,6 @@
 # Feedback 反馈
 
-`Feedback` 用 Modal 或底部 SideSheet 收集文本、表情、单选、复选或自定义反馈。实现固定对齐 Semi Design v2.102.0；可见性由调用方通过 `v-model:visible` 控制。
+`Feedback` 用 Modal 或底部 SideSheet 收集文本、表情、单选、复选或自定义反馈。实现固定对齐 Semi Design；可见性由调用方通过 `v-model:visible` 控制。
 
 ```vue
 <script setup lang="ts">

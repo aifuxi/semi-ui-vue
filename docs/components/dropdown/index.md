@@ -1,6 +1,6 @@
 # Dropdown 下拉菜单
 
-Dropdown 通过触发器展示操作菜单。本实现只以本地 Semi Design v2.102.0 为对齐基线，保留 `.semi-*` DOM、Portal、键盘焦点和主题契约。
+Dropdown 通过触发器展示操作菜单。Vue 实现保留 `.semi-*` DOM、Portal、键盘焦点和主题契约。
 
 ## 基础用法
 

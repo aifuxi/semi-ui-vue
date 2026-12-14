@@ -1,10 +1,11 @@
 # Pagination 对齐矩阵
 
-## 选择与依赖
+当前已支持键盘操作和本地化名称，列表项语义仍待对齐。文末的 `ready` 仅记录当时版本的验收结果。
 
-- 当前路线：最近完成 Breadcrumb；固定 `vendor/semi-design/content/order.js` 中下一项 Navigation 依赖尚未进入 `ready` 的完整 Dropdown 与 Collapsible 公共能力，不能独立闭环。Pagination 紧随其后。
-- 已就绪依赖：Select、InputNumber、Icon、ConfigProvider、Tooltip/Portal 与默认主题基础设施均已完成。Pagination 的省略页码 Popover 复用 Tooltip 定位内核并保留固定 Popover DOM/class，不提前把完整 Popover 标记为 `ready`。
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`、提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+## 依赖
+
+- 已就绪依赖：Select、InputNumber、Icon、ConfigProvider、Tooltip/Portal 与默认主题基础设施均已完成。Pagination 的省略页码 Popover 复用 Tooltip 定位内核并保留固定 Popover DOM/class。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`、提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
 ## 组件边界
 
@@ -76,7 +77,7 @@
 ## 键盘、焦点与 ARIA
 
 - Vue 将启用的数字页码和前后按钮纳入 Tab 顺序，按 Enter 或松开空格时沿用点击翻页逻辑。禁用项标记为 `aria-disabled=true` 并从 Tab 顺序中跳过。
-- 前后按钮保留 `aria-label=Previous|Next`，数字页保留 `aria-label="Page N"`，省略项保留 `aria-label=More`，当前页保留 `aria-current=page`。数字页的 DOM 身份随页码保持稳定，截断列表重排时焦点仍在当前操作的页码上。
+- 前后按钮、数字页和省略项的 `aria-label` 跟随 Locale，当前页标记 `aria-current="page"`。数字页的 DOM 身份随页码保持稳定，截断列表重排时焦点仍在当前操作的页码上。
 - Select 与 InputNumber 沿用各自已验收的键盘、焦点和 ARIA；快速跳页 Enter 由 InputNumber keydown 提交。
 
 ## Portal、动效、国际化、RTL 与 SSR
@@ -101,7 +102,7 @@
 
 - Accepted：Vue 用 `modelValue`/`update:modelValue` 提供原生 `v-model`，同时保留 `currentPage`/`update:currentPage`；这是 React 受控 prop 的 Vue 原生映射，不改变页码与事件语义。
 - Accepted：React 用 `react-window` 渲染省略页列表；Vue 使用等价固定行高窗口化组件，保持 78px 宽、32px 行高、5 行 viewport、滚动可达范围和公开 DOM class，不引入 React 运行时依赖。
-- Accepted（BUG-000399）：固定上游的 `handleKeyDown` 是空实现且数字页码及前后按钮未纳入 Tab 顺序。Vue 为这些翻页控件提供键盘焦点和激活能力，沿用固定 Foundation 的翻页状态和事件规则。
+- Accepted（BUG-000399）：初次对照时上游的 `handleKeyDown` 是空实现且数字页码及前后按钮未纳入 Tab 顺序。Vue 为这些翻页控件提供键盘焦点和激活能力，沿用固定 Foundation 的翻页状态和事件规则。
 
 ## Locale 文档消费者回归（2026-09-06）
 

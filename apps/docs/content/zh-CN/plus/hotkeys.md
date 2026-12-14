@@ -30,7 +30,7 @@ icon: 'doc-configprovider'
 
 基本使用，通过 `hotKeys` 传入快捷键组合，通过 `@hot-key` 监听快捷键并作出响应。
 
-按下 Ctrl + Shift + A， 唤起modal。默认在 body.document 监听，全局生效。
+按下 Ctrl + Shift + A 打开对话框。默认监听 `document.body` 上的键盘事件。
 
 [hotKeys取值参考](https://developer.mozilla.org/en-US/docs/Web/API/UI_Events/Keyboard_event_key_values)，也可以使用`HotKeys.Keys`进行设置
 
@@ -54,7 +54,7 @@ icon: 'doc-configprovider'
 
 ### 修改监听挂载DOM
 
-快捷键默认在 body 监听，通过`getListenerTarget`修改快捷键监听挂载的DOM
+通过 `getListenerTarget` 将快捷键限定在指定元素内。组件挂载时读取目标，返回空值时回退到 `document.body`。切换目标时需重新挂载 HotKeys，例如同时更新组件的 `key`。
 
 <DemoBlock id="zh-CN-plus-hotkeys-6" title="修改监听挂载DOM" kind="live" />
 
@@ -95,6 +95,6 @@ icon: 'doc-configprovider'
 | className         | 类名                                           | HTMLAttributes['class']                   | —               |
 | content           | 覆盖键帽显示文本，不改变实际组合               | string[]                                  | `hotKeys`       |
 | getListenerTarget | 用于设置监听器挂载的DOM                        | () =&gt; HTMLElement \| null \| undefined | `document.body` |
-| mergeMetaCtrl     | v2.102.0 兼容 prop；固定 Foundation 中为 no-op | boolean                                   | false           |
+| mergeMetaCtrl     | 兼容属性。设为 true 也不会合并 Meta 与 Control | boolean                                   | false           |
 | preventDefault    | 是否阻止快捷键默认行为                         | boolean                                   | false           |
 | style             | 样式                                           | StyleValue                                | —               |

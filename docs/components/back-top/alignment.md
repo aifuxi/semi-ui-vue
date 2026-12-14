@@ -1,9 +1,8 @@
 # BackTop v2.102.0 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 当前路线：最近完成的 Anchor 是固定 `content/order.js` 中首个未阻塞的导航组件；其后紧邻的 BackTop 不依赖尚未实现的 Tree、Pagination、Modal 或 Upload 链路。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 已就绪依赖：Button 与稳定版 `IconChevronUp` 已完成公开切片；ConfigProvider/主题基础设施已经覆盖 RTL 与 light/dark。
 
 ## 组件边界

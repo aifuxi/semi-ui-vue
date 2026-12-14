@@ -1,9 +1,8 @@
 # Carousel v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 Card；Carousel 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`packages/semi-ui/carousel/index.tsx`、`CarouselArrow.tsx`、`CarouselIndicator.tsx`、`interface.ts`。
 - 状态与定时算法：`packages/semi-foundation/carousel/foundation.ts`、`constants.ts`。
 - 样式、动效与 RTL：`packages/semi-foundation/carousel/carousel.scss`、`variables.scss`、`animation.scss`、`rtl.scss`。
@@ -62,7 +61,7 @@
 - `next/prev` 先停止旧 interval，再按子项长度循环索引；受控模式只 emit，不主动改变 active item；随后按 autoplay/forcePlay 契约恢复定时器。
 - `goTo` 对越界和负数索引取模，方向由当前索引与目标索引比较；指示器切换遵循同一事件/状态顺序。
 - 根为 `div.semi-carousel`，内容为 `div.semi-carousel-content.semi-carousel-content-{animation}`；每个元素子项保留固定 current/active/prev/next/slide-in/slide-out class 和 `speed` 对应的四个动画 style。
-- 箭头与指示器只有子项数大于 1 且对应 show prop 开启时渲染；默认箭头保留 Semi Icon 与固定 `aria-label`，自定义箭头 props 覆盖内部 click 时与固定 React Adapter 一样由调用方接管点击。
+- 箭头与指示器只有子项数大于 1 且对应 show prop 开启时渲染；默认箭头由容器提供本地化 `aria-label`，内部图标使用 `aria-hidden="true"`，自定义箭头 props 覆盖内部 click 时与固定 React Adapter 一样由调用方接管点击。
 - hover 型箭头由固定 CSS 控制 opacity。slide/fade、reverse 与 RTL 均复用固定 SCSS；截图在切换动效终态采集，交互专项另断言动画起始 class。
 - 根 mouseenter/mouseleave 使用 400ms debounce；满足 `autoPlay === true` 或对象显式 `hoverToPause: true` 时暂停/恢复。所有 debounce timer 与 interval 在卸载时清理。
 
@@ -70,7 +69,7 @@
 
 - Vue 的箭头和指示器可通过 Tab 聚焦，用 Enter 或空格切换。默认名称跟随 Locale，当前指示器通过 `aria-current` 标记，悬停型箭头在键盘聚焦时显示。
 - 调用方传入的 `aria-*`、`data-*` 与原生 listener 落到根节点一次；自定义箭头 props 按固定 Adapter 落到对应箭头 div。
-- Carousel 无 Locale 文案；light/dark 由主题 Token 驱动，RTL 由 ConfigProvider 的 `.semi-rtl` 与固定 `rtl.scss` 交换箭头位置、镜像图标并反转指示器间距。
+- light/dark 由主题 Token 驱动，RTL 由 ConfigProvider 的 `.semi-rtl` 与固定 `rtl.scss` 交换箭头位置、镜像图标并反转指示器间距。
 - import/render SSR-safe，不在 setup/模块求值阶段访问 DOM；interval 与 debounce 仅在客户端挂载/事件后建立，卸载完整清理。
 
 ## 测试与发布门禁
@@ -85,7 +84,7 @@
 ## Deviation
 
 - React `arrowProps.*.children` 保留 VNodeChild prop，并增加 Vue `#leftArrow/#rightArrow`；slot 优先级在迁移文档明确，能力不减少。
-- 固定 v2.102.0 本身未给轮播根、箭头和指示器提供完整 role/tabindex/键盘语义；为保持 DOM 与行为基线，本切片不擅自增加这些属性，只保留默认 Icon 的 aria-label。该上游限制记录为基线事实，不作为 Vue-only accepted deviation。
+- 与初版对照相比，Vue 在箭头和指示器上补充了按钮语义、键盘激活与本地化名称。自定义箭头内容时，调用方需提供可访问名称。
 - 无 accepted visual/behavior deviation；任何未解释差异均阻止 `pending -> ready`。
 
 ## 验收结论

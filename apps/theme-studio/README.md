@@ -12,7 +12,7 @@ pnpm theme-studio:prepare
 pnpm theme-studio:dev
 ```
 
-打开 [本地设计器](http://127.0.0.1:4322/#/tokens)。也可使用 WebStorm 的 `pnpm theme-studio:dev` 运行配置。Vite 通过 4322 端口提供热更新，修改工作台自身时无需重建公开包。相对资源路径和 hash 路由支持将 `apps/theme-studio/dist` 部署到静态子目录。文档站可通过 `VITE_THEME_STUDIO_URL` 指向部署地址。
+打开 [本地设计器](http://127.0.0.1:4322/#/tokens)。也可使用 WebStorm 的 `pnpm theme-studio:dev` 运行配置。Vite 通过 4322 端口提供热更新，修改工作台自身时无需重建公开包。相对资源路径和 hash 路由支持将 `apps/theme-studio/dist` 部署到静态子目录。文档站仅在 `VITE_THEME_STUDIO_URL` 为有效的公开 HTTPS 地址时显示工作台入口。本地开发可直接访问上述地址。
 
 功能设计阶段先体验实际操作，按改动运行应用级检查。
 

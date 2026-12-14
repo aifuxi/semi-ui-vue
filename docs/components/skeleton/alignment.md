@@ -1,11 +1,10 @@
 # Skeleton v2.102.0 对齐矩阵
 
-状态：`ready`。唯一基线为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+初次验收状态：`ready`。初次对照来源为本地 Semi Design `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 
-## 选择理由与组件边界
+## 组件边界
 
-- 当前提交历史已完成 `Progress`；固定 `vendor/semi-design/content/order.js` 中其后的首个公开组件是 `Skeleton`。
-- Skeleton 只依赖占位 DOM、Avatar 的尺寸/形状枚举、默认主题 Token 与动画 SCSS，不依赖尚未完成的 Spin/Toast，也不需要 Portal、Observer 或浏览器状态，因此可以独立闭环。
+- Skeleton 使用占位 DOM、Avatar 的尺寸和形状枚举、默认主题 Token 与动画 SCSS。
 - `Skeleton.vue` 只负责 `loading` 内容切换、`active` 根 class、placeholder/default slot 与根 attrs；`SkeletonAvatar.vue`、`SkeletonImage.vue`、`SkeletonTitle.vue`、`SkeletonButton.vue`、`SkeletonParagraph.vue` 各自只负责一个公开占位结构。
 - 固定源码没有 Skeleton Foundation class；常量仅用于 `.semi-skeleton` 前缀。Vue 实现持有 UI 自有常量，主题直接编译固定 SCSS，不建立无意义的私有运行时依赖。
 

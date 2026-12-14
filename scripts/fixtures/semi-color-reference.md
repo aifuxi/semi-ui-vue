@@ -1,6 +1,6 @@
 # 颜色生成器参考数据
 
-`semi-color-reference.json` 保存颜色生成算法的冻结验收数据。默认主题由只读 Semi `v2.105.2` vendor 编译。
+`semi-color-reference.json` 保存颜色生成算法的冻结验收数据。默认主题由 [Semi `v2.105.2` 固定基线](../../docs/inventory/README.md)中的 SCSS 编译。
 
 ## 来源与生成方式
 

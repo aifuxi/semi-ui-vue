@@ -1,6 +1,6 @@
 # Slider 滑动选择器
 
-Slider 对齐 Semi Design v2.102.0 的单值/范围、刻度、Tooltip、受控状态、鼠标/触摸拖拽、键盘、纵向、RTL、ARIA 与主题样式。
+Slider 对齐 Semi Design 的单值/范围、刻度、Tooltip、受控状态、鼠标/触摸拖拽、键盘、纵向、RTL、ARIA 与主题样式。
 
 ## 安装与基础用法
 

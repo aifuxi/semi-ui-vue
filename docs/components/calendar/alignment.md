@@ -1,8 +1,7 @@
 # Calendar v2.105.2 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 Badge；Calendar 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 固定基线：Semi Design `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
 - Adapter 与公开类型：`packages/semi-ui/calendar/index.tsx`、`interface.ts`、`dayCalendar.tsx`、`dayCol.tsx`、`timeCol.tsx`、`weekCalendar.tsx`、`rangeCalendar.tsx`、`monthCalendar.tsx`。
 - Foundation 与事件算法：`packages/semi-foundation/calendar/foundation.ts`、`eventUtil.ts`、`constants.ts`。
@@ -110,7 +109,7 @@
 - 普通 gridcell 始终输出 `aria-current`：当天为 `date`，其余为 `false`。固定实现是 `aria-current={isToday ? "date" : false}`，非当天也会输出 `false`；此前 Vue 省略该属性。
 - 折叠单元格（“还有 N 项”）的 Popover 触发器 `<li>` 不再附加 `role="gridcell"`、`aria-label` 与 `aria-current`。固定 `renderCollapsed` 的触发节点只带单元格 class 与点击，Vue 之前把普通单元格的语义重复到了触发器上。
 
-历史验证：Calendar 单元/SSR 9 项、组件 Chromium 5/5、双语文档矩阵 9 例 72 项通过。旧文档报告已[退役](../../documentation/README.md)，细节与限定等价项可从 Git 历史查看，不作为当前输入的验收结论。
+历史验证：Calendar 单元/SSR 9 项、组件 Chromium 5/5、双语文档矩阵 9 例 72 项通过。此记录只适用于当次验证的版本。
 
 ## v2.105.2 对照更新
 

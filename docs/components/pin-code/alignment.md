@@ -1,10 +1,8 @@
 # PinCode v2.102.0 对齐矩阵
 
-## 选择与证据
+## 证据
 
-固定文档顺序中 `PinCode` 紧随 `InputNumber`，其直接 UI 依赖 `Input`、ConfigProvider 默认值能力与默认主题均已公开验收；后续 `Radio` 排在其后，因此本切片按既定顺序交付 PinCode，不引入尚未完成的表单聚合能力。
-
-权威源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
+初次对照源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
 
 - Adapter/API/DOM：`packages/semi-ui/pincode/index.tsx`
 - 状态机：`packages/semi-foundation/pincode/foundation.ts`、`constants.ts`

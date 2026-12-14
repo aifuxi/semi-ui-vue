@@ -1,7 +1,7 @@
 # VideoPlayer
 
 `VideoPlayer` aligns video playback, chapter progress, volume, playback rate, quality, route,
-mirror, fullscreen, and picture-in-picture behavior with Semi Design v2.102.0. Media APIs are
+mirror, fullscreen, and picture-in-picture behavior with Semi Design. Media APIs are
 only accessed after browser mount, so importing and rendering the static shell is SSR-safe.
 
 ```vue

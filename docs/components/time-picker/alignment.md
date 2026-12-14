@@ -1,10 +1,9 @@
 # TimePicker v2.105.2 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
 - 唯一基线：`vendor/semi-design` tag `v2.105.2`，提交 `7db305200a2b0fd2b20f0559819f2fa55631e2ba`。
-- 组件顺序：最近完成 TagInput；`content/order.js` 中其后的首个未完成公开组件是 TimePicker。
-- 依赖：Input、Icon、ConfigProvider 与 Portal/定位基础已完成。上游复用的 Popover、Trigger、ScrollList 仅作为 TimePicker 内部 DOM/行为实现，不把这些尚未完成的公开组件标记为 ready；DatePicker 与 Form 不进入本切片。
+- 依赖 Input、Icon、ConfigProvider 与 Portal 定位能力。
 
 ## 组件边界
 
@@ -93,7 +92,7 @@
 ## Deviation
 
 - `triggerRender`、`panelHeader`、`panelFooter` 与 `clearIcon` 的 ReactNode/render-prop 主契约映射为 Vue slots，并保留同名值/函数 prop 作为迁移桥接。原因是 ReactNode 不能作为 Vue 公共类型逐字复制；用户影响仅是模板写法变化，公开可实现能力、回调数据与 DOM 插入点不变。
-- 上游 TimePicker 通过公开 Popover/Trigger/ScrollList 组合，但这些组件尚未各自完成 Vue 垂直切片。本实现仅在 TimePicker 私有子组件内复现其本场景所需 DOM、定位和键盘结果，不导出它们，也不宣称其完整公共 API 已完成；用户侧 TimePicker 契约与视觉可独立验收。
+- 上游 TimePicker 通过公开 Popover/Trigger/ScrollList 组合。本实现仅在 TimePicker 私有子组件内复现其本场景所需 DOM、定位和键盘结果，不导出它们。
 
 ## 验收结果
 

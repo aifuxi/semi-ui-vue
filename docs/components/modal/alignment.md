@@ -1,8 +1,7 @@
 # Modal v2.105.2 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：最近完成 `List`；`Modal` 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件。
 - 已就绪依赖：Button、Typography、稳定 Icons、ConfigProvider、默认主题 Token 与 Teleport 测试基础设施均已 ready；Modal 不依赖后续 OverflowList、Popover、SideSheet 或 Table，可独立形成发布与浏览器验收闭环。
 - React Adapter：`vendor/semi-design/packages/semi-ui/modal/Modal.tsx`、`ModalContent.tsx`、`ConfirmModal.tsx`、`confirm.tsx` 与 `useModal/`。
 - Foundation：`vendor/semi-design/packages/semi-foundation/modal/modalFoundation.ts`、`modalContentFoundation.ts`、`constants.ts` 与 `utils/FocusHandle.ts`。
@@ -71,7 +70,7 @@
 ## 发布与 deviation
 
 - 根与 `@aifuxi/semi-ui-vue/modal` 子路径的 default/named `Modal` 导出、confirm/info/success/error/warning/destroyAll 静态方法、`useModal`、`MODAL_*` 枚举和全部公开 Vue 类型均由单元用例从 `./index` 固定；`@aifuxi/semi-theme-default/modal.css` 编译固定样式。
-- 静态文档：仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md) 覆盖 props/slots/events、命令式 API、Portal/遮罩/滚动、焦点陷阱/ARIA、主题/RTL/SSR 与 React→Vue 映射；`coverage.md` 保留退役站点的历史映射。
+- 静态文档：仓库内 [index.md](./index.md)、[index.en-US.md](./index.en-US.md) 与 [react-to-vue.md](./react-to-vue.md) 覆盖 props/slots/events、命令式 API、Portal/遮罩/滚动、焦点陷阱/ARIA、主题/RTL/SSR 与 React→Vue 映射。旧站点的映射见[历史清单](coverage.md)。
 - 真实 tarball 验证 ESM、声明、根/子路径、根 CSS/`modal.css`、tree-shaking、SSR-safe import、许可证与 SPDX SBOM；公开 `.d.ts` 不得出现 `vendor/**` 或私有 workspace Foundation 类型。
 - React `children` 映射默认 slot，ReactNode props 同时提供 Vue 命名 slot；React `useModal` 的 ReactNode holder 映射为 Vue 动态组件 holder，能力与上下文语义保留。
 - 可访问性修正：固定 React v2.102.0 的 `ModalContent.tsx` 使用固定标题/正文 ID，多实例会错误关联到首个节点；Vue 使用实例独立 ID。该差异修复 BUG-000077，保留原 class、DOM 布局、公开 API、焦点、关闭和动效路径。

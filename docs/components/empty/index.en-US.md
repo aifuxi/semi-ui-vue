@@ -1,6 +1,6 @@
 # Empty
 
-Empty communicates that a region has no content by combining an image, title, description, and action area. This implementation is aligned exclusively with the pinned Semi Design v2.102.0 Adapter, Foundation SCSS, and documentation.
+Empty communicates that a region has no content by combining an image, title, description, and action area. This implementation is aligned exclusively with the pinned Semi Design Adapter, Foundation SCSS, and documentation.
 
 ## Import
 

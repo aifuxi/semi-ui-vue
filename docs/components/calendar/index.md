@@ -1,6 +1,6 @@
 # Calendar 日历
 
-Calendar 以日、周、月或自定义连续日期范围展示事件。本实现以 Semi Design React v2.102.0 为固定基线。
+Calendar 以日、周、月或自定义连续日期范围展示事件。
 
 ## 基础用法
 

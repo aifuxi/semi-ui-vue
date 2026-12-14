@@ -8,7 +8,7 @@
 - 中英文文档：`vendor/semi-design/content/ai/aiChatInput/`
 - 行为测试：`vendor/semi-design/packages/semi-ui/aiChatInput/__test__/aiChatInputFoundation.test.js`
 
-固定基线为 Semi Design `v2.102.0`（`cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`）。
+初次对照来源为 Semi Design `v2.102.0`（`cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`）。
 
 ## Vue 组件边界
 

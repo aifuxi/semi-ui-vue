@@ -1,9 +1,8 @@
 # Breadcrumb v2.102.0 对齐矩阵
 
-## 基线与选择理由
+## 对照来源与依赖
 
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
-- 当前路线：最近完成 BackTop；Breadcrumb 是固定 `content/order.js` 中紧邻其后的组件。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - 已就绪依赖：ConfigProvider、Typography、Tooltip、稳定版 IconMore 与默认主题基础设施均已完成。Breadcrumb 的内置 `moreType="popover"` 可复用 Tooltip 的定位/Portal 内核并保留固定 Popover DOM/class，不需要把后续完整 Popover 公开切片提前标记为 ready。
 
 ## 组件边界

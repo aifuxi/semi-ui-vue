@@ -1,9 +1,8 @@
 # ColorPicker v2.102.0 对齐矩阵
 
-## 路线与固定证据
+## 固定证据
 
-- 当前路线：Cascader 完成后，`README.md` 与固定 `content/order.js` 都指向 ColorPicker；其 Popover、Input、InputNumber、Select、Button 与 Icon 依赖均已进入 `ready`，可独立验证。
-- 唯一基线：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：`vendor/semi-design` tag `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - React Adapter：`packages/semi-ui/colorPicker/{index,AlphaSlider,ColorChooseArea,ColorSlider,DataPart}/index.tsx`。
 - Foundation：`packages/semi-foundation/colorPicker/{foundation,AlphaSliderFoundation,ColorChooseAreaFoundation,ColorSliderFoundation,DataPartFoundation,constants,interface}.ts` 与 `utils/`。
 - 主题：`packages/semi-foundation/colorPicker/{colorPicker,variables}.scss`、Popover/Input/InputNumber/Select/Button/Icon 固定样式依赖与默认主题 Token。

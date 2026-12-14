@@ -1,6 +1,6 @@
 # SideSheet
 
-SideSheet slides from a page edge and hosts a secondary workflow without leaving the current context. The local Semi Design v2.102.0 source is the only parity baseline.
+SideSheet slides from a page edge and hosts a secondary workflow without leaving the current context.
 
 ## Basic usage
 

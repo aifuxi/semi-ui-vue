@@ -96,7 +96,7 @@
 ## 验收结论
 
 - 状态：`ready`。
-- 固定基线：Semi Design `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0 / cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Vue 源码、Foundation 隔离入口、独立 Upload 主题、中英文文档、React→Vue 迁移表与 React/Vue 场景均已完成。
 - Upload 定向 unit/SSR 为 13 项通过；应用、场景注册与测试基础设施定向合计 160 项通过，类型与构建门禁通过。
 - Chromium 定向 7 项通过，覆盖桌面/移动、light/dark、RTL；7 个目标的 computed style/geometry 对齐，React/Vue 独立裁剪截图直接字节相等，无 accepted visual deviation。

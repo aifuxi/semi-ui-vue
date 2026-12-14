@@ -1,5 +1,11 @@
 # @aifuxi/semi-theme-default
 
+## 2.3.11
+
+### Patch Changes
+
+- [#118](https://github.com/aifuxi/semi-ui-vue/pull/118) [`f4362db`](https://github.com/aifuxi/semi-ui-vue/commit/f4362db00af6dc6ec52cc75e8d0b516ca1243029) Thanks [@aifuxi](https://github.com/aifuxi)! - 修复暗色模式下 light 样式的 Toast 透出底层内容的问题，保留成功、警告、错误和信息提示的状态配色。
+
 ## 2.3.10
 
 ### Patch Changes

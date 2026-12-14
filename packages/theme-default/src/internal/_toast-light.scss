@@ -1,0 +1,14 @@
+$toast-light-tints: (
+  info: $color-toast_info_light-bg,
+  success: $color-toast_success_light-bg,
+  warning: $color-toast_warning_light-bg,
+  error: $color-toast_danger_light-bg,
+);
+
+// 暗色主题的状态色含透明度，先绘制浮层底色，避免页面内容透出。
+@each $type, $tint in $toast-light-tints {
+  .semi-toast-light.semi-toast-#{$type} .semi-toast-content {
+    background-color: $color-toast-bg-default;
+    background-image: linear-gradient($tint, $tint);
+  }
+}

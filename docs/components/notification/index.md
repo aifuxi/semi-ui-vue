@@ -1,6 +1,6 @@
 # Notification 通知
 
-Notification 用于主动向用户展示较完整的异步结果或状态提醒。Vue 版本对齐 Semi Design v2.102.0 的命令式 API、六种位置、自动关闭、更新、主题、动效、ARIA 与局部上下文 holder。
+Notification 用于主动向用户展示较完整的异步结果或状态提醒。Vue 版本对齐 Semi Design 的命令式 API、六种位置、自动关闭、更新、主题、动效、ARIA 与局部上下文 holder。
 
 ## 基础用法
 

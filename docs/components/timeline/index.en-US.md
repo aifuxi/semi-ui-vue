@@ -1,6 +1,6 @@
 # Timeline
 
-Timeline presents events, statuses, and supporting information in chronological order. The implementation baseline is Semi Design React v2.102.0.
+Timeline presents events, statuses, and supporting information in chronological order.
 
 ## Basic usage
 

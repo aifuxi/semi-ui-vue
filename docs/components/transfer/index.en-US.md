@@ -1,6 +1,6 @@
 # Transfer
 
-Transfer moves items between a source collection and a selected collection. The pinned local Semi Design v2.102.0 source is the sole parity baseline.
+Transfer moves items between a source collection and a selected collection.
 
 ## Basic usage
 

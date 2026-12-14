@@ -1,10 +1,8 @@
 # InputNumber v2.102.0 对齐矩阵
 
-## 选择与证据
+## 证据
 
-固定文档顺序中已完成的 `Input` 后首个未交付组件是 `InputNumber`。它直接复用已完成的 Input、Icon 与 ConfigProvider locale 上下文，不依赖尚未验收的 Portal/Trigger/Form，因此可独立完成完整垂直切片。
-
-权威源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
+初次对照源码为只读 `vendor/semi-design` 的固定 `v2.102.0` / `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`：
 
 - Adapter/API/DOM：`packages/semi-ui/inputNumber/index.tsx`
 - 状态机与常量：`packages/semi-foundation/inputNumber/{foundation,constants}.ts`

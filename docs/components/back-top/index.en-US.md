@@ -1,6 +1,6 @@
 # BackTop
 
-BackTop reveals a scroll-to-top entry after the page or a custom scroll container crosses a threshold. The local Semi Design v2.102.0 source is the sole baseline.
+BackTop reveals a scroll-to-top entry after the page or a custom scroll container crosses a threshold.
 
 ## Basic usage
 

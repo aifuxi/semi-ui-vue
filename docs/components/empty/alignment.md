@@ -1,9 +1,8 @@
 # Empty v2.102.0 对齐矩阵
 
-## 路线与权威来源
+## 权威来源
 
-- 当前路线：最近完成 Dropdown；Empty 是固定 `vendor/semi-design/content/order.js` 中紧邻其后的公开组件，不是按字母顺序临时选择。
-- 固定基线：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
+- 初次对照来源：Semi Design `v2.102.0`，提交 `cdfba6e520fc83ad871b30f51f36d8af3aaa5a21`。
 - Adapter、公开类型与 DOM：`vendor/semi-design/packages/semi-ui/empty/index.tsx`。
 - 常量、样式与 RTL：`vendor/semi-design/packages/semi-foundation/empty/constants.ts`、`variables.scss`、`empty.scss`、`rtl.scss`。
 - 默认主题与 Token：`vendor/semi-design/packages/semi-theme-default/scss/index.scss`、`global.scss`。

@@ -1,6 +1,6 @@
 # Switch
 
-Switch toggles between two mutually exclusive states. This implementation uses the local Semi Design v2.102.0 source as its sole baseline and preserves the native checkbox, keyboard, and ARIA behavior.
+Switch toggles between two mutually exclusive states. The Vue component preserves the native checkbox, keyboard, and ARIA behavior.
 
 ## Basic usage
 

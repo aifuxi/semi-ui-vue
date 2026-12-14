@@ -1,6 +1,6 @@
 # Calendar
 
-Calendar displays events in day, week, month, or an explicit continuous range. The fixed implementation baseline is Semi Design React v2.102.0.
+Calendar displays events in day, week, month, or an explicit continuous range.
 
 ## Basic usage
 

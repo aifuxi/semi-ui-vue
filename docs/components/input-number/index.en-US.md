@@ -1,6 +1,6 @@
 # InputNumber
 
-InputNumber targets Semi Design v2.102.0. It reuses Input DOM and behavior while preserving the `.semi-input-number*` stepper, precision, formatting, currency, scientific notation, keyboard, ARIA, dark-theme, and RTL contracts.
+InputNumber targets Semi Design. It reuses Input DOM and behavior while preserving the `.semi-input-number*` stepper, precision, formatting, currency, scientific notation, keyboard, ARIA, dark-theme, and RTL contracts.
 
 ## Basic usage
 

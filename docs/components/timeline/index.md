@@ -1,6 +1,6 @@
 # Timeline 时间轴
 
-Timeline 按时间顺序展示事件、状态和补充信息。本实现以 Semi Design React v2.102.0 为唯一对齐基线。
+Timeline 按时间顺序展示事件、状态和补充信息。
 
 ## 基础用法
 

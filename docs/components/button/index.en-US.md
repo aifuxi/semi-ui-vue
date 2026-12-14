@@ -1,6 +1,6 @@
 # Button
 
-Button aligns with Semi Design v2.102.0 and keeps the `.semi-button*` DOM/classes, states, icon/loading layout, theme tokens, RTL and accessibility contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/button` subpath, with the named exports `Button`, `ButtonGroup`, `SplitButtonGroup` and the `BUTTON_*` enums.
+Button aligns with Semi Design and keeps the `.semi-button*` DOM/classes, states, icon/loading layout, theme tokens, RTL and accessibility contracts. The public entry is the `@aifuxi/semi-ui-vue` root export and the `@aifuxi/semi-ui-vue/button` subpath, with the named exports `Button`, `ButtonGroup`, `SplitButtonGroup` and the `BUTTON_*` enums.
 
 ## Basic usage
 

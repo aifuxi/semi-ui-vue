@@ -7,7 +7,7 @@
 ## 安装与使用
 
 ```bash
-pnpm add @aifuxi/semi-theme-default@next
+pnpm add @aifuxi/semi-theme-default
 ```
 
 ```ts
@@ -27,11 +27,11 @@ import '@aifuxi/semi-theme-default/icon.css';
 
 本包的样式以编译后的 CSS 发布，不要求消费者初始化上游 submodule 或安装 Sass。独立颜色工具通过 `./colors` 子路径提供，不会在导入默认 CSS 时执行。
 
-预览版使用 `next` 渠道，后续稳定版使用 `latest`；六个公开包同步升版。发布记录随包提供，见 [CHANGELOG](CHANGELOG.md)。
+六个公开包同步升版，稳定版使用 `latest`，预发布版使用 `next`。在同一项目中直接安装多个包时，请保持版本一致。发布记录随包提供，见 [CHANGELOG](CHANGELOG.md)。
 
 ## CSS 排版主题
 
-R-000072 为字体、字号、字重和行高提供公开 CSS 自定义属性。业务在默认主题之后导入普通 CSS 即可，无需编写 SCSS、安装 Sass 或配置专用 Vite/Webpack 插件。默认值继续使用固定 Semi `v2.105.2`，颜色生成器不属于本能力。
+默认主题通过 CSS 自定义属性提供字体、字号、字重和行高。将业务 CSS 放在默认主题之后即可覆盖这些值，无需安装 Sass 或配置构建插件。
 
 ```css
 /* 主题可以用于整个 body，也可以用于局部容器。 */
@@ -135,7 +135,7 @@ await writeFile('brand.css', css);
 
 `palette.light/dark` 保存 HEX 色阶；`variables.light/dark` 保存 CSS 变量名到字符串值的映射。基础色仍为 `--semi-blue-5: 0, 119, 250` 这类 RGB 通道串，品牌色增加 `--semi-brand-0…9`；语义色使用 `rgba(var(--semi-brand-5), 1)` 等现有格式。结果可直接 JSON 序列化；返回数据不与其他调用共享可变状态。
 
-格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`，避免参考算法的无色相轮盘退化。首期不接受 alpha、颜色名、`var()`、`currentColor` 或手工锁色。
+格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`，避免参考算法的无色相轮盘退化。颜色输入支持不透明 HEX，不接受颜色名、`var()`、`currentColor` 或手工锁色。
 
 #### 与 DSM 控制台对齐
 

@@ -1,6 +1,6 @@
 # TagInput 标签输入框
 
-TagInput 将输入内容转换为可删除、可排序的标签，并与 Semi Design v2.102.0 的 DOM、状态、主题和键盘行为对齐。
+TagInput 将输入内容转换为可删除、可排序的标签，并与 Semi Design 的 DOM、状态、主题和键盘行为对齐。
 
 ## 基本用法
 

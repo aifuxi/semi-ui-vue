@@ -1,6 +1,6 @@
 # ConfigProvider
 
-ConfigProvider supplies direction, locale, time zone, popup container, and responsive breakpoint settings to a component subtree. The Vue API keeps the Semi Design v2.102.0 prop names and defaults while using instance-scoped provide/inject.
+ConfigProvider supplies direction, locale, time zone, popup container, and responsive breakpoint settings to a component subtree. The Vue API keeps the Semi Design prop names and defaults while using instance-scoped provide/inject.
 
 ## Basic usage
 
@@ -43,7 +43,7 @@ Call `context.onBreakpoint(callback)` inside `onMounted` and invoke its returned
 | `responsiveObserve` | `boolean`           | `false`                          |
 | `responsiveMap`     | `ResponsiveMap`     | the six pinned breakpoints       |
 
-The `ConfigConsumer` default scoped slot receives `ConfigContextValue`. `ConfigProvider.defaultResponsiveMap` exposes the pinned defaults. `semiGlobal.config.overrideDefaultProps` remains the global default-prop configuration entry; each component adopts it according to the fixed v2.102.0 support list in its own slice.
+The `ConfigConsumer` default scoped slot receives `ConfigContextValue`. `ConfigProvider.defaultResponsiveMap` exposes the pinned defaults. `semiGlobal.config.overrideDefaultProps` remains the global default-prop configuration entry. See each component’s contract for the defaults it supports.
 
 ## React → Vue
 

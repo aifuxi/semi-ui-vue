@@ -1,6 +1,6 @@
 # Button 按钮
 
-Button 对齐 Semi Design v2.102.0，保留 `.semi-button*` DOM/class、状态、图标/加载布局、主题 Token、RTL 与可访问性契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/button` 子路径，命名导出 `Button`、`ButtonGroup`、`SplitButtonGroup` 与 `BUTTON_*` 枚举常量。
+Button 对齐 Semi Design，保留 `.semi-button*` DOM/class、状态、图标/加载布局、主题 Token、RTL 与可访问性契约。公开入口为 `@aifuxi/semi-ui-vue` 根导出与 `@aifuxi/semi-ui-vue/button` 子路径，命名导出 `Button`、`ButtonGroup`、`SplitButtonGroup` 与 `BUTTON_*` 枚举常量。
 
 ## 基础使用
 

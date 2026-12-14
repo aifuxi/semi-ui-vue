@@ -29,16 +29,16 @@
 
 ## 按需入口
 
-| 任务                      | 入口                                                      |
-| ------------------------- | --------------------------------------------------------- |
-| 组件实现、对齐修复        | [组件契约与验收](docs/testing/component-contract.md)      |
-| 组件契约与静态文档        | [组件契约](docs/testing/component-contract.md)            |
-| 测试体系替代设计          | [测试方案](docs/testing/vue-testing-strategy-proposal.md) |
-| 选择检查范围              | [验证入口](docs/testing/validation.md)                    |
-| 包依赖、exports、构建边界 | [工作区架构](docs/architecture/workspace.md)              |
-| 发布准备与上线            | [发布手册](docs/releasing.md)                             |
-| 组件库文档站              | [文档站说明](apps/docs/README.md)                         |
+| 任务                      | 入口                                                 |
+| ------------------------- | ---------------------------------------------------- |
+| 组件实现、对齐修复        | [组件契约与验收](docs/testing/component-contract.md) |
+| 组件契约与静态文档        | [组件契约](docs/testing/component-contract.md)       |
+| React/Vue 浏览器对照      | [对照基础设施](docs/testing/react-vue-parity.md)     |
+| 选择检查范围              | [验证入口](docs/testing/validation.md)               |
+| 包依赖、exports、构建边界 | [工作区架构](docs/architecture/workspace.md)         |
+| 发布准备与上线            | [发布手册](docs/releasing.md)                        |
+| 组件库文档站              | [文档维护](docs/documentation/README.md)             |
 
 完成条件是目标已实现、受影响检查通过、剩余问题如实说明。完成后仅暂存本次文件并创建独立 commit；公开产物用 Changesets，纯文档/测试/内部工具用 `pnpm changeset --empty`。版本由机器人维护。组件状态及缺口写入对应组件契约，稳定发布剩余工作写入[发布审计](docs/release-audit-1.0.md)。
 
-Nuxt 文档站及旧逐示例验收体系已退役，不再作为开发、测试或发布前置条件。本次删除不代表组件验收通过；保留的源码和文字记录通过 Git 追溯，已清理的原始附件不再保留，退役与清理范围见[说明](docs/documentation/README.md)。新测试工具或站点仅在对应任务中实施。
+文档站和主题工作台按变更范围独立验证。新测试工具或站点仅在对应任务中实施。

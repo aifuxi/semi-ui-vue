@@ -1,6 +1,6 @@
 # Resizable
 
-Resize a single region from its edges/corners, or resize adjacent panels through a divider. The implementation targets Semi Design v2.102.0 and preserves the `.semi-resizable-*` and `--semi-*` compatibility surface.
+Resize a single region from its edges/corners, or resize adjacent panels through a divider. The implementation targets Semi Design and preserves the `.semi-resizable-*` and `--semi-*` compatibility surface.
 
 ## Import
 

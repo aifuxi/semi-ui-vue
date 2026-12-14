@@ -1,6 +1,6 @@
 # Button 文档覆盖清单
 
-本页保留历史内容映射，以下路径与状态属于已[退役的文档站](../../documentation/README.md)。组件当前契约见 [alignment.md](alignment.md)，历史映射和通过记录不代表当前验收。
+本页归档早期的内容映射和验收结果。当前组件契约见 [alignment.md](alignment.md)，页面和示例的维护方式见[文档维护](../../documentation/README.md)。
 
 - 状态：`ready`
 - 当前静态文档：[index.md](index.md)、[index.en-US.md](index.en-US.md)、[react-to-vue.md](react-to-vue.md)

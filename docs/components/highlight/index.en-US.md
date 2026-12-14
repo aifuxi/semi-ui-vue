@@ -1,6 +1,6 @@
 # Highlight
 
-Highlight wraps matching ranges in configurable inline tags while preserving unmatched source text as text nodes. This implementation uses the pinned Semi Design v2.102.0 Adapter, Foundation, SCSS, and documentation as its only baseline.
+Highlight wraps matching ranges in configurable inline tags while preserving unmatched source text as text nodes.
 
 ## Import
 

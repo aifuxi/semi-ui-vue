@@ -1,8 +1,8 @@
 # Icon React → Vue 迁移
 
-| React v2.102.0                                    | Vue                                                 | 说明                                                          |
+| React v2.105.2                                    | Vue                                                 | 说明                                                          |
 | ------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------- |
-| `import { IconHome } from '@douyinfe/semi-icons'` | `import { IconHome } from '@aifuxi/semi-icons-vue'` | 523 个稳定图标同名；Lab 图标来自 `@aifuxi/semi-icons-lab-vue` |
+| `import { IconHome } from '@douyinfe/semi-icons'` | `import { IconHome } from '@aifuxi/semi-icons-vue'` | 527 个稳定图标同名；Lab 图标来自 `@aifuxi/semi-icons-lab-vue` |
 | `import Icon from '@douyinfe/semi-icons'`         | `import Icon from '@aifuxi/semi-icons-vue'`         | 基类 default 导出；主 UI 包根与 `icon` 子路径转发稳定基类     |
 | `<Icon svg={<Svg />} />`                          | `:svg="node"` 或默认 slot                           | slot 优先；节点不克隆、不修改                                 |
 | `convertIcon(renderSvg, type)`                    | 同名函数，`renderSvg({ fill })` 返回 `VNode`        | 生成组件继承 `Icon` props                                     |

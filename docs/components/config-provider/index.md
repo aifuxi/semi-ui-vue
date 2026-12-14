@@ -1,6 +1,6 @@
 # ConfigProvider 全局配置
 
-ConfigProvider 为组件子树提供方向、语言、时区、弹层容器与响应式断点配置。Vue 版本保持 Semi Design v2.102.0 的 prop 名和默认值，并使用 provide/inject 建立实例隔离。
+ConfigProvider 为组件子树提供方向、语言、时区、弹层容器与响应式断点配置。Vue 版本保持 Semi Design 的 prop 名和默认值，并使用 provide/inject 建立实例隔离。
 
 ## 基本用法
 
@@ -51,7 +51,7 @@ const locale: SemiLocale = {
 | `responsiveObserve` | `boolean`           | `false`            |
 | `responsiveMap`     | `ResponsiveMap`     | 六个固定断点       |
 
-`ConfigConsumer` 的默认 scoped slot 接收 `ConfigContextValue`。`ConfigProvider.defaultResponsiveMap` 暴露固定默认断点。`semiGlobal.config.overrideDefaultProps` 保留全局默认值配置入口，具体组件会按其固定 v2.102.0 支持范围逐个接入。
+`ConfigConsumer` 的默认 scoped slot 接收 `ConfigContextValue`。`ConfigProvider.defaultResponsiveMap` 暴露固定默认断点。`semiGlobal.config.overrideDefaultProps` 保留全局默认值配置入口，各组件支持的默认属性见对应的组件契约。
 
 ## React → Vue
 

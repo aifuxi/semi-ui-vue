@@ -1,6 +1,6 @@
 # Progress 进度条
 
-Progress 用于展示操作或任务的当前完成度。本实现以本地 Semi Design v2.102.0 为唯一对齐基线。
+Progress 用于展示操作或任务的当前完成度。
 
 ## 基础用法
 

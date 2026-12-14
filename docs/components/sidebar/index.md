@@ -1,6 +1,6 @@
 # Sidebar 侧边信息栏
 
-`Sidebar` 对齐 Semi Design `v2.102.0`，用于 AI 工作区中的代码、文件、引用来源与 MCP 配置。该切片同时导出 `Sidebar.Container`、`Sidebar.CodeContent`、`Sidebar.CodeItem`、`Sidebar.FileContent`、`Sidebar.FileItem`、`Annotation` 与 `MCPConfigure`。
+`Sidebar` 对齐 Semi Design，用于 AI 工作区中的代码、文件、引用来源与 MCP 配置。该切片同时导出 `Sidebar.Container`、`Sidebar.CodeContent`、`Sidebar.CodeItem`、`Sidebar.FileContent`、`Sidebar.FileItem`、`Annotation` 与 `MCPConfigure`。
 
 ```vue
 <script setup lang="ts">

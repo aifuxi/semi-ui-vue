@@ -49,5 +49,4 @@ Vue 将相同值改为具名 slot 字段：
 | 切换 `locale` prop         | `:locale="locale"`         | Vue prop/ref 更新保持响应式    |
 | `lib/es/locale/source/*`   | `locale/source/*`          | 文件名与默认导出保持一致       |
 
-ConfigProvider 的 locale 优先级、缺 code 时整体回退 zh_CN、嵌套 Provider 隔离和 57 个
-语言对象均保持固定 v2.102.0 行为。
+ConfigProvider 的 locale 优先。选中的语言对象缺少 `code` 时，Consumer 整体回退到 `zh_CN`。嵌套 Provider 各自维护上下文。57 个语言源由固定基线生成。

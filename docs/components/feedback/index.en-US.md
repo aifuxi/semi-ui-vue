@@ -1,6 +1,6 @@
 # Feedback
 
-`Feedback` collects text, emoji, radio, checkbox, or custom feedback in a Modal or bottom SideSheet. It follows Semi Design v2.102.0. Visibility remains controlled by the caller through `v-model:visible`.
+`Feedback` collects text, emoji, radio, checkbox, or custom feedback in a Modal or bottom SideSheet. It follows Semi Design. Visibility remains controlled by the caller through `v-model:visible`.
 
 ```vue
 <script setup lang="ts">
