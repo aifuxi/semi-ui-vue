@@ -39,8 +39,35 @@ describe('Semi 兼容颜色生成算法', () => {
       expect(generateColorScale(color)).toEqual(light);
       expect(generateColorScale(color, { mode: 'light' })).toEqual(light);
       expect(generateColorScale(color, { mode: 'dark' })).toEqual(dark);
+      expect(generateColorScale(color, { mode: 'dark', preserveBase: false })).toEqual(dark);
+      // 控制台修改单组基准色时只回填一个位置，其余各级仍按各自模式生成。
+      expect(generateColorScale(color, { preserveBase: true })).toEqual(
+        light.with(5, color.toLowerCase()),
+      );
+      expect(generateColorScale(color, { mode: 'dark', preserveBase: true })).toEqual(
+        dark.with(4, color.toLowerCase()),
+      );
     },
   );
+
+  it('按 DSM 单组编辑结果保留短 HEX 基准色，并保留其他深色级别的校准', () => {
+    expect(generateColorScale('#93F', { mode: 'dark', preserveBase: true })).toEqual([
+      '#331070',
+      '#4a1a94',
+      '#6525b8',
+      '#8233db',
+      '#9933ff',
+      '#b969ff',
+      '#ce8eff',
+      '#e1b4ff',
+      '#f1d9ff',
+      '#faf1ff',
+    ]);
+  });
+
+  it.each([null, 0, 1, 'true', 'false'])('拒绝非布尔类型的 preserveBase %s', (preserveBase) => {
+    expect(() => generateColorScale('#93F', { preserveBase })).toThrow(TypeError);
+  });
 
   it.each(reference.palettes)(
     '整盘 $color 与冻结参考的全部通道一致',

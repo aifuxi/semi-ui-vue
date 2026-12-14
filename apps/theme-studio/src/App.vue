@@ -1,53 +1,34 @@
 <script setup lang="ts">
-import { computed, h, onBeforeUnmount, provide, ref } from 'vue';
-import { Button, Modal } from '@aifuxi/semi-ui-vue';
+import { computed, h, onBeforeUnmount, provide, ref, watch } from 'vue';
+import { Button, Switch } from '@aifuxi/semi-ui-vue';
 import {
   IconColorPalette,
   IconUndo,
   IconRedo,
-  IconRefresh,
-  IconDownload,
-  IconUpload,
-  IconSave,
-  IconLayers,
-  IconGridRectangle,
-  IconEyeOpened,
+  IconHistory,
   IconMoon,
   IconSun,
+  IconScan,
+  IconComponentStroked,
+  IconEyeOpenedStroked,
+  IconClose,
+  IconLayers,
 } from '@aifuxi/semi-icons-vue';
-import { createStudio, studioKey, typographyVariables } from './studio';
-import { categories, components, globalTokens, componentTokens } from './token-catalog';
+import { createStudio, studioKey } from './studio';
+import { categories, components, componentTokens, type TokenDefinition } from './token-catalog';
 import StudioEditor from './components/StudioEditor.vue';
 import ThemePreview from './components/ThemePreview.vue';
+import ThemeFiles from './components/ThemeFiles.vue';
 import TokenBrowser from './components/TokenBrowser.vue';
 
-/** 整个工作台共用主题会话，默认 Portal 由组件库的主题桥接同步。 */
 const studio = createStudio();
 provide(studioKey, studio);
-/** 主题边界覆盖导航、编辑器与预览，模式只在顶部切换。 */
-const themeClass = computed(() => [
-  `theme-brand-${studio.global.fixed ? 'fixed' : studio.global.brand.slice(1)}`,
-  studio.global.mode === 'dark' ? 'semi-always-dark' : 'semi-always-light',
-]);
-/** 单项覆盖优先于共享排版设置，保持实际界面与检查器一致。 */
-const themeStyle = computed(() => ({
-  ...typographyVariables(studio.global.typography),
-  ...studio.buttonStyle.value,
-  ...studio.overrides[studio.global.mode],
-}));
-/** 样式节点常驻工作台，切换路由不会卸载主题 CSS。 */
-function ThemeStyles() {
-  return h('style', { 'data-studio-styles': '', textContent: studio.css.value });
-}
-/** 静态部署使用 hash 路由，浏览器前进后退可恢复工作区。 */
-const route = ref(readRoute());
-/** 工作台只包含样式设计和预览，不提供主题包发布入口。 */
+const { settings, selection, global, selectedToken } = studio;
 const routes = [
-  { value: 'tokens', label: '全局样式定制' },
-  { value: 'components', label: '组件样式定制' },
-  { value: 'preview', label: '主题预览' },
+  { value: 'tokens', label: '全局样式', icon: IconColorPalette },
+  { value: 'components', label: '组件样式', icon: IconComponentStroked },
+  { value: 'preview', label: '主题预览', icon: IconEyeOpenedStroked },
 ];
-/** 预览场景使用实际 Vue 组件，无作者资料或无关业务介绍。 */
 const scenes = [
   { value: 'overview', label: '组件总览' },
   { value: 'typography', label: '文字排版' },
@@ -56,92 +37,102 @@ const scenes = [
   { value: 'table', label: '数据表格' },
   { value: 'scopes', label: '局部主题对照' },
 ];
-/** 预览场景不会重置主题编辑。 */
+const route = ref(readRoute());
 const scene = ref('overview');
-/** 导出对话框展示明确的本地文件用途。 */
-const exportVisible = ref(false);
-/** 文件控件不读取文件之外的本地信息。 */
-const fileInput = ref<HTMLInputElement>();
-/** 当前模式的显式覆盖数与另一个模式分开计数。 */
-const changes = computed(() => Object.keys(studio.overrides[studio.global.mode]).length);
-/** 场景标题来自导航，不另造营销文字。 */
-const previewTitle = computed(() =>
-  route.value === 'components'
-    ? components.find(
-        /** 按组件 id 显示目录中文名称。 */
-        (item) => item.value === studio.settings.component,
-      )?.label
-    : route.value === 'preview'
-      ? '主题效果总览'
-      : '实时预览',
+const editingScene = ref('');
+const picking = ref(false);
+const follow = ref(false);
+const activeComponent = computed(() =>
+  components.find((item) => item.value === settings.component),
 );
-/** 无效地址回到全局样式，不依赖服务器回退。 */
+const activeScene = computed(() => {
+  if (route.value === 'preview') return scene.value;
+  if (route.value === 'tokens' && settings.category === 'local') return 'scopes';
+  if (editingScene.value) return editingScene.value;
+  if (route.value === 'tokens' && settings.category === 'shadow') return 'effects';
+  if (route.value === 'tokens' && settings.category === 'typography') return 'typography';
+  return undefined;
+});
+const changes = computed(() => Object.keys(studio.currentOverrides.value).length);
+const scaleChanges = computed(
+  () => Object.keys(studio.scaleBases.value).length + Number(!global.fixed),
+);
+const center = ref<HTMLElement>();
+watch([route, activeScene, activeComponent], () => center.value?.scrollTo(0, 0));
+const themeAttrs = computed(() => ({
+  'data-semi-theme': 'studio-global',
+  'theme-mode': global.mode,
+  class: `semi-always-${global.mode}`,
+}));
+/** 样式表写入 head，让已打开的默认 Portal 也能接收变量变化。 */
+function ThemeStyles() {
+  return h('style', { 'data-studio-styles': '', textContent: studio.css.value });
+}
+
 function readRoute(): string {
-  return ['tokens', 'components', 'preview'].includes(location.hash.slice(2))
-    ? location.hash.slice(2)
-    : 'tokens';
+  const hash = location.hash.slice(2);
+  return routes.some((item) => item.value === hash) ? hash : 'tokens';
 }
-/** 路由卸载预览时让默认浮层正常清理。 */
-function syncRoute(): void {
-  route.value = readRoute();
-  window.scrollTo(0, 0);
+function clearFilters(): void {
+  selection.search = '';
+  selection.modifiedOnly = false;
 }
-/** 全局导航只修改本应用 hash。 */
+function chooseCategory(value: string): void {
+  settings.category = value;
+  clearFilters();
+  const first = studio.visibleGlobals.value.find((token) => token.category === value);
+  if (first) selection.name = value === 'palette' ? '--semi-brand-5' : first.name;
+}
+function chooseComponent(value: string): void {
+  settings.component = value;
+  clearFilters();
+  const first = componentTokens.find((token) => token.component === value);
+  if (first) selection.name = first.name;
+}
 function navigate(value: string): void {
-  if (value === 'components') chooseComponent(studio.settings.component);
   location.hash = `/${value}`;
 }
-/** 各分类总数只计算一次，避免模板回调混入交互逻辑。 */
-const categoryCounts = Object.fromEntries(
-  categories.map(
-    /** 目录中全局变量与组件属性分开计数。 */
-    (category) => [
-      category.value,
-      globalTokens.filter(
-        /** 按目录分类累加。 */
-        (token) => token.category === category.value,
-      ).length,
-    ],
-  ),
-);
-/** 切换分类同时选中该分类首项，并清除上个分类的搜索。 */
-function chooseCategory(value: string): void {
-  studio.settings.category = value;
-  studio.selection.search = '';
-  studio.selection.modifiedOnly = false;
-  /** 优先使用真实目录中的默认代表变量。 */
-  const first = globalTokens.find(
-    /** 不将组件专属变量混入全局选择。 */
-    (item) => item.category === value,
-  );
-  if (first) studio.selection.name = first.name;
-}
-/** 组件选择只影响编辑目标，其他组件的已有覆盖继续保留。 */
-function chooseComponent(value: string): void {
-  studio.settings.component = value;
-  /** 首个可编辑属性由元数据目录决定。 */
-  const first = componentTokens.find(
-    /** 此处无硬编码 token 名称。 */
-    (item) => item.component === value,
-  );
-  if (first) studio.selection.name = first.name;
-}
-/** 只读取用户明确选择的 JSON 文件，完整校验后才应用主题。 */
-async function importFile(event: Event): Promise<void> {
-  /** 每次导入后清空 file input，使同一文件可以再次导入。 */
-  const input = event.target as HTMLInputElement;
-  /** 用户取消选择时保留当前主题。 */
-  const file = input.files?.[0];
-  if (!file) return;
-  try {
-    studio.importJson(await file.text());
-  } catch {
-    studio.message.value = '无法读取文件，请重新选择 JSON。';
+function syncRoute(): void {
+  route.value = readRoute();
+  picking.value = false;
+  editingScene.value = '';
+  clearFilters();
+  if (route.value === 'components' && selectedToken.value?.component !== settings.component) {
+    chooseComponent(settings.component);
+  } else if (route.value === 'tokens' && selectedToken.value?.component) {
+    chooseCategory(settings.category);
   }
-  input.value = '';
+  window.scrollTo(0, 0);
 }
-/** 保留输入控件原生撤销，只有编辑器空白区域的快捷键操作主题历史。 */
-function historyKey(event: KeyboardEvent): void {
+syncRoute();
+/** 跨分类引用和画布拾取使用同一入口，直达目标变量。 */
+function inspect(token: TokenDefinition): void {
+  picking.value = false;
+  if (token.component) {
+    chooseComponent(token.component);
+    navigate('components');
+  } else {
+    chooseCategory(token.category);
+    navigate('tokens');
+  }
+  selection.name = token.name;
+}
+function pickComponent(value: string): void {
+  picking.value = false;
+  editingScene.value = '';
+  chooseComponent(value);
+  navigate('components');
+}
+watch(studio.visibleGlobals, (items) => {
+  if (
+    route.value === 'tokens' &&
+    settings.category !== 'local' &&
+    !items.some((item) => item.name === selection.name)
+  )
+    chooseCategory(settings.category);
+});
+function handleKey(event: KeyboardEvent): void {
+  if (event.key === 'Escape') picking.value = false;
   if (
     !(event.metaKey || event.ctrlKey) ||
     event.key.toLowerCase() !== 'z' ||
@@ -153,218 +144,207 @@ function historyKey(event: KeyboardEvent): void {
   studio.moveHistory(event.shiftKey ? 1 : -1);
 }
 window.addEventListener('hashchange', syncRoute);
-window.addEventListener('keydown', historyKey);
-// 应用卸载后释放路由和快捷键监听。
+window.addEventListener('keydown', handleKey);
 onBeforeUnmount(() => {
   window.removeEventListener('hashchange', syncRoute);
-  window.removeEventListener('keydown', historyKey);
+  window.removeEventListener('keydown', handleKey);
 });
-/** 关闭导出面板，不改变当前主题。 */
-function closeExport(): void {
-  exportVisible.value = false;
+function jumpTo(panel: string): void {
+  document.getElementById(panel)?.scrollIntoView({ block: 'start' });
 }
-/** 跳转到工作区焦点，不改写承担应用路由的 hash。 */
 function focusWorkspace(): void {
   document.getElementById('studio-content')?.focus();
 }
 </script>
 
 <template>
-  <div
-    class="studio-shell"
-    data-semi-theme="studio-global"
-    :theme-mode="studio.global.mode"
-    :class="themeClass"
-    :style="themeStyle"
-  >
-    <ThemeStyles />
+  <div class="studio-shell" v-bind="follow ? themeAttrs : {}">
+    <Teleport to="head"><ThemeStyles /></Teleport>
     <a class="skip-link" href="#studio-content" @click.prevent="focusWorkspace">跳转到样式工作区</a>
     <header class="studio-header">
-      <a class="studio-wordmark" href="#/tokens" aria-label="Theme Studio 首页"
-        ><IconColorPalette size="extra-large" /><strong>Theme Studio</strong></a
-      >
+      <a class="studio-wordmark" href="#/tokens" aria-label="Theme Studio 首页">
+        <IconLayers size="extra-large" /><strong>Theme Studio</strong>
+      </a>
       <nav class="studio-tabs" aria-label="工作台导航">
         <Button
           v-for="item in routes"
           :key="item.value"
           type="tertiary"
+          :aria-label="item.value === 'preview' ? item.label : item.label + '定制'"
           :class="{ active: route === item.value }"
           :aria-current="route === item.value ? 'page' : undefined"
           @click="navigate(item.value)"
-          >{{ item.label }}</Button
         >
+          <template #icon><component :is="item.icon" /></template>{{ item.label }}
+        </Button>
       </nav>
       <div class="header-actions">
         <Button
           type="tertiary"
-          role="switch"
-          aria-label="全局深色模式"
-          :aria-checked="studio.global.mode === 'dark'"
-          :title="studio.global.mode === 'dark' ? '切换为浅色模式' : '切换为深色模式'"
-          @click="studio.global.mode = studio.global.mode === 'dark' ? 'light' : 'dark'"
-          ><template #icon
-            ><IconSun v-if="studio.global.mode === 'dark'" /><IconMoon v-else /></template
+          aria-label="撤销修改"
+          title="撤销修改"
+          :disabled="!studio.canUndo.value"
+          @click="studio.moveHistory(-1)"
+          ><template #icon><IconUndo /></template
         ></Button>
         <Button
           type="tertiary"
-          aria-label="撤销修改"
-          :disabled="!studio.canUndo.value"
-          @click="studio.moveHistory(-1)"
-          ><template #icon><IconUndo /></template></Button
-        ><Button
-          type="tertiary"
           aria-label="重做修改"
+          title="重做修改"
           :disabled="!studio.canRedo.value"
           @click="studio.moveHistory(1)"
-          ><template #icon><IconRedo /></template></Button
-        ><span class="toolbar-divider" /><Button
+          ><template #icon><IconRedo /></template
+        ></Button>
+        <Button type="tertiary" @click="studio.reset">恢复默认样式</Button>
+        <Button
           type="tertiary"
-          aria-label="复原主题"
-          @click="studio.reset"
-          ><template #icon><IconRefresh /></template></Button
-        ><Button type="tertiary" aria-label="导入主题 JSON" @click="fileInput?.click()"
-          ><template #icon><IconUpload /></template></Button
-        ><Button aria-label="导出" @click="exportVisible = true"
-          ><template #icon><IconDownload /></template>导出</Button
-        ><Button theme="solid" aria-label="保存草稿" @click="studio.save"
-          ><template #icon><IconSave /></template>保存草稿</Button
-        >
+          aria-label="恢复已保存草稿"
+          title="恢复已保存草稿"
+          @click="studio.load"
+          ><template #icon><IconHistory /></template
+        ></Button>
+        <span class="toolbar-divider" />
+        <ThemeFiles />
       </div>
-      <input
-        ref="fileInput"
-        type="file"
-        accept=".json,application/json"
-        class="file-input"
-        aria-label="导入主题文件"
-        @change="importFile"
-      />
     </header>
     <main
       id="studio-content"
       tabindex="-1"
       class="studio-main"
-      :class="{ 'preview-only': route === 'preview' }"
+      :class="{
+        'preview-only': route === 'preview',
+        'editing-palette': route === 'tokens' && settings.category === 'palette',
+      }"
     >
-      <nav
-        class="category-rail"
-        :aria-label="
-          route === 'tokens' ? '设计变量分类' : route === 'components' ? '组件分类' : '预览场景'
-        "
-      >
-        <template v-if="route === 'tokens'"
-          ><span class="rail-label">全局样式</span
-          ><Button
-            v-for="category in categories"
-            :key="category.value"
-            type="tertiary"
-            :class="{ active: studio.settings.category === category.value }"
-            :aria-label="category.label"
-            :aria-pressed="studio.settings.category === category.value"
-            @click="chooseCategory(category.value)"
-            >{{ category.label
-            }}<span class="category-count">{{ categoryCounts[category.value] }}</span></Button
+      <nav class="mobile-jump" aria-label="工作区定位">
+        <button @click="jumpTo('studio-catalog')">目录</button>
+        <button v-if="route !== 'preview'" @click="jumpTo('studio-editor')">编辑</button>
+        <button @click="jumpTo('studio-preview')">预览</button>
+      </nav>
+      <div id="studio-catalog" class="category-rail">
+        <div class="panel-heading rail-heading">
+          <h1>
+            {{ route === 'preview' ? '预览场景' : route === 'tokens' ? '设计变量' : '组件样式' }}
+          </h1>
+          <span v-if="route === 'tokens' && settings.category === 'palette' && scaleChanges"
+            >{{ scaleChanges }} 组基准色 · {{ changes }} 项覆盖</span
           >
-          <div class="rail-separator" />
-          <Button
-            type="tertiary"
-            aria-label="局部主题"
-            :class="{ active: studio.settings.category === 'local' }"
-            @click="chooseCategory('local')"
-            ><template #icon><IconLayers /></template>局部主题</Button
-          ></template
+          <span v-else-if="route !== 'preview'">{{
+            changes ? `${changes} 项覆盖` : '无单项覆盖'
+          }}</span>
+        </div>
+        <nav v-if="route === 'tokens'" class="category-grid" aria-label="设计变量分类">
+          <button
+            v-for="item in [...categories, { value: 'local', label: '局部主题' }]"
+            :key="item.value"
+            :aria-pressed="settings.category === item.value"
+            @click="chooseCategory(item.value)"
+          >
+            {{ item.label }}
+          </button>
+        </nav>
+        <nav
+          v-else-if="route === 'components'"
+          class="category-grid component-nav"
+          aria-label="组件分类"
         >
-        <template v-else-if="route === 'components'"
-          ><span class="rail-label">组件样式</span
-          ><Button
+          <button
             v-for="item in components"
             :key="item.value"
-            type="tertiary"
-            :class="{ active: studio.settings.component === item.value }"
-            :aria-pressed="studio.settings.component === item.value"
+            :aria-label="item.label"
+            :aria-pressed="settings.component === item.value"
             @click="chooseComponent(item.value)"
-            >{{ item.label }}</Button
-          ></template
-        >
-        <template v-else
-          ><span class="rail-label">预览场景</span
-          ><Button
+          >
+            {{ item.label.split(' ')[1] }} <small>{{ item.label.split(' ')[0] }}</small>
+          </button>
+        </nav>
+        <nav v-else class="category-grid scene-nav" aria-label="预览场景">
+          <button
             v-for="item in scenes"
             :key="item.value"
-            type="tertiary"
-            :class="{ active: scene === item.value }"
             :aria-pressed="scene === item.value"
             @click="scene = item.value"
-            >{{ item.label }}</Button
-          ></template
-        >
-        <div class="rail-bottom">
-          <Button type="tertiary" @click="studio.load">恢复已保存草稿</Button
-          ><span>所有编辑均在本地进行</span>
-        </div>
-      </nav>
-      <div class="studio-center">
-        <div class="workspace-toolbar">
-          <span
-            ><component
-              :is="
-                route === 'components'
-                  ? IconGridRectangle
-                  : route === 'preview'
-                    ? IconEyeOpened
-                    : IconColorPalette
-              "
-            />{{
-              route === 'tokens' ? '设计变量' : route === 'components' ? '组件预览' : '主题预览'
-            }}</span
           >
-          <div>
-            <span class="change-count">{{ changes ? `${changes} 个变量已修改` : '默认变量' }}</span>
+            {{ item.label }}
+          </button>
+        </nav>
+        <TokenBrowser
+          v-if="route === 'components' || (route === 'tokens' && settings.category !== 'local')"
+          :component="route === 'components'"
+          @inspect="inspect"
+        />
+        <p v-else-if="route === 'tokens'" class="field-help">
+          可单独调整局部品牌、明暗与排版。画布将展示外层和局部两份表单。
+        </p>
+      </div>
+      <div id="studio-preview" ref="center" class="studio-center">
+        <div class="workspace-toolbar">
+          <h2 v-if="route === 'preview'" class="canvas-title">主题效果总览</h2>
+          <span v-else-if="route === 'tokens' && settings.category === 'local'" class="canvas-title"
+            >局部主题对照</span
+          >
+          <select v-else v-model="editingScene" aria-label="切换预览场景">
+            <option value="">
+              {{ route === 'components' ? activeComponent?.label : '随编辑内容预览' }}
+            </option>
+            <option v-for="item in scenes" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </option>
+          </select>
+          <div class="canvas-actions">
+            <Button
+              size="small"
+              :type="picking ? 'primary' : 'tertiary'"
+              :theme="picking ? 'light' : 'borderless'"
+              :aria-pressed="picking"
+              @click="picking = !picking"
+            >
+              <template #icon><IconScan /></template>{{ picking ? '取消选取' : '选取组件' }}
+            </Button>
+            <span class="toolbar-divider" />
+            <Button
+              role="switch"
+              type="tertiary"
+              theme="borderless"
+              size="small"
+              aria-label="全局深色模式"
+              :aria-checked="global.mode === 'dark'"
+              :title="global.mode === 'dark' ? '切换为浅色模式' : '切换为深色模式'"
+              @click="global.mode = global.mode === 'dark' ? 'light' : 'dark'"
+            >
+              <template #icon><IconMoon v-if="global.mode === 'dark'" /><IconSun v-else /></template
+              >{{ global.mode === 'dark' ? '深色' : '浅色' }}
+            </Button>
           </div>
         </div>
-        <TokenBrowser v-if="route === 'tokens' && studio.settings.category !== 'local'" />
         <section class="preview-workspace" aria-label="主题效果">
-          <div class="workspace-heading">
-            <h2 v-if="route === 'tokens'">{{ previewTitle }}</h2>
-            <h1 v-else>{{ previewTitle }}</h1>
-            <span>{{ studio.global.mode === 'dark' ? '深色' : '浅色' }}主题</span>
+          <div class="canvas-info">
+            <span><i />{{ picking ? '点击画布中的组件，编辑它的样式' : '实时预览' }}</span>
+            <label
+              >界面跟随主题<Switch v-model="follow" size="small" aria-label="界面跟随主题"
+            /></label>
           </div>
           <ThemePreview
             :key="route"
-            :scene="
-              route === 'preview'
-                ? scene
-                : route === 'tokens' && studio.settings.category === 'typography'
-                  ? 'typography'
-                  : undefined
-            "
-            :component="route === 'components' ? studio.settings.component : undefined"
+            v-bind="follow ? {} : themeAttrs"
+            :scene="activeScene"
+            :component="route === 'components' && !editingScene ? settings.component : undefined"
+            :picking="picking"
+            @pick="pickComponent"
+            @inspect="inspect"
           />
         </section>
       </div>
-      <StudioEditor v-if="route !== 'preview'" :key="studio.settings.revision" :route="route" />
+      <StudioEditor
+        v-if="route !== 'preview'"
+        :key="settings.revision"
+        :route="route"
+        @inspect="inspect"
+      />
     </main>
     <div v-if="studio.message.value" class="studio-status" role="status">
-      {{ studio.message.value }}
+      {{ studio.message.value
+      }}<button aria-label="关闭提示消息" @click="studio.message.value = ''"><IconClose /></button>
     </div>
-    <Modal
-      :visible="exportVisible"
-      title="导出主题"
-      :footer="null"
-      :motion="false"
-      width="min(520px, calc(100vw - 32px))"
-      @cancel="closeExport"
-      ><div class="export-options">
-        <section>
-          <h3>CSS 样式</h3>
-          <p>导出深浅模式变量和组件覆盖，用于应用主题。</p>
-          <Button theme="solid" @click="studio.download('css')">下载 CSS</Button>
-        </section>
-        <section>
-          <h3>JSON 主题文件</h3>
-          <p>保存全部编辑配置，可再次导入 Theme Studio。</p>
-          <Button @click="studio.download('json')">下载 JSON</Button>
-        </section>
-      </div></Modal
-    >
   </div>
 </template>

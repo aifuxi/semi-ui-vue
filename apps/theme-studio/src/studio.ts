@@ -1,22 +1,30 @@
 import { computed, inject, reactive, ref, watch, type InjectionKey } from 'vue';
-import { tokens, baselineVariables, type TokenDefinition } from './token-catalog';
-import { dieluPreset } from './dielu-preset';
-import { dieluForegroundVariables, dieluTypography } from './dielu-foreground-preset';
-import { dieluTypographyVariables } from './dielu-typography-preset';
-import { dieluEffectsVariables } from './dielu-effects-preset';
 import {
-  colorThemeToCss,
-  createColorTheme,
-  type ColorMode,
-} from '@aifuxi/semi-theme-default/colors';
+  baselineVariables,
+  isSharedToken,
+  tokenByName,
+  globalTokens,
+  componentTokens,
+  type TokenDefinition,
+} from './token-catalog';
+import {
+  channelsToHex,
+  generateScales,
+  linkBrandLevels,
+  parseScaleBases,
+  scaleName,
+  type ScaleBases,
+} from './palette';
+import { defaultGlow, readGlow } from './control-glow';
+import { compileThemeCss, type ExportOptions, type TokenOverrides } from './theme-css';
+import { createColorTheme, type ColorMode } from '@aifuxi/semi-theme-default/colors';
 
-/** 目录在构建时固定，名称查找复用同一索引。 */
-const tokenByName = new Map(
-  tokens.map(
-    /** 保留完整 CSS 变量名称作为唯一键。 */
-    (token) => [token.name, token],
-  ),
-);
+const modes = ['light', 'dark'] as const;
+export const baselineBrand =
+  '#' +
+  baselineVariables.light['--semi-blue-5']!.split(',')
+    .map((channel) => Number(channel).toString(16).padStart(2, '0'))
+    .join('');
 /** 固定 Semi v2.105.2 的公开字体栈，不从颜色生成器推导默认主题。 */
 export const baselineFont =
   '"Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -33,6 +41,8 @@ export interface TypographySettings {
 /** 每个边界显式管理模式；fixed 为真时仅使用编译后的固定基线色盘。 */
 export interface ThemeSettings {
   brand: string;
+  /** 记录调色时的模式，切换预览不能重算色轮。旧版 JSON 缺省时仍按旧算法载入。 */
+  sourceMode?: ColorMode | undefined;
   fixed: boolean;
   mode: ColorMode;
   typography: TypographySettings;
@@ -67,26 +77,29 @@ export function typographyVariables(value: TypographySettings): Record<string, s
     '--semi-card-default-line-height': 'var(--semi-line-height-regular)',
   };
 }
+/** 初始加载和复原共用 Semi 基线，局部预览默认展示深色。 */
+function defaultTheme(mode: ColorMode): ThemeSettings {
+  return {
+    brand: baselineBrand,
+    sourceMode: undefined,
+    fixed: true,
+    mode,
+    typography: defaultTypography(),
+  };
+}
+function themeColors({ brand, sourceMode, fixed }: ThemeSettings) {
+  if (fixed) return null;
+  return createColorTheme(sourceMode ? { brand, sourceMode } : { brand });
+}
 /** 创建应用自身编辑会话；只有显式保存/恢复才访问本地草稿。 */
 export function createStudio() {
-  /** 全局初始为原始默认色；品牌输入只在用户编辑后生效。 */
-  const global = reactive<ThemeSettings>({
-    brand: '#0077fa',
-    fixed: true,
-    mode: 'light',
-    typography: defaultTypography(),
-  });
-  /** 局部初始展示独立青绿深色，用于和外层并列比较。 */
-  const local = reactive<ThemeSettings>({
-    brand: '#00a696',
-    fixed: false,
-    mode: 'dark',
-    typography: defaultTypography(),
-  });
+  const global = reactive(defaultTheme('light'));
+  const local = reactive(defaultTheme('dark'));
+  const glow = reactive({ ...defaultGlow });
   /** 关闭时同时移除边界、颜色、排版和模式，恢复自然继承。 */
   const settings = reactive({
     localEnabled: true,
-    category: 'color',
+    category: 'palette',
     component: 'button',
     componentEnabled: false,
     buttonSize: 14,
@@ -95,23 +108,37 @@ export function createStudio() {
     revision: 0,
   });
   /** 仅自定义品牌调用生成器；默认色盘始终来自已编译 CSS。 */
-  const globalTheme = computed(() =>
-    global.fixed ? null : createColorTheme({ brand: global.brand }),
-  );
+  const globalTheme = computed(() => themeColors(global));
   /** 局部品牌拥有自己的双模式色盘，启停由预览的主题边界控制。 */
-  const localTheme = computed(() =>
-    local.fixed ? null : createColorTheme({ brand: local.brand }),
-  );
-  /** 深浅模式分别保存覆盖；目录中的原值始终保留用于单项复原。 */
-  const overrides = reactive<Record<ColorMode, Record<string, string>>>({ light: {}, dark: {} });
+  const localTheme = computed(() => themeColors(local));
+  const overrides = reactive<TokenOverrides>({ shared: {}, light: {}, dark: {} });
+  const scaleBases = ref<ScaleBases>({});
+  const scales = computed(() => generateScales(scaleBases.value));
+  function findToken(name: string): TokenDefinition | undefined {
+    return tokenByName.get(name) ?? scales.value.custom.get(name);
+  }
+  const scaleVariables = computed(() => {
+    const { variables } = scales.value;
+    if (!global.fixed) return variables;
+    return {
+      light: { ...variables.light, ...linkBrandLevels('light', overrides.light) },
+      dark: { ...variables.dark, ...linkBrandLevels('dark', overrides.dark) },
+    };
+  });
   /** 当前检查的变量和检索条件属于编辑导航，不进入主题文件。 */
-  const selection = reactive({ name: '--semi-color-primary', search: '', modifiedOnly: false });
+  const selection = reactive({ name: '--semi-brand-5', search: '', modifiedOnly: false });
+  const selectedToken = computed(() => findToken(selection.name));
+  const visibleGlobals = computed(() => [...scales.value.custom.values(), ...globalTokens]);
+  const visibleTokens = computed(() => [...visibleGlobals.value, ...componentTokens]);
+  const currentOverrides = computed(() => ({ ...overrides.shared, ...overrides[global.mode] }));
   /** 本地保存与文件操作的反馈，不参与撤销历史。 */
   const message = ref('');
   /** JSON 文件中的设置只保留实际主题能力，不包含面板导航。 */
   function documentValue() {
     return {
       version: 1,
+      glow: { ...glow },
+      ...(Object.keys(scaleBases.value).length && { scaleBases: { ...scaleBases.value } }),
       global: { ...global, typography: { ...global.typography } },
       local: { ...local, typography: { ...local.typography } },
       settings: {
@@ -121,33 +148,40 @@ export function createStudio() {
         buttonWeight: settings.buttonWeight,
         buttonLineHeight: settings.buttonLineHeight,
       },
-      overrides: { light: { ...overrides.light }, dark: { ...overrides.dark } },
+      overrides: {
+        shared: { ...overrides.shared },
+        light: { ...overrides.light },
+        dark: { ...overrides.dark },
+      },
     };
   }
-  /** 组件级只覆盖已公开的 Button 排版能力。 */
-  const buttonStyle = computed(() => ({
-    ...(settings.componentEnabled
-      ? {
-          '--semi-button-font-size': `${settings.buttonSize}px`,
-          '--semi-button-font-weight': String(settings.buttonWeight),
-          '--semi-button-line-height': `${settings.buttonLineHeight}px`,
-        }
-      : {}),
-    ...Object.fromEntries(
-      Object.entries(overrides[global.mode]).filter(
-        /** 单项变量编辑优先于便捷排版设置，保证检查器与真实按钮一致。 */
-        ([name]) => name.startsWith('--semi-button-'),
-      ),
-    ),
-  }));
+  /** 便捷设置和逐项编辑共享同一组真实变量。 */
+  const buttonStyle = computed<Record<string, string>>(() => {
+    const values: Record<string, string> = {};
+    if (settings.componentEnabled) {
+      values['--semi-button-font-size'] = `${settings.buttonSize}px`;
+      values['--semi-button-font-weight'] = String(settings.buttonWeight);
+      values['--semi-button-line-height'] = `${settings.buttonLineHeight}px`;
+    }
+    return values;
+  });
   /** 已确认文档结构供导入、草稿和历史共用。 */
   type StudioDocument = ReturnType<typeof documentValue>;
+  const initialDocument = JSON.stringify(documentValue());
   /** 历史保存完整文档，避免撤销后遗留另一种模式的变量。 */
-  const history = ref([JSON.stringify(documentValue())]);
+  const history = ref([initialDocument]);
   /** 游标指向当前文档，分支编辑会截去后面的重做记录。 */
   const cursor = ref(0);
   /** 恢复标识防止历史应用本身产生新的历史记录。 */
   let restoring = '';
+  // 持续拖动时仍逐帧预览，但松开后只需撤销一次。
+  let dragStart: number | undefined;
+  function startDrag(): void {
+    dragStart = cursor.value;
+  }
+  function endDrag(): void {
+    dragStart = undefined;
+  }
   /** 单一存储键仅保存此工具的显式草稿。 */
   const storageKey = 'theme-studio-draft-v1';
   // 同一 Vue 更新周期的多字段编辑合并为一个可撤销操作。
@@ -161,15 +195,20 @@ export function createStudio() {
         return;
       }
       if (value === history.value[cursor.value]) return;
-      history.value = [...history.value.slice(0, cursor.value + 1), value];
+      history.value = [...history.value.slice(0, (dragStart ?? cursor.value) + 1), value];
       cursor.value = history.value.length - 1;
     },
   );
   /** 应用已校验的完整主题，同时丢弃编辑器未提交的草稿。 */
   function applyDocument(value: StudioDocument): void {
-    Object.assign(global, value.global);
-    Object.assign(local, value.local);
+    endDrag();
+    message.value = '';
+    scaleBases.value = { ...value.scaleBases };
+    Object.assign(global, { sourceMode: undefined }, value.global);
+    Object.assign(local, { sourceMode: undefined }, value.local);
     Object.assign(settings, value.settings);
+    Object.assign(glow, value.glow);
+    overrides.shared = { ...value.overrides.shared };
     overrides.light = { ...value.overrides.light };
     overrides.dark = { ...value.overrides.dark };
     settings.revision += 1;
@@ -183,18 +222,82 @@ export function createStudio() {
     restoring = history.value[next]!;
     applyDocument(JSON.parse(restoring) as StudioDocument);
   }
-  /** 读取当前模式覆盖，否则读取固定目录默认值。 */
+  const typeValues = computed(() => typographyVariables(global.typography));
   function tokenValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
     return (
-      overrides[mode][token.name] ??
-      typographyVariables(global.typography)[token.name] ??
+      overrides.shared[token.name] ?? overrides[mode][token.name] ?? inheritedValue(token, mode)
+    );
+  }
+  /** 单级复原只退回当前基准色算出的值，保留整组设置。 */
+  function inheritedValue(token: TokenDefinition, mode: ColorMode = global.mode): string {
+    return (
+      buttonStyle.value[token.name] ??
+      typeValues.value[token.name] ??
+      scaleVariables.value[mode][token.name] ??
       globalTheme.value?.variables[mode][token.name] ??
       (mode === 'dark' ? (token.darkValue ?? token.defaultValue) : token.defaultValue)
     );
   }
+  function isGenerated(token: TokenDefinition): boolean {
+    const group = scaleName(token.name);
+    return (
+      !!group &&
+      (group in scaleBases.value ||
+        (!!globalTheme.value && group in globalTheme.value.palette.light))
+    );
+  }
+  function scaleBase(name: string): string {
+    if (name === 'brand') return globalTheme.value?.palette.light.brand[5] ?? global.brand;
+    if (name.startsWith('custom-')) return scaleBases.value[name] ?? baselineBrand;
+    return (
+      scaleBases.value[name] ??
+      channelsToHex(
+        globalTheme.value?.variables.light[`--semi-${name}-5`] ??
+          baselineVariables.light[`--semi-${name}-5`]!,
+      )
+    );
+  }
+  function setScaleBase(name: string, hex: string): void {
+    if (name === 'brand') {
+      const { brand } = createColorTheme({ brand: hex, sourceMode: global.mode });
+      updateGlobalTheme({ brand, fixed: false, sourceMode: global.mode });
+      return;
+    }
+    const next = parseScaleBases({ [name]: hex });
+    scaleBases.value = { ...scaleBases.value, ...next };
+    message.value = '';
+  }
+  /** 删除自建色阶时不允许悬空引用；内置色阶复原基准色时保留单级覆盖。 */
+  function resetScaleBase(name: string): void {
+    const next = { ...scaleBases.value };
+    delete next[name];
+    if (name.startsWith('custom-')) {
+      const prefix = `--semi-${name}-`;
+      const keys = Array.from({ length: 10 }, (_, i) => prefix + i);
+      for (const mode of modes) {
+        for (const [token, value] of Object.entries(overrides[mode])) {
+          if (
+            Array.from(value.matchAll(/var\(\s*(--[\w-]+)/g)).some((match) =>
+              keys.includes(match[1]!),
+            )
+          )
+            throw new Error(
+              `${mode === 'light' ? '浅色' : '深色'}的 ${token} 仍在引用此色阶，请先解除引用。`,
+            );
+        }
+      }
+      for (const mode of modes) for (const key of keys) delete overrides[mode][key];
+    }
+    scaleBases.value = next;
+    message.value = '';
+  }
   /** 校验 CSS 值，拒绝声明注入和外部资源；变量引用必须来自本目录。 */
-  function validateToken(token: TokenDefinition, value: string): void {
-    if (!value.trim() || /[;{}@]|url\s*\(|!important/i.test(value))
+  function validateToken(
+    token: TokenDefinition,
+    value: string,
+    custom: Map<string, TokenDefinition>,
+  ): void {
+    if (!value.trim() || /[;{}@\\]|url\s*\(|!\s*important|\/\*/i.test(value))
       throw new Error('请输入有效的 CSS 变量值。');
     /** 复合值也用目标 CSS 属性验证，避免保存后被浏览器静默忽略。 */
     const property =
@@ -216,7 +319,10 @@ export function createStudio() {
                     : undefined);
     if (property && !CSS.supports(property, value)) throw new Error('该值不能用于此样式属性。');
     for (const match of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      if (!tokenByName.has(match[1]!)) throw new Error(`找不到引用变量 ${match[1]}。`);
+      const target = tokenByName.get(match[1]!) ?? custom.get(match[1]!);
+      if (!target) throw new Error(`找不到引用变量 ${match[1]}。`);
+      if (isSharedToken(token) && !isSharedToken(target))
+        throw new Error('深浅色共用的样式只能引用共用变量。');
       if (match[1] === token.name) throw new Error('变量不能引用自身。');
     }
     /** RGB 通道 token 需要三个 0–255 通道，不能当作完整 HEX 写入。 */
@@ -260,33 +366,50 @@ export function createStudio() {
       }
     }
   }
-  /** 单项编辑经过校验后进入对应模式；默认值用删除覆盖表达。 */
-  function setToken(token: TokenDefinition, value: string): void {
-    validateReferences({ ...overrides[global.mode], [token.name]: value }, global.mode);
-    overrides[global.mode][token.name] = value.trim();
+  /** 修改或复原共用变量都只写一份，先校验两边的引用链再一起提交。 */
+  function setToken(token: TokenDefinition, value: string | undefined, both = false): void {
+    const shared = isSharedToken(token);
+    const targets = shared || both ? modes : [global.mode];
+    const next = { ...overrides };
+    for (const scope of shared ? (['shared'] as const) : targets) {
+      const items = { ...overrides[scope] };
+      if (value === undefined) delete items[token.name];
+      else items[token.name] = value.trim();
+      next[scope] = items;
+    }
+    for (const mode of targets) validateReferences({ ...next.shared, ...next[mode] }, mode);
+    Object.assign(overrides, next);
     message.value = '';
   }
   /** CSS 变量循环会让整个引用链失效，因此在文档进入预览之前检查依赖图。 */
-  function validateReferences(values: Record<string, string>, mode: ColorMode): void {
-    /** 已完成路径不再重复遍历；当前路径用于识别间接循环。 */
-    const done = new Set<string>();
+  function validateReferences(
+    values: Record<string, string>,
+    mode: ColorMode,
+    theme = globalTheme.value,
+    typography = global.typography,
+    palette = scales.value,
+  ): void {
+    /** 导入时使用候选文档自身的字体与色盘。 */
+    const typeValues = typographyVariables(typography);
     /** 已解析结果供兄弟分支复用，也用于验证引用后的属性类型。 */
     const resolved = new Map<string, string>();
     /** 深度优先跟随每个变量的显式引用，并保留模式独立性。 */
     function visit(name: string, path = new Set<string>()): string {
       if (path.has(name)) throw new Error('变量引用形成循环，请选择其他变量。');
-      if (done.has(name)) return resolved.get(name)!;
+      if (resolved.has(name)) return resolved.get(name)!;
       /** 目录保证每个进入此函数的变量都已存在。 */
-      const definition = tokenByName.get(name);
+      const definition = tokenByName.get(name) ?? palette.custom.get(name);
       if (!definition) throw new Error(`找不到引用变量 ${name}。`);
       /** 当前文档覆盖优先于品牌生成结果和固定默认值。 */
       const current =
         values[name] ??
-        globalTheme.value?.variables[mode][name] ??
+        typeValues[name] ??
+        palette.variables[mode][name] ??
+        theme?.variables[mode][name] ??
         (mode === 'dark'
           ? (definition.darkValue ?? definition.defaultValue)
           : definition.defaultValue);
-      validateToken(definition, current);
+      validateToken(definition, current, palette.custom);
       /** 路径分别复制，兄弟分支共享同一引用不算循环。 */
       const nextPath = new Set(path).add(name);
       for (const match of current.matchAll(/var\(\s*(--[\w-]+)/g)) visit(match[1]!, nextPath);
@@ -296,162 +419,46 @@ export function createStudio() {
         /** 子路径已完成循环检测，返回同模式的解析结果。 */
         (_match, target: string) => resolved.get(target)!,
       );
-      if (output !== current) validateToken(definition, output);
+      if (output !== current) validateToken(definition, output, palette.custom);
       resolved.set(name, output);
-      done.add(name);
       return output;
     }
     for (const name of Object.keys(values)) visit(name);
   }
-  /** 恢复单项默认值，不影响其他变量或另一模式。 */
-  function resetToken(token: TokenDefinition): void {
-    /** 复原可能重新接回默认引用；先验证完整候选，避免留下循环并锁住后续编辑。 */
-    const candidate = { ...overrides[global.mode] };
-    delete candidate[token.name];
-    validateReferences(candidate, global.mode);
-    delete overrides[global.mode][token.name];
+  function resetToken(token: TokenDefinition, both = false): void {
+    setToken(token, undefined, both);
   }
-  /** 品牌编辑接替预设生成的主色三态，用户另行编辑的覆盖与其他主题角色保留。 */
   function updateGlobalTheme(value: Partial<ThemeSettings>): void {
-    if (
-      value.brand !== undefined &&
-      (value.brand !== global.brand || (global.fixed && value.fixed === false))
-    ) {
-      for (const mode of ['light', 'dark'] as const) {
-        for (const [name, presetValue] of Object.entries(dieluPreset.variables[mode])) {
-          /** 只撤回与原预设完全一致的主色、链接、焦点和主按钮覆盖，保留圆角与其他品牌。 */
-          const primary =
-            name.startsWith('--semi-color-primary') ||
-            name.startsWith('--semi-color-link') ||
-            name === '--semi-color-focus-border' ||
-            name.startsWith('--studio-color-button-primary-');
-          if (primary && overrides[mode][name] === presetValue) delete overrides[mode][name];
-        }
-        /** 预设的固定焦点描边交还当前品牌；用户修改后的焦点描边继续优先。 */
-        const focus = tokenByName.get('--studio-dielu-focus-border-color')!;
-        if (
-          overrides[mode][focus.name] === (mode === 'dark' ? focus.darkValue : focus.defaultValue)
-        )
-          delete overrides[mode][focus.name];
-      }
-    }
     Object.assign(global, value);
+    message.value = '';
   }
-  /** 只合并迁移范围内的变量，其他编辑和模式保留；一次操作可整体撤销。 */
-  function applyDieluPreset(): void {
-    // 保持固定基线，避免整盘算法连带更改信息、成功、警告与危险色。
-    Object.assign(global, { brand: dieluPreset.brand, fixed: true });
-    for (const mode of ['light', 'dark'] as const) {
-      overrides[mode] = { ...overrides[mode], ...dieluPreset.variables[mode] };
-    }
-    settings.revision += 1;
-    message.value = '已应用迭鹿品牌色与圆角';
-  }
-  /** 排版与前景独立于品牌填充预设，合并后仍可整体撤销和继续编辑。 */
-  function applyDieluForegroundPreset(): void {
-    Object.assign(global.typography, dieluTypography);
-    /** 新排版接替同层基础排版覆盖，组件专属编辑继续保留。 */
-    const typographyKeys = Object.keys(typographyVariables(global.typography));
-    for (const mode of ['light', 'dark'] as const) {
-      for (const name of typographyKeys) delete overrides[mode][name];
-      overrides[mode] = {
-        ...overrides[mode],
-        ...dieluForegroundVariables(mode),
-        ...dieluTypographyVariables(),
-      };
-    }
-    settings.revision += 1;
-    message.value = '已应用迭鹿排版、前景与键盘轮廓，背景保持不变';
-  }
-  /** 阴影与交互是独立增量，不重新应用品牌、排版或来源背景。 */
-  function applyDieluEffectsPreset(): void {
-    for (const mode of ['light', 'dark'] as const) {
-      overrides[mode] = { ...overrides[mode], ...dieluEffectsVariables(mode) };
-    }
-    settings.revision += 1;
-    message.value = '已适配阴影、光晕与交互，保留当前背景和填充';
-  }
-  /** 变量列表生成普通 CSS 声明，不将编辑器状态带入产物。 */
-  function declarations(values: Record<string, string>): string {
-    return Object.entries(values)
-      .map(
-        /** 所有值均已在编辑或导入边界校验。 */
-        ([name, value]) => `  ${name}: ${value};`,
-      )
-      .join('\n');
-  }
-  /** 公共变量直接赋值；私有适配变量另外映射已确认的消费位置。 */
-  function overrideCss(scope: string, mode: ColorMode): string {
-    /** 适配声明和 token 声明保持同一主题边界。 */
-    const values = overrides[mode];
-    /** CSS 引用在声明所在边界计算；需要在预览容器重声明颜色关系，基础通道编辑才能联动语义色。 */
-    const colors = Object.fromEntries(
-      Object.entries(globalTheme.value?.variables[mode] ?? baselineVariables[mode]).filter(
-        /** 排版和尺寸由各自的公开变量管理，此处只重新建立颜色依赖。 */
-        ([name]) => /^--semi-(?:color-|ai-|(?:[a-z-]+-\d|black|white)$)/.test(name),
-      ),
+  function compile(options: 'preview' | ExportOptions): string {
+    return compileThemeCss(
+      {
+        globalTheme: globalTheme.value,
+        glow,
+        scaleVariables: scaleVariables.value,
+        localTheme: localTheme.value,
+        typography: { ...typeValues.value, ...buttonStyle.value },
+        localTypography: typographyVariables(local.typography),
+        settings,
+        overrides,
+      },
+      options,
     );
-    /** 私有默认变量只在被引用时补充声明，不激活其组件属性绑定。 */
-    const declarationsByName = { ...colors, ...values };
-    /** 引用在写入边界已通过循环校验；先记录声明，再遍历其依赖以复用共享目标。 */
-    function includeReferences(value: string): void {
-      for (const match of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
-        /** 完整变量名来自已校验的引用表达式。 */
-        const name = match[1]!;
-        if (name in declarationsByName) continue;
-        /** 公开变量由默认主题提供；只有工作台私有默认值需要随导出补齐。 */
-        const definition = tokenByName.get(name)!;
-        if (definition.source !== 'studio') continue;
-        /** 模式默认值与检查器相同；依赖声明不写回用户覆盖或历史。 */
-        const defaultValue =
-          mode === 'dark'
-            ? (definition.darkValue ?? definition.defaultValue)
-            : definition.defaultValue;
-        declarationsByName[name] = defaultValue;
-        includeReferences(defaultValue);
-      }
-    }
-    for (const value of Object.values(values)) includeReferences(value);
-    /** scoped CSS 只补充当前实际修改的绑定。 */
-    const rules = [`${scope} {\n${declarations(declarationsByName)}\n}`];
-    for (const token of tokens) {
-      if (!(token.name in values) || !token.bindings) continue;
-      for (const binding of token.bindings) {
-        // 每个逗号分隔选择器都必须带边界，避免影响工作台之外的界面。
-        for (const selector of binding.selector.split(',')) {
-          /** 同一条规则用于在线预览和 CSS 导出，响应式值不固化为当前窗口尺寸。 */
-          const rule = `${scope} ${selector.trim()} { ${binding.property}: var(${token.name}); }`;
-          rules.push(binding.media ? `@media ${binding.media} { ${rule} }` : rule);
-        }
-      }
-    }
-    return rules.join('\n');
   }
-  /** 导出 CSS 与在线预览共用规则，业务侧只需加载默认主题及此文件。 */
-  function exportCss(): string {
-    /** 交付容器类名不依赖工作台 DOM；通过 theme-mode 切换模式。 */
-    const scope = '.theme-studio-theme';
-    /** 品牌覆盖继续使用公开双模式序列化 API。 */
-    const color = globalTheme.value
-      ? colorThemeToCss(globalTheme.value, {
-          selectors: { light: `${scope}[theme-mode="light"]`, dark: `${scope}[theme-mode="dark"]` },
-        })
-      : '';
-    /** 共享排版和原有按钮覆盖使用真实公共变量。 */
-    const common: Record<string, string> = typographyVariables(global.typography);
-    if (settings.componentEnabled)
-      Object.assign(common, {
-        '--semi-button-font-size': `${settings.buttonSize}px`,
-        '--semi-button-font-weight': String(settings.buttonWeight),
-        '--semi-button-line-height': `${settings.buttonLineHeight}px`,
-      });
-    return `/* Theme Studio：加载默认主题后，在容器添加 theme-studio-theme 和 theme-mode=light 或 dark。 */\n${color}\n${scope} {\n${declarations(common)}\n}\n${overrideCss(`${scope}[theme-mode="light"]`, 'light')}\n${overrideCss(`${scope}[theme-mode="dark"]`, 'dark')}\n`;
+  const css = computed(() => compile('preview'));
+  function exportCss(options: ExportOptions = {}): string {
+    return compile(options);
+  }
+  function exportJson(): string {
+    return JSON.stringify(documentValue(), null, 2);
   }
   /** 通过浏览器下载本地文件，不上传主题或发起远端发布。 */
-  function download(kind: 'json' | 'css'): void {
+  function download(kind: 'json' | 'css', content: string): void {
     /** Blob URL 只在本次下载期间存在。 */
     const url = URL.createObjectURL(
-      new Blob([kind === 'json' ? JSON.stringify(documentValue(), null, 2) : exportCss()], {
+      new Blob([content], {
         type: kind === 'json' ? 'application/json' : 'text/css',
       }),
     );
@@ -464,7 +471,7 @@ export function createStudio() {
     message.value = `已导出 ${kind.toUpperCase()}`;
   }
   /** 外部 JSON 必须为受支持版本，所有主题值均在边界重新验证。 */
-  function parseDocument(text: string): StudioDocument {
+  function parseDocument(text: string) {
     /** JSON.parse 的结果在完成下列检查之前始终是不可信输入。 */
     const value: unknown = JSON.parse(text);
     if (!isRecord(value) || value.version !== 1)
@@ -476,14 +483,21 @@ export function createStudio() {
         !isRecord(theme) ||
         typeof theme.brand !== 'string' ||
         typeof theme.fixed !== 'boolean' ||
-        !['light', 'dark'].includes(String(theme.mode)) ||
+        (theme.sourceMode !== undefined &&
+          theme.sourceMode !== 'dark' &&
+          theme.sourceMode !== 'light') ||
+        (theme.mode !== 'light' && theme.mode !== 'dark') ||
         !isRecord(theme.typography)
       )
         throw new Error('主题配置不完整。');
       createColorTheme({ brand: theme.brand });
       /** 排版字段的界限与原编辑器一致。 */
       const typography = theme.typography;
-      if (typeof typography.family !== 'string' || /[;{}@]|url\s*\(/i.test(typography.family))
+      if (
+        typeof typography.family !== 'string' ||
+        /[;{}@\\]|url\s*\(|\/\*|!\s*important|var\s*\(/i.test(typography.family) ||
+        !CSS.supports('font-family', typography.family)
+      )
         throw new Error('字体配置无效。');
       for (const [key, [min, max]] of Object.entries({
         size: [10, 32],
@@ -522,25 +536,84 @@ export function createStudio() {
         throw new Error('按钮数值超出编辑范围。');
     }
     if (!isRecord(value.overrides)) throw new Error('缺少模式变量配置。');
-    for (const mode of ['light', 'dark']) {
+    const importedGlow = readGlow(value.glow);
+    const validated = value as unknown as StudioDocument;
+    let migrated = false;
+    // 旧模板把品牌记作固定基线，实际颜色来自私有色阶。转为普通品牌色后仍可继续调色。
+    const light = value.overrides.light;
+    if (isRecord(light) && typeof light['--dielu-brand-primary'] === 'string') {
+      if (validated.global.fixed && validated.global.brand === light['--dielu-brand-primary']) {
+        validated.global.fixed = false;
+        validated.global.sourceMode = 'light';
+      }
+      for (const mode of modes) {
+        const items = value.overrides[mode];
+        if (!isRecord(items)) continue;
+        for (const [state, level] of Object.entries({ default: 5, hover: 6, active: 7 })) {
+          const key = `--studio-color-button-primary-bg-${state}`;
+          if (items[key] === light[`--dielu-color-primary-${level}`]) delete items[key];
+        }
+      }
+    }
+    const bases = parseScaleBases(value.scaleBases);
+    const palette = generateScales(bases);
+    const theme = themeColors(validated.global);
+    const imported: TokenOverrides = { shared: {}, light: {}, dark: {} };
+    let conflict = false;
+    for (const scope of ['shared', ...modes] as const) {
       /** 覆盖仅能写目录中的变量，防止任意选择器或声明进入样式。 */
-      const items = value.overrides[mode];
+      const items = value.overrides[scope];
+      if (scope === 'shared' && items === undefined) continue;
       if (!isRecord(items)) throw new Error('模式变量配置无效。');
       for (const [name, cssValue] of Object.entries(items)) {
+        if (typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
+        // 旧草稿把各状态光晕和其他样式一起写进覆盖。只识别原有开关，不执行旧模板的声明。
+        if (/^--(?:studio-)?dielu-/.test(name) || /var\(\s*--(?:studio-)?dielu-/.test(cssValue)) {
+          if (value.glow === undefined && /^--studio-dielu-effect-.*-glow$/.test(name))
+            importedGlow.enabled = true;
+          migrated = true;
+          continue;
+        }
         /** 文件只能包含本工具实际支持的变量。 */
-        const token = tokenByName.get(name);
-        if (!token || typeof cssValue !== 'string') throw new Error(`不支持的变量 ${name}。`);
-        // 旧主题文件保留同一外观，但默认排版不再锁死后续全局编辑。
-        if (cssValue === token.legacyPresetValue) items[name] = token.defaultValue;
+        const token = tokenByName.get(name) ?? palette.custom.get(name);
+        if (!token) throw new Error(`不支持的变量 ${name}。`);
+        if (!isSharedToken(token)) {
+          if (scope === 'shared') throw new Error(`变量 ${name} 需要按深浅模式保存。`);
+          imported[scope][name] = cssValue;
+          continue;
+        }
+        // 旧文件可能只在一侧改过圆角等变量。两侧冲突时沿用文件保存时的预览模式。
+        const previous = imported.shared[name];
+        if (previous !== undefined && previous !== cssValue) {
+          if (validated.overrides.shared?.[name] !== undefined)
+            throw new Error(`共用变量 ${name} 的配置重复且不一致。`);
+          // 合并后只会校验保留的值，另一侧的非法输入也要在导入时拦截。
+          validateToken(
+            token,
+            scope === validated.global.mode ? previous : cssValue,
+            palette.custom,
+          );
+          conflict = true;
+          if (scope !== validated.global.mode) continue;
+        }
+        imported.shared[name] = cssValue;
       }
-      validateReferences(items as Record<string, string>, mode as ColorMode);
     }
-    /** 仅返回契约字段，拒绝把文件中的额外属性透传到响应式对象。 */
-    const validated = value as unknown as StudioDocument;
+    for (const mode of modes) {
+      validateReferences(
+        { ...imported.shared, ...imported[mode] },
+        mode,
+        theme,
+        validated.global.typography,
+        palette,
+      );
+    }
     /** 按已校验字段建立干净主题，字体栈不会附带对象原型或额外配置。 */
     function cleanTheme(theme: ThemeSettings): ThemeSettings {
       return {
-        brand: theme.brand,
+        // 旧版默认主题记录的是生成器起始色，实际使用的仍是 Semi 基线。
+        brand: theme.fixed && theme.brand === '#0077fa' ? baselineBrand : theme.brand,
+        sourceMode: theme.sourceMode,
         fixed: theme.fixed,
         mode: theme.mode,
         typography: {
@@ -554,8 +627,10 @@ export function createStudio() {
         },
       };
     }
-    return {
+    const document: StudioDocument = {
       version: 1,
+      glow: importedGlow,
+      ...(Object.keys(bases).length && { scaleBases: bases }),
       global: cleanTheme(validated.global),
       local: cleanTheme(validated.local),
       settings: {
@@ -565,14 +640,22 @@ export function createStudio() {
         buttonWeight: validated.settings.buttonWeight,
         buttonLineHeight: validated.settings.buttonLineHeight,
       },
-      overrides: { light: { ...validated.overrides.light }, dark: { ...validated.overrides.dark } },
+      overrides: imported,
     };
+    return { document, migrated, conflict };
   }
   /** 导入失败不修改当前主题，错误反馈给文件操作区域。 */
   function importJson(text: string): void {
     try {
-      applyDocument(parseDocument(text));
-      message.value = '已导入主题';
+      const { document, migrated, conflict } = parseDocument(text);
+      applyDocument(document);
+      const notices = ['已导入主题'];
+      if (migrated) notices.push('已跳过旧版迭鹿模板专属样式');
+      if (conflict)
+        notices.push(
+          `共用样式有差异，已采用保存时的${document.global.mode === 'dark' ? '深色' : '浅色'}值`,
+        );
+      message.value = notices.join('，');
     } catch (cause) {
       message.value =
         cause instanceof SyntaxError
@@ -605,60 +688,10 @@ export function createStudio() {
       message.value = '无法读取草稿，请使用 JSON 导入。';
     }
   }
-  /** CSS 选择整个工作台和独立局部边界，输出公开 API 提供的双模式载体。 */
-  const css = computed(() => {
-    /** 逐边界生成普通 CSS，固定基线分支不序列化颜色。 */
-    return (
-      (
-        [
-          ['studio-global', globalTheme.value],
-          ['studio-local', localTheme.value],
-        ] as const
-      )
-        .map(
-          /** 模式选择器必须显式指定；取消边界后不再匹配局部 CSS。 */
-          ([name, theme]) =>
-            theme
-              ? colorThemeToCss(theme, {
-                  selectors: {
-                    light: `[data-semi-theme="${name}"][theme-mode="light"]`,
-                    dark: `[data-semi-theme="${name}"][theme-mode="dark"]`,
-                  },
-                })
-              : '',
-        )
-        .join('\n') +
-      '\n' +
-      overrideCss('[data-semi-theme="studio-global"][theme-mode="light"]', 'light') +
-      '\n' +
-      overrideCss('[data-semi-theme="studio-global"][theme-mode="dark"]', 'dark')
-    );
-  });
-  /** 复原本次会话，不改变浏览器或其他应用主题。 */
+  /** 恢复初次载入的主题，操作可撤销，已保存的草稿仍可载入。 */
   function reset(): void {
-    Object.assign(global, {
-      brand: '#0077fa',
-      fixed: true,
-      mode: 'light',
-      typography: defaultTypography(),
-    });
-    Object.assign(local, {
-      brand: '#00a696',
-      fixed: false,
-      mode: 'dark',
-      typography: defaultTypography(),
-    });
-    Object.assign(settings, {
-      localEnabled: true,
-      componentEnabled: false,
-      buttonSize: 14,
-      buttonWeight: 600,
-      buttonLineHeight: 20,
-    });
-    overrides.light = {};
-    overrides.dark = {};
-    // 即使合法主题值未变，也丢弃编辑器尚未提交的无效草稿。
-    settings.revision += 1;
+    applyDocument(JSON.parse(initialDocument) as StudioDocument);
+    message.value = '已恢复默认样式';
   }
   /** 撤销与重做按钮根据游标更新禁用状态。 */
   const canUndo = computed(() => cursor.value > 0);
@@ -671,17 +704,28 @@ export function createStudio() {
     globalTheme,
     localTheme,
     css,
-    buttonStyle,
+    selectedToken,
+    visibleGlobals,
+    visibleTokens,
+    currentOverrides,
     reset,
     overrides,
     selection,
     tokenValue,
+    findToken,
+    inheritedValue,
+    isGenerated,
+    scaleBase,
+    scaleBases,
+    setScaleBase,
+    resetScaleBase,
     setToken,
     resetToken,
     updateGlobalTheme,
-    applyDieluPreset,
-    applyDieluForegroundPreset,
-    applyDieluEffectsPreset,
+    glow,
+    exportJson,
+    startDrag,
+    endDrag,
     canUndo,
     canRedo,
     moveHistory,

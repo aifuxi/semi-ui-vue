@@ -1,20 +1,72 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { Button, ColorPicker, Input, Select, type ColorValue } from '@aifuxi/semi-ui-vue';
+import { computed, ref, watch, onBeforeUnmount } from 'vue';
+import { Button, ColorPicker, Input, Select, Switch, type ColorValue } from '@aifuxi/semi-ui-vue';
 import { IconRefresh } from '@aifuxi/semi-icons-vue';
-import { tokens } from '../token-catalog';
+import { isSharedToken, type TokenDefinition } from '../token-catalog';
+import { channelsToHex, hexToChannels } from '../palette';
 import { useStudio } from '../studio';
 import { contrastRatio, swatchColor, resolveToken } from '../token-utils';
 
 /** 检查器只编辑当前完整名称对应的变量。 */
 const studio = useStudio();
-/** 导航和搜索不会丢掉当前选择。 */
-const token = computed(() =>
-  tokens.find(
-    /** 精确名称与导入校验共用同一目录。 */
-    (item) => item.name === studio.selection.name,
-  ),
+const emit = defineEmits<{ inspect: [token: TokenDefinition] }>();
+const token = studio.selectedToken;
+const shared = computed(() => !!token.value && isSharedToken(token.value));
+const both = ref(false);
+const rgbLevel = computed(
+  () => token.value?.category === 'palette' && token.value.channels && !token.value.alphaChannel,
 );
+const overridden = computed(
+  () => !!token.value && token.value.name in studio.currentOverrides.value,
+);
+const levelSource = computed(() =>
+  token.value && studio.isGenerated(token.value) ? '算法生成' : 'Semi 基线',
+);
+onBeforeUnmount(studio.endDrag);
+const shadows = [
+  { label: '无', value: 'none' },
+  { label: '轻微', value: '0 1px 4px rgb(0 0 0 / 12%)' },
+  { label: '柔和', value: '0 4px 16px rgb(0 0 0 / 14%)' },
+  { label: '悬浮', value: '0 12px 32px rgb(0 0 0 / 24%)' },
+];
+const range = computed(() => {
+  const item = token.value;
+  if (
+    !item ||
+    item.kind === 'color' ||
+    !['spacing', 'radius', 'typography', 'motion'].includes(item.category)
+  )
+    return;
+  const match = resolveToken(studio, item).match(/^(\d+(?:\.\d+)?)(px|%|ms)?$/);
+  if (!match) return;
+  const value = Number(match[1]);
+  const unit =
+    match[2] ??
+    item.unit ??
+    (item.category === 'spacing' || item.category === 'radius' ? 'px' : '');
+  const max =
+    unit === 'ms'
+      ? 1000
+      : unit === '%'
+        ? 100
+        : unit === 'px'
+          ? item.category === 'radius'
+            ? 40
+            : 80
+          : 900;
+  return {
+    value,
+    unit,
+    min: item.min ?? 0,
+    max: Math.min(item.max ?? max, Math.max(max, value)),
+    step: unit === 'ms' ? 10 : unit === '' ? 50 : 1,
+  };
+});
+function slide(event: Event): void {
+  if (!range.value) return;
+  draft.value = (event.target as HTMLInputElement).value + range.value.unit;
+  apply();
+}
 /** 未提交输入与合法主题分开，错误不会污染预览。 */
 const draft = ref('');
 /** 字段错误只属于当前变量。 */
@@ -23,15 +75,20 @@ const error = ref('');
 const contrastBackground = ref('white');
 /** 每次重播只重建动效样例，不重建整个预览主题。 */
 const replay = ref(0);
-// 模式、复原或撤销会更新草稿，清除上一项的错误。
+function syncDraft(): void {
+  const value = token.value ? studio.tokenValue(token.value) : '';
+  // 小数通道无法无损写成 HEX，保留原始精度，避免再次提交时被取整。
+  draft.value = rgbLevel.value && !value.includes('.') ? channelsToHex(value) : value;
+  error.value = '';
+}
+// 切换预览模式时保留共用变量尚未提交的输入。
 watch(
-  /** 当前值变化也需同步，例如通过撤销恢复同一变量。 */
-  () => (token.value ? `${token.value.name}\n${studio.tokenValue(token.value)}` : ''),
-  /** 当前主题是草稿同步的唯一合法来源。 */
-  () => {
-    draft.value = token.value ? studio.tokenValue(token.value) : '';
-    error.value = '';
-  },
+  [
+    () => token.value?.name,
+    () => (shared.value ? 'shared' : studio.global.mode),
+    () => token.value && studio.tokenValue(token.value),
+  ],
+  syncDraft,
   { immediate: true },
 );
 /** 色样已将基础通道和语义引用解析成完整 CSS 颜色。 */
@@ -44,14 +101,18 @@ const picker = computed(() => {
 });
 /** 可引用项按颜色或同类别筛选，排除当前变量。 */
 const references = computed(() =>
-  tokens
+  studio.visibleTokens.value
     .filter(
       /** 跨类别颜色引用允许语义色引用基础 RGB 通道。 */
       (item) =>
         item.name !== token.value?.name &&
         (item.kind === 'color'
           ? token.value?.kind === 'color'
-          : item.category === token.value?.category),
+          : item.category === token.value?.category &&
+            token.value?.kind !== 'color' &&
+            (item.unit === token.value?.unit ||
+              item.unit === undefined ||
+              token.value?.unit === undefined)),
     )
     .map(
       /** 下拉保留完整 CSS 名称供用户判断引用目标。 */
@@ -59,14 +120,12 @@ const references = computed(() =>
     ),
 );
 /** 反向引用帮助用户判断本次修改的影响。 */
-const dependents = computed(() =>
-  token.value
-    ? tokens.filter(
-        /** 只统计实际有效文档中的显式引用。 */
-        (item) => studio.tokenValue(item).includes(`var(${token.value!.name})`),
-      )
-    : [],
-);
+const dependents = computed(() => {
+  if (!token.value) return [];
+  // 变量名只含字母、数字、下划线和短横线，匹配时兼容空白和带回退值的引用。
+  const reference = new RegExp(`var\\(\\s*${token.value.name}\\s*[,)]`);
+  return studio.visibleTokens.value.filter((item) => reference.test(studio.tokenValue(item)));
+});
 /** WCAG 数值仅在颜色可解析时出现。 */
 const ratio = computed(() => contrastRatio(color.value, contrastBackground.value === 'black'));
 /** 私有适配变量明确列出实际选择器，帮助判断此次编辑影响哪些组件。 */
@@ -99,8 +158,10 @@ const motionStyle = computed(() => {
 function apply(): void {
   if (!token.value) return;
   try {
-    studio.setToken(token.value, draft.value);
-    error.value = '';
+    const input = draft.value.trim();
+    const value = rgbLevel.value && input.startsWith('#') ? hexToChannels(input) : input;
+    studio.setToken(token.value, value, both.value);
+    syncDraft();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '变量值无效。';
   }
@@ -109,8 +170,8 @@ function apply(): void {
 function reset(): void {
   if (!token.value) return;
   try {
-    studio.resetToken(token.value);
-    error.value = '';
+    studio.resetToken(token.value, both.value);
+    syncDraft();
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : '无法恢复此变量。';
   }
@@ -119,10 +180,7 @@ function reset(): void {
 function reference(value: unknown): void {
   if (typeof value !== 'string') return;
   /** 基础色阶是 RGB 通道，引用为颜色时必须包装成 rgba 表达式。 */
-  const target = tokens.find(
-    /** 选项仅来自当前目录。 */
-    (item) => item.name === value,
-  );
+  const target = studio.findToken(value);
   draft.value = target?.channels
     ? `rgba(var(${value})${target.alphaChannel ? '' : ', 1'})`
     : `var(${value})`;
@@ -143,19 +201,40 @@ function pick(value: ColorValue): void {
   <section v-if="token" class="token-inspector" aria-label="变量检查器">
     <div class="inspector-title">
       <h2>{{ token.label }}</h2>
+      <span v-if="rgbLevel" class="level-source">{{ overridden ? '自定义' : levelSource }}</span>
       <Button
         size="small"
         type="tertiary"
         aria-label="恢复当前变量默认值"
-        :disabled="!(token.name in studio.overrides[studio.global.mode])"
+        :title="
+          rgbLevel
+            ? `恢复${levelSource} ${channelsToHex(studio.inheritedValue(token))}`
+            : '恢复当前变量默认值'
+        "
+        :disabled="
+          !(
+            overridden ||
+            (both && (token.name in studio.overrides.light || token.name in studio.overrides.dark))
+          )
+        "
         @click="reset"
         ><template #icon><IconRefresh /></template
-      ></Button>
+        ><template v-if="rgbLevel && overridden">恢复</template></Button
+      >
     </div>
     <code class="selected-token-name">{{ token.name }}</code>
-    <div v-if="token.kind === 'color'" class="color-sample" :style="{ background: color }">
+    <div
+      v-if="token.kind === 'color' && !rgbLevel"
+      class="color-sample"
+      :style="{ background: color }"
+    >
       <span>{{ color }}</span>
     </div>
+    <div
+      v-else-if="!rgbLevel && ['palette', 'color'].includes(token.category)"
+      class="color-sample"
+      :style="{ backgroundImage: color }"
+    />
     <div v-else-if="token.category === 'radius'" class="property-preview">
       <div class="radius-example" :style="{ borderRadius: resolveToken(studio, token) }" />
     </div>
@@ -167,15 +246,43 @@ function pick(value: ColorValue): void {
         <span /><span /><span />
       </div>
     </div>
-    <p v-else-if="token.bindings?.[0]?.property === 'transition'" class="field-help">
-      在预览区悬浮或聚焦控件，查看过渡。
-    </p>
     <div v-else-if="token.category === 'motion'" class="property-preview">
       <div :key="replay" class="motion-example" :style="motionStyle" />
       <Button size="small" @click="replay++">重播动效</Button>
     </div>
-    <label class="inspector-field"
-      >{{ token.channels ? (token.alphaChannel ? 'RGBA 通道' : 'RGB 通道') : 'CSS 变量值' }}
+    <div v-if="token.category === 'shadow'" class="shadow-options">
+      <Button
+        v-for="option in shadows"
+        :key="option.label"
+        size="small"
+        :type="draft === option.value ? 'primary' : 'tertiary'"
+        @click="
+          draft = option.value;
+          apply();
+        "
+        >{{ option.label }}</Button
+      >
+    </div>
+    <label v-if="range" class="range-control">
+      <input
+        type="range"
+        :aria-label="`调整${token.label}`"
+        :min="range.min"
+        :max="range.max"
+        :step="range.step"
+        :value="range.value"
+        @pointerdown="studio.startDrag"
+        @pointerup="studio.endDrag"
+        @pointercancel="studio.endDrag"
+        @blur="studio.endDrag"
+        @input="slide"
+      />
+      <span>{{ range.value }}{{ range.unit }}</span>
+    </label>
+    <div class="inspector-field">
+      <label for="inspector-value">{{
+        rgbLevel ? 'HEX 或 RGB 通道' : token.alphaChannel ? 'RGBA 通道' : 'CSS 变量值'
+      }}</label>
       <div class="value-input">
         <ColorPicker
           v-if="picker"
@@ -183,24 +290,32 @@ function pick(value: ColorValue): void {
           :alpha="!token.channels || token.alphaChannel === true"
           :eye-dropper="false"
           use-popover
+          :popover-props="{ trigger: 'click', position: 'bottomLeft', showArrow: false }"
           @change="pick"
           ><Button aria-label="当前变量颜色选择器" class="color-trigger"
             ><span :style="{ background: color }" /></Button></ColorPicker
         ><Input
+          id="inspector-value"
           v-model="draft"
           aria-label="CSS 变量值"
+          :aria-describedby="error ? 'inspector-error' : undefined"
           :validate-status="error ? 'error' : 'default'"
           @enter-press="apply"
-        /></div
-    ></label>
-    <p v-if="error" class="field-error" role="alert">{{ error }}</p>
-    <div class="inspector-apply">
-      <Button theme="solid" @click="apply">应用变量</Button
-      ><span>{{ studio.global.mode === 'dark' ? '深色模式' : '浅色模式' }}</span>
+        />
+      </div>
     </div>
-    <label v-if="!token.channels" class="inspector-field"
+    <p v-if="error" id="inspector-error" class="field-error" role="alert">{{ error }}</p>
+    <div class="inspector-apply">
+      <Button theme="solid" @click="apply">应用变量</Button>
+      <span v-if="shared">深浅色共用</span>
+      <label v-else class="sync-control"
+        >同步深浅色<Switch v-model="both" size="small" aria-label="同步深浅色"
+      /></label>
+    </div>
+    <label v-if="!token.channels && references.length" class="inspector-field"
       ><span id="reference-label">引用其他变量</span
       ><Select
+        :key="token.name"
         aria-labelledby="reference-label"
         placeholder="选择 CSS 变量"
         filter
@@ -208,7 +323,7 @@ function pick(value: ColorValue): void {
         :motion="false"
         @change="reference"
     /></label>
-    <dl class="token-details">
+    <dl v-if="!rgbLevel" class="token-details">
       <div>
         <dt>默认值</dt>
         <dd>
@@ -226,6 +341,24 @@ function pick(value: ColorValue): void {
         </dd>
       </div>
     </dl>
+    <section v-if="rgbLevel || dependents.length" class="reference-panel">
+      <h3>引用此变量 · {{ dependents.length }}</h3>
+      <p v-if="!dependents.length" class="field-help">
+        {{
+          studio.global.fixed &&
+          token.name === '--semi-brand-5' &&
+          studio.tokenValue(studio.findToken('--semi-color-primary')!).includes('--semi-blue-5')
+            ? '默认主色引用 blue-5，修改本级可单独调整品牌主色。'
+            : '当前模式下暂无变量引用此色阶。'
+        }}
+      </p>
+      <div v-else class="reference-list">
+        <button v-for="item in dependents" :key="item.name" @click="emit('inspect', item)">
+          <span>{{ item.label }}</span>
+          <code>{{ item.name }}</code>
+        </button>
+      </div>
+    </section>
     <section
       v-if="token.kind === 'color' && ratio !== null"
       class="contrast-panel"
@@ -258,15 +391,42 @@ function pick(value: ColorValue): void {
       </div>
       <p class="field-help">WCAG 2 · 正文至少 4.5:1，大字及 UI 至少 3:1。</p>
     </section>
-    <section v-if="dependents.length" class="reference-panel">
-      <h3>引用此变量 · {{ dependents.length }}</h3>
-      <button
-        v-for="item in dependents"
-        :key="item.name"
-        @click="studio.selection.name = item.name"
-      >
-        {{ item.name }}
-      </button>
-    </section>
   </section>
 </template>
+
+<style scoped>
+.inspector-title h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.level-source {
+  margin-left: auto;
+  color: var(--semi-color-text-2);
+  font-size: var(--semi-font-size-small);
+  white-space: nowrap;
+}
+.reference-list {
+  display: grid;
+  gap: 4px;
+  max-height: 164px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.reference-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  font-size: var(--semi-font-size-small);
+}
+.reference-list button:hover {
+  background: var(--semi-color-fill-1);
+}
+.reference-list button:focus-visible {
+  outline-offset: -2px;
+}
+.reference-list code {
+  color: var(--semi-color-text-2);
+  font-size: 10px;
+}
+</style>

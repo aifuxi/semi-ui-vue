@@ -1,4 +1,4 @@
-import { generateColorPalette } from './palette.mjs';
+import { buildThemePalette } from './palette.mjs';
 
 /** 识别可随颜色主题覆盖的变量，不将排版、圆角或尺寸混入主题。 */
 export function isColorToken(name) {
@@ -13,12 +13,8 @@ export function isColorToken(name) {
 }
 
 /** 绑定固定基线的语义引用；此内部函数只由公开入口和构建验收调用。 */
-export function buildColorTheme({ brand }, baseline) {
-  /** 两种模式各自生成，深色不是将浅色数组直接倒序。 */
-  const palette = {
-    light: generateColorPalette(brand),
-    dark: generateColorPalette(brand, { mode: 'dark' }),
-  };
+export function buildColorTheme(options, baseline) {
+  const { brand, palette } = buildThemePalette(options.brand, options.sourceMode);
   /** 每次调用独立复制基线变量，避免业务修改返回对象污染其他主题。 */
   const variables = { light: { ...baseline.light }, dark: { ...baseline.dark } };
   for (const mode of ['light', 'dark']) {
@@ -39,7 +35,7 @@ export function buildColorTheme({ brand }, baseline) {
       }
     }
   }
-  return { version: 1, brand: palette.light.brand[5], palette, variables };
+  return { version: 1, brand, palette, variables };
 }
 
 /** 为模式变量生成私有载体名称，使强制模式能消费最近主题的另一套颜色。 */

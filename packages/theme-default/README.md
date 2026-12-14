@@ -124,18 +124,24 @@ await writeFile('brand.css', css);
 
 ### API 与数据契约
 
-| API                                     | 输入与默认值                                                        | 输出                                                          |
-| --------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `generateColorScale(color, options?)`   | 不透明 `#RGB` / `#RRGGBB`；`options.mode` 默认 `light`，可选 `dark` | 只读十级 HEX 序列，下标为 `0…9`                               |
-| `generateColorPalette(brand, options?)` | 同上；品牌色须具有非零饱和度                                        | 17 组命名色阶                                                 |
-| `createColorTheme({ brand })`           | 品牌色须具有非零饱和度                                              | `version: 1`、规范化 `brand`、双模式 `palette` 与 `variables` |
-| `colorThemeToCss(theme, { selectors })` | 必须明确提供非空 `light`、`dark` CSS 选择器                         | 稳定的普通 CSS 字符串                                         |
+| API                                        | 输入与默认值                                                        | 输出                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `generateColorScale(color, options?)`      | 不透明 `#RGB` / `#RRGGBB`；`options.mode` 默认 `light`，可选 `dark` | 只读十级 HEX 序列，下标为 `0…9`                               |
+| `generateColorPalette(brand, options?)`    | 同上；品牌色须具有非零饱和度                                        | 17 组命名色阶                                                 |
+| `createColorTheme({ brand, sourceMode? })` | 品牌色须具有非零饱和度                                              | `version: 1`、规范化 `brand`、双模式 `palette` 与 `variables` |
+| `colorThemeToCss(theme, { selectors })`    | 必须明确提供非空 `light`、`dark` CSS 选择器                         | 稳定的普通 CSS 字符串                                         |
 
 颜色输出统一为小写六位 HEX。色盘包含 `red`、`pink`、`purple`、`violet`、`indigo`、`blue`、`light-blue`、`cyan`、`teal`、`green`、`light-green`、`lime`、`yellow`、`amber`、`orange`、`grey` 和独立 `brand`。每个模式包括 160 个传统基础色及 10 个品牌色。
 
 `palette.light/dark` 保存 HEX 色阶；`variables.light/dark` 保存 CSS 变量名到字符串值的映射。基础色仍为 `--semi-blue-5: 0, 119, 250` 这类 RGB 通道串，品牌色增加 `--semi-brand-0…9`；语义色使用 `rgba(var(--semi-brand-5), 1)` 等现有格式。结果可直接 JSON 序列化；返回数据不与其他调用共享可变状态。
 
-格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`，避免参考算法的无色相轮盘退化。颜色输入不接受 alpha、颜色名、`var()`、`currentColor`、手工锁色或可调算法参数。
+格式错误或非法模式抛出 `TypeError`。单色阶支持灰、黑、白；整盘遇到无色相品牌色抛出 `RangeError`，避免参考算法的无色相轮盘退化。颜色输入支持不透明 HEX，不接受颜色名、`var()`、`currentColor` 或手工锁色。
+
+#### 与 DSM 控制台对齐
+
+- 调整品牌色时，把编辑时所在的模式传入 `createColorTheme({ brand, sourceMode: 'light' })` 或指定 `'dark'`。此模式生成 17 组色阶，另一模式逐组反转。切换预览时直接读取 `theme.palette.light` 或 `theme.palette.dark`，无需重新生成。省略 `sourceMode` 时仍按两种模式各自生成。
+- 仅调整一组基准色时，分别调用 `generateColorScale(color, { mode, preserveBase: true })`。浅色第 5 级和深色第 4 级保留输入色，其余级别沿用各自模式的计算结果。省略 `preserveBase` 时返回原始算法结果。
+- 例如，在浅色模式修改品牌为 `#5b5af7`，深色第 5 级为 `#7a7bf9`。在深色模式输入同一品牌色时，该级为 `#8687fb`。保存时请同时保留原始 `brand` 和 `sourceMode`，避免对深色基准色重复校准。
 
 ### 语义与固定默认值
 

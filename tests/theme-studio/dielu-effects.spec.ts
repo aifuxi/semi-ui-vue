@@ -270,7 +270,7 @@ test('效果迁移保留自定义填充并通过 JSON 与 CSS 交付', async ({ 
     files[kind] = await readFile(path!, 'utf8');
   }
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: '复原主题', exact: true }).click();
+  await page.getByRole('button', { name: '恢复默认样式', exact: true }).click();
   await page.getByLabel('导入主题文件', { exact: true }).setInputFiles({
     name: 'effects.json',
     mimeType: 'application/json',
