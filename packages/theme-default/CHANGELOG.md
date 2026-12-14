@@ -1,5 +1,11 @@
 # @aifuxi/semi-theme-default
 
+## 2.4.0
+
+### Minor Changes
+
+- [#123](https://github.com/aifuxi/semi-ui-vue/pull/123) [`880d3b1`](https://github.com/aifuxi/semi-ui-vue/commit/880d3b142e85191f008a2e71b21980fe3d16f5de) Thanks [@aifuxi](https://github.com/aifuxi)! - 颜色工具支持 Semi DSM 控制台的色阶生成方式。`createColorTheme` 可通过 `sourceMode` 指定品牌色的起算模式，另一模式逐组反转。`generateColorScale` 可通过 `preserveBase` 保留单组基准色。原有调用和默认主题保持不变。
+
 ## 2.3.11
 
 ### Patch Changes
