@@ -5,12 +5,12 @@ import {
   IconApps,
   IconArrowRight,
   IconChevronRight,
+  IconCommentStroked,
+  IconConfigStroked,
   IconCopy,
+  IconGridStroked,
+  IconMoonStroked,
   IconTick,
-  IconStar,
-  IconBolt,
-  IconMoon,
-  IconSun,
 } from '@aifuxi/semi-icons-vue';
 import { Lottie, type LottieAnimationItem } from '@aifuxi/semi-ui-vue/lottie';
 import { version } from '@aifuxi/semi-ui-vue/package.json';
@@ -20,27 +20,27 @@ import '@aifuxi/semi-theme-default/lottie.css';
 
 const resources = [
   {
-    key: 'icons',
+    icon: IconGridStroked,
     title: '图标库',
-    description: '搜索图标，复制导入语句',
+    description: '查找并复制图标代码',
     path: '/zh-CN/basic/icon',
   },
   {
-    key: 'palette',
+    icon: IconConfigStroked,
     title: '定制主题',
-    description: '调整品牌色、字体和圆角',
+    description: '设置配色、字体与圆角',
     path: '/zh-CN/advanced/customize-theme',
   },
   {
-    key: 'mode',
+    icon: IconMoonStroked,
     title: '暗色模式',
-    description: '切换全局或局部的明暗外观',
+    description: '切换页面或局部主题',
     path: '/zh-CN/advanced/dark-mode',
   },
   {
-    key: 'chat',
+    icon: IconCommentStroked,
     title: 'AI 对话',
-    description: '展示流式消息和思考过程',
+    description: '展示流式消息与思考块',
     path: '/zh-CN/ai/aiChatDialogue',
   },
 ];
@@ -90,12 +90,17 @@ onBeforeUnmount(() => {
   <main class="home">
     <section class="hero" aria-labelledby="home-title">
       <div class="intro">
-        <a class="release" href="https://www.npmjs.com/package/@aifuxi/semi-ui-vue">
-          <i /> v{{ version }} <IconChevronRight size="small" />
-        </a>
-        <h1 id="home-title">Semi UI <span>Vue</span></h1>
-        <p class="tagline">为 Vue 3 打造的 Semi Design 组件库</p>
-        <p class="detail">支持 TypeScript、按需加载和主题定制，适用于 Vue 3.5+。</p>
+        <div class="title">
+          <h1 id="home-title">Semi UI Vue</h1>
+          <a
+            class="release"
+            href="https://www.npmjs.com/package/@aifuxi/semi-ui-vue"
+            :aria-label="`在 npm 查看 v${version}`"
+            >v{{ version }}</a
+          >
+        </div>
+        <p class="tagline">基于 Semi Design 的 Vue 3 组件库</p>
+        <p class="detail">适用于 Vue 3.5+，支持 TypeScript、按需加载和主题定制。</p>
         <div class="actions">
           <a class="primary" :href="withBase('/zh-CN/start/getting-started')"
             >开始使用 <IconArrowRight
@@ -111,27 +116,18 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="art" aria-hidden="true">
-        <div class="blueprint"></div>
         <Lottie
           :params="params"
           :get-animation-instance="setAnimation"
           width="100%"
           height="100%"
         />
-        <div class="float switch"></div>
-        <div class="float check"><IconTick /></div>
-        <div class="float swatches"><i /><i /><i /></div>
       </div>
     </section>
     <nav class="resources" aria-label="设计与开发资源">
-      <a v-for="resource in resources" :key="resource.key" :href="withBase(resource.path)">
-        <div class="mini" :class="resource.key" aria-hidden="true">
-          <template v-if="resource.key === 'icons'"> <IconStar /><i /><i /><IconBolt /> </template>
-          <template v-else-if="resource.key === 'mode'"><IconSun /><IconMoon /></template>
-          <template v-else><i /><i /><i /></template>
-        </div>
-        <IconArrowRight class="resource-arrow" aria-hidden="true" />
-        <strong>{{ resource.title }}</strong>
+      <a v-for="resource in resources" :key="resource.path" :href="withBase(resource.path)">
+        <component :is="resource.icon" class="resource-icon" aria-hidden="true" />
+        <strong>{{ resource.title }} <IconChevronRight size="small" aria-hidden="true" /></strong>
         <span>{{ resource.description }}</span>
       </a>
     </nav>
